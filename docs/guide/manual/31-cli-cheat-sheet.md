@@ -1,5 +1,5 @@
 ---
-title: "31 — The catalyst CLI cheat sheet: every command, by need, by domain and by role (kernel 0.125.1)"
+title: "31 — The catalyst CLI cheat sheet: every command, by need, by domain and by role (kernel 0.126.0)"
 classification: Public
 ---
 
@@ -13,9 +13,10 @@ Every command of the `catalyst` command line, four ways:
 4. **[Who can run what](#part-4-who-can-run-what)** — which role may run each command, the single-user
    jōshi (or duke, or duchess) included.
 
-**Version.** Kernel `0.125.1`, from the `development` branch of `cantica-tech/catalyst` on 2026-11-28 (it
-includes `catalyst gate --protect`, the latest addition). The command tree was read from the CLI's own
-parser (`scripts/catalyst/__main__.py`, `build_parser()`): 59 top-level commands, 131 parsers in all. The
+**Version.** Kernel `0.126.0` (released 2026-11-29), plus `catalyst monitor --branch` from the `development`
+branch. The command tree was read from the CLI's own parser (`scripts/catalyst/__main__.py`, `build_parser()`):
+62 top-level commands, 119 leaf commands. `scripts/check_cheat_sheet.py` fails when the CLI has a command this
+page does not name. The
 descriptions come from `framework/kernel/CLI.md`. For every detail (JSON payloads, exit codes per case, file
 formats), [chapter 30](30-cli-catalyst.md) and `CLI.md` are the reference; this page is the map.
 
@@ -77,7 +78,7 @@ read-only verbs still work.
 
 ### Work alone (single-user: jōshi, duke or duchess)
 
-On the kernel's `development` branch, not released yet (fw-IDENTITY-000016).
+Since kernel 0.126.0 (fw-IDENTITY-000016).
 
 | I need to … | Run |
 |---|---|
@@ -219,11 +220,31 @@ On the kernel's `development` branch, not released yet (fw-IDENTITY-000016).
 | check that a merge lost no ID, index row or journal line | `catalyst criterion integrity` |
 | protect the criterion's shared branch (GitHub) | `catalyst criterion protect --yes` |
 
+### Change the source by hand, and settle what catalyst finds
+
+Since kernel 0.126.0 (fw-STRUCTURE-000035, 000036). Edit, add and delete files by hand and commit as you like: the
+commit hook writes catalyst's signals into the message (`Catalyst-Note: -1` always, `Catalyst-Warning: 0`,
+`Catalyst-Break: 1`), even into a message typed in your editor. No ID or `chore:` needed.
+
+| I need to … | Run |
+|---|---|
+| commit a change made by hand | `git commit` (the hook writes the commit-note) |
+| commit anyway past a break I could settle (I hold the rule grant) | add a `Catalyst-Ack: <why>` line to the message |
+| onboard the source's new commits (Criterion Admin, Admin, or the jōshi) | `catalyst monitor --branch main` |
+| onboard them and have my agent review each one | `catalyst monitor --branch main --review` |
+| onboard from the branch as last fetched | `catalyst monitor --branch main --no-fetch` |
+| see what an agent reviews a commit with (its diff, the rules its files serve) | `catalyst review <commit>` |
+| record a break or warning found after the commit (the monitor's review) | `catalyst signal add <commit> --kind break --subject <rule> --text "…"` |
+| see the warnings and breaks nobody settled | `catalyst signal list` (`--all` also the settled ones) |
+| settle them: the code was fixed | `catalyst signal settle <commit> --how code --by <commit> --intent "…"` |
+| settle them: a rule was amended or created (rule grant) | `/rule amend <rule>` or `/rule create …`, then `catalyst signal settle <commit> --how rule --by <rule>` |
+| dismiss them: not a real break (rule grant) | `catalyst signal settle <commit> --how dismiss --intent "…"` |
+
 ### Gate the product's commits and pull requests
 
 | I need to … | Run |
 |---|---|
-| fail commits that cite no artifact or rule ID | `catalyst trace main..HEAD` |
+| fail commits that cite no artifact or rule ID and carry no commit-note | `catalyst trace main..HEAD` |
 | the same where CI has no criterion | `catalyst trace "$range" --pattern-only` |
 | fail a pull request that breaks the block rules | `catalyst gate "$BASE_SHA..$HEAD_SHA"` |
 | see the gate rules in force and where they come from | `catalyst gate --rules` |
@@ -338,6 +359,7 @@ and journals the install.
 | `--identity-client <id>` | Its public client with the device grant (default `catalyst-cli`). |
 | `--catalyst-client <id>` | The client whose roles are catalyst grants (default `catalyst`). |
 | `--no-runtime` | Don't fill the criterion's `.venv` now (`catalyst runtime install` later). |
+| `--mode duke\|duchess\|jōshi` | A single-user criterion (since 0.126.0): this machine's local account is its one person, the jōshi, with every right; no catalyst-users. Refused with `--identity-issuer`. |
 | `--at <dir>` 🗑 | Legacy layout: a criterion in an agent-owned location behind a `.criterion` symlink. |
 | `--userid <id>` 🧪 | Fix the first userid (reproducible examples and tests). |
 
@@ -435,7 +457,7 @@ Called by agents and git, not by people.
 |---|---|
 | `hook start [--format text\|json\|cursor] [--quiet]` | Session start: prints where the project stands and the laws. With the agent's session id, records what `check` already fails on (the session's baseline). Always exits `0`. `--quiet` records the baseline only. |
 | `hook stop [--strict] [--format exit2\|json\|gemini\|cursor]` | End of turn: the same pass as `check`. It blocks the stop on failures the session introduced, not on those already there (ADR-002). `--format` picks each agent's blocking protocol. |
-| `hook commit-msg <message-file> [--route]` | Git `commit-msg`: the message must cite an artifact or rule ID that resolves, or start with `chore:`. It warns (or refuses, under strict journal) about staged files the journal does not record. `--route` hands each staged file to the deployment that owns it. |
+| `hook commit-msg <message-file> [--route]` | Git `commit-msg`: since 0.126.0 it writes catalyst's signals into the message (a commit-note for any source change, its warnings and breaks) and needs no ID; a break stops only a holder of the rule grant, unless the message has `Catalyst-Ack:`. Before 0.126.0: the message must cite an artifact or rule ID that resolves, or start with `chore:`. It warns (or refuses, under strict journal) about staged files the journal does not record. `--route` hands each staged file to the deployment that owns it. |
 | `hook install [--yes]` | Writes that hook into `.git/hooks/commit-msg`. Without `--yes`, prints it and exits `3`. It refuses to overwrite a hook catalyst didn't write. |
 
 ### 3. Identity and people
@@ -451,9 +473,9 @@ People, roles and groups live in catalyst-users; the criterion only points at th
 | `identity logout` | Revokes the session and deletes the tokens. `--issuer`, `--client`. |
 | `identity status` | The provider; whether tokens are stored and their session state (`active`, `refreshable`, `expired`, `none`); and whether the provider confirms the login (`yes`, `no`, `unreachable`, `not_checked`). `--issuer`, `--client`, `--json`. |
 | `identity whoami` | Who catalyst-users says you are, verified now: userid, groups, roles, grants. `--issuer`, `--client`, `--json`, `--as` 🧪 (the static test backend). |
-| `identity single [--mode duke\|duchess\|jōshi]` (development) | Makes the criterion single-user: the admin running it becomes the jōshi, keeps their userid, and is tied to this OS account and machine; earlier signers stay as history. On a single-user criterion it changes only the title. |
-| `identity multi [--issuer <url>]` (development) | Moves a single-user criterion to catalyst-users (or back to the provider it had before): the jōshi, logged in there, keeps their userid. |
-| `identity rebind [--new-account]` (development) | Ties the jōshi to the account and machine running catalyst now; journaled with both. |
+| `identity single [--mode duke\|duchess\|jōshi]` | Makes the criterion single-user: the admin running it becomes the jōshi, keeps their userid, and is tied to this OS account and machine; earlier signers stay as history. On a single-user criterion it changes only the title. |
+| `identity multi [--issuer <url>]` | Moves a single-user criterion to catalyst-users (or back to the provider it had before): the jōshi, logged in there, keeps their userid. |
+| `identity rebind [--new-account]` | Ties the jōshi to the account and machine running catalyst now; journaled with both. |
 | `identity link <user>` 🗑 | Keep a retired user's userid as yours, once: the bridge of migration 0.106.0. `--as` 🧪. |
 
 #### `catalyst user` 🗑
@@ -518,9 +540,38 @@ during the `1.0-rc` beta, an error from format `1.0` or under `strict_journal`.
 
 #### `catalyst trace [<range>]` 🔀
 
-Every commit in the range (default `HEAD~1..HEAD`) must cite an artifact or rule ID that resolves, or start
-with `chore:`. Merges are skipped, and so are commits touching no governed file. It also prints the range's
+Every commit in the range (default `HEAD~1..HEAD`) must cite an artifact or rule ID that resolves, start with
+`chore:`, or carry catalyst's commit-note (since 0.126.0). Merges are skipped, and so are commits touching no governed file. It also prints the range's
 unrecorded changes. `--pattern-only` accepts any well-formed ID without resolving it (CI with no criterion).
+
+#### `catalyst monitor --branch <b>` ✅
+
+Onboards the source's new commits on branch `<b>` (since 0.126.0, fw-STRUCTURE-000035): each commit after the
+baseline that the journal does not record is adopted, signed by whoever runs it (the commit's author kept apart),
+and a `signal` entry records what it carries — its trailers and the monitor's own findings. Only a Criterion Admin of
+the criterion or an Admin runs it; in a single-user criterion, its jōshi.
+
+| Option | What it does |
+|---|---|
+| `--branch <b>` | Required. The source's branch: `origin`'s, fetched first, when the source has it; else the local branch. |
+| `--no-fetch` | Read the branch as last fetched. |
+| `--review` | Then run `agent run review-changes <commit>` for each commit onboarded (an agent must be configured). |
+| `--as`, `--json` | The signer; the commits onboarded as JSON (`spec/monitor.schema.json`). |
+
+#### `catalyst review <commit>` ✅
+
+Read-only. What an agent reviews a source commit with: its governed changes and diff (the first 60,000 characters),
+the signals it carries, and the rules its files serve — found through their journal history (a rule, an
+artifact's targets, a domain's rules) — with their text; with none known, the domains to read. `--json`
+(`spec/review.schema.json`). The kernel's `/review-changes` command is the agent's procedure.
+
+#### `catalyst signal` ✅
+
+| Subcommand | What it does |
+|---|---|
+| `signal list [--all] [--json]` | The commit-warnings and commit-breaks recorded and not settled (`--all`: also the settled ones). |
+| `signal add <commit> --kind warning\|break [--subject <rule>] --text <t>` | Records one found after the commit (the agent review), journaled. For whoever monitors the source. |
+| `signal settle <commit> --how code\|rule\|dismiss [--by <commit\|rule>] --intent <why>` | Settles a commit's warnings and breaks, journaled. `rule` and `dismiss` need the rule grant (`cmd:rule`). |
 
 #### `catalyst gate [<range>]` ✅
 
@@ -965,9 +1016,9 @@ phase by phase, and each subcommand refuses to skip one. Every writing subcomman
 
 ## Part 3: Which commands earn their place
 
-The CLI has 59 top-level commands and 111 leaf commands. Most do one clear thing. The ones below
+The CLI has 62 top-level commands and 119 leaf commands (0.126.0, with `monitor --branch`). Most do one clear thing. The ones below
 don't: they are legacy, redundant, misnamed, or stubs. The evidence is in `framework/kernel/CLI.md` and the
-code at kernel 0.125.1. Retiring any of them means a kernel requirement and a migration (IDs and commands are
+code at kernel 0.126.0. Retiring any of them means a kernel requirement and a migration (IDs and commands are
 retired in place, law L7). This list is a proposal, not a decision.
 
 ### 🗑 Retire
@@ -1029,7 +1080,7 @@ Everything else is marked ✅ above: one clear job, nobody else doing it. That c
 - sharing and serving: `share`, `serve`;
 - `analysis`.
 
-Done in full, this review takes the CLI from 59 top-level commands to about 50, and leaves one spelling
+Done in full, this review takes the CLI from 62 top-level commands to about 53, and leaves one spelling
 for each action.
 
 ---
@@ -1057,7 +1108,7 @@ for each action.
 |---|---|---|
 | Product Owner | `create`, `status`, `adopt`, `journal`; software-engineering adds `roadmap`, `show-backlog` | `propose` |
 | Scrum Master / Delivery Lead | `status`, `journal`; software-engineering adds `roadmap`, `show-backlog` | `propose` |
-| Tech Lead / Architect | `create`, `status`, `adopt`, `journal`, `freeze`, `migrate-definition`, `run-analysis`, `reconcile` | `full` |
+| Tech Lead / Architect | `create`, `status`, `adopt`, `journal`, `freeze`, `migrate-definition`, `run-analysis`, `reconcile`, `rule` (since 0.126.0) | `full` |
 | Developer | `create`, `status`, `adopt`, `journal`, `run-analysis` | `propose` |
 | QA / Tester | `create`, `status`, `adopt`, `journal` | `propose` |
 | Stakeholder | none | none |
@@ -1067,7 +1118,7 @@ for each action.
 | **jōshi, duke, duchess** (single-user only) | `*` | `full` |
 
 **jōshi, duke and duchess are one role.** A single-user criterion (fw-IDENTITY-000016, kernel
-`development` branch, not released yet) has exactly one person. The owner picks the title (`duke`,
+released in kernel 0.126.0) has exactly one person. The owner picks the title (`duke`,
 `duchess` or `jōshi`); each is a proxy for the role `jōshi`, with the same rights:
 
 - every grant, the `full` reconciliation level, and every role a gate or workflow asks for;
@@ -1094,6 +1145,7 @@ These only read or only touch the user's own machine:
 - `where`, `open`, `runtime`, `agent`, `mcp`, `task`, `hook`;
 - `identity login`, `identity logout`, `identity status`, `identity whoami`;
 - `role document`, `share info`, `share status`, `share pull`, `share join`, `share login`;
+- `review`, `signal list` (since 0.126.0);
 - `criterion status`, `criterion sync`, `criterion join`, `criterion integrity`, and `criterion protect` (the
   provider decides who may protect the branch).
 
@@ -1123,8 +1175,13 @@ These only read or only touch the user's own machine:
 | `gate --decline` | no grant (not a §4 command); only the artifact's owner (Assignee, else signer) | owner | owner | owner | owner | owner | owner | owner | owner | ✓ |
 | `gate --protect` | no grant; the provider decides who may protect the branch | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | `identity configure` | no grant (not a §4 command): any verified signer⁵ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | — |
-| `identity single` (development) | `cmd:*`: an admin becomes the jōshi | — | — | — | — | — | — | — | ✓ | ✓⁶ |
-| `identity multi`, `identity rebind` (development) | the jōshi only | — | — | — | — | — | — | — | — | ✓ |
+| `identity single` | `cmd:*`: an admin becomes the jōshi | — | — | — | — | — | — | — | ✓ | ✓⁶ |
+| `identity multi`, `identity rebind` | the jōshi only | — | — | — | — | — | — | — | — | ✓ |
+| `monitor --branch <b>` (since 0.126.0) | Criterion Admin of the criterion, Admin; the jōshi | — | — | — | — | — | — | — | ✓ | ✓ |
+| `signal add` (since 0.126.0) | whoever monitors the source | — | — | — | — | — | — | — | ✓ | ✓ |
+| `signal settle --how code` (since 0.126.0) | `journal` | ✓ | ✓ | ✓ | ✓ | ✓ | — | — | ✓ | ✓ |
+| `signal settle --how rule\|dismiss` (since 0.126.0) | `rule` | — | — | ✓ | — | — | — | — | ✓ | ✓ |
+| `git commit` past a commit-break (the hook) | stops a holder of `rule` until `Catalyst-Ack:`; lets anyone else through with the break recorded | ✓ | ✓ | ✓⁷ | ✓ | ✓ | ✓ | ✓ | ✓⁷ | ✓⁷ |
 | `user …`, `role add\|modify` | refuse for everyone: people and roles are catalyst-users' | — | — | — | — | — | — | — | — | — |
 | `members list\|add\|remove\|adopt` | an admin of the served criterion | — | — | — | — | — | — | — | ✓ | — |
 | `init`, `init --mode duke\|duchess\|jōshi` | none: whoever installs signs first | anyone | | | | | | | | |
@@ -1138,6 +1195,7 @@ These only read or only touch the user's own machine:
 4. Through git only: a single-user criterion refuses `share create --driver serve` and `members`.
 5. Refused in a single-user criterion, where `identity multi` replaces it.
 6. On a single-user criterion it only changes the title (duke, duchess, jōshi).
+7. A holder of the rule grant is stopped by a break until they settle it or acknowledge it (`Catalyst-Ack:`).
 
 #### Slash commands with no CLI verb of their own
 
@@ -1148,6 +1206,8 @@ through the verbs above, so those verbs' grants apply too.
 |---|---|---|
 | `/roadmap`, `/show-backlog` (software-engineering) | `roadmap`, `show-backlog` | PO, SM, Adm, J |
 | `/check-rules`, `/help`, `/list` | none (read-only) | anyone |
+| `/rule create\|amend\|retire` (kernel, since 0.126.0) | `rule` | TL, Adm, J |
+| `/review-changes <commit>` (kernel, since 0.126.0) | `review-changes` | Adm, J (run by the source's monitor) |
 | `/kb-setup`, `/kb-import`, `/kb-classify`, `/kb-build` (knowledge-base) | their own | Knowledge Curator, Adm, J |
 
 ### What the mapping shows
