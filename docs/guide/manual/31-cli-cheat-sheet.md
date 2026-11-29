@@ -15,8 +15,8 @@ Every command of the `catalyst` command line, four ways:
 
 **Version.** Kernel `0.126.0` (released 2026-11-29), plus `catalyst monitor --branch` from the `development`
 branch. The command tree was read from the CLI's own parser (`scripts/catalyst/__main__.py`, `build_parser()`):
-62 top-level commands, 119 leaf commands. `scripts/check_cheat_sheet.py` fails when the CLI has a command this
-page does not name. The
+62 top-level commands, 119 leaf commands. catalyst's own `scripts/check_cheat_sheet.py` (run by its test suite when
+this repository is checked out beside it) fails when the CLI has a command this page does not name. The
 descriptions come from `framework/kernel/CLI.md`. For every detail (JSON payloads, exit codes per case, file
 formats), [chapter 30](30-cli-catalyst.md) and `CLI.md` are the reference; this page is the map.
 
