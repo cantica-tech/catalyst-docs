@@ -71,6 +71,7 @@ nav:
           - VS Code (Copilot Chat): guide/manual/vscode/vscode-install-guide.md
           - Mistral Vibe: guide/manual/Mistral/mistral-install-guide.md
       - guide/manual/30-cli-catalyst.md
+      - guide/manual/31-cli-cheat-sheet.md
       - guide/manual/40-modules.md
       - guide/manual/50-identity-users-mcp.md
       - guide/manual/60-knowledge-base-stack.md
