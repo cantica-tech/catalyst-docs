@@ -118,6 +118,8 @@ Since kernel 0.126.0 (fw-IDENTITY-000016).
 | log in (browser and code) | `catalyst identity login` |
 | log in with username and password | `catalyst identity login --password --username <u> --password-command "<cmd printing it>"` |
 | log in before a project exists (before `init`) | `catalyst identity login --issuer <url>` |
+| start catalyst-users on this machine, and log the start (next kernel) | `catalyst identity start --dir <catalyst-users checkout>` (later: `catalyst identity start`) |
+| see the latest command that started catalyst-users | `catalyst identity start --last` |
 | know whether I am logged in, and whether the provider confirms it | `catalyst identity status` |
 | see my userid, groups, roles and grants | `catalyst identity whoami` |
 | log out | `catalyst identity logout` |
@@ -472,6 +474,7 @@ People, roles and groups live in catalyst-users; the criterion only points at th
 | `identity login` | The device flow: open the link, confirm the code. `--password` logs in with username and password instead (`--username`, `--password-command <cmd>`; never the password as an argument). `--issuer`/`--client` work outside any deployment. `--json`. |
 | `identity logout` | Revokes the session and deletes the tokens. `--issuer`, `--client`. |
 | `identity status` | The provider; whether tokens are stored and their session state (`active`, `refreshable`, `expired`, `none`); and whether the provider confirms the login (`yes`, `no`, `unreachable`, `not_checked`). `--issuer`, `--client`, `--json`. |
+| `identity start` (next kernel) | Starts catalyst-users: `docker compose up -d` in its checkout (`--dir`, else the last logged start's), then waits for its realm (`--wait <s>`, default 90, `0` not at all; `--issuer`, else the deployment's, else `localhost:8080`'s `catalyst`). Every start, one made by hand too (logged as observed, its command null), goes to `$CATALYST_HOME/services/catalyst-users/logs/runs.log`, one JSON line each, the last the latest; `--last` prints it and starts nothing. Needs no deployment (fw-IDENTITY-000018). |
 | `identity whoami` | Who catalyst-users says you are, verified now: userid, groups, roles, grants. `--issuer`, `--client`, `--json`, `--as` 🧪 (the static test backend). |
 | `identity single [--mode duke\|duchess\|jōshi]` | Makes the criterion single-user: the admin running it becomes the jōshi, keeps their userid, and is tied to this OS account and machine; earlier signers stay as history. On a single-user criterion it changes only the title. |
 | `identity multi [--issuer <url>]` | Moves a single-user criterion to catalyst-users (or back to the provider it had before): the jōshi, logged in there, keeps their userid. |
@@ -1143,7 +1146,8 @@ These only read or only touch the user's own machine:
 - `gate` (without `--decline` or `--protect`), `analysis status`, `analysis list`;
 - `module list`, `module available`, `module verify`, `definition list`;
 - `where`, `open`, `runtime`, `agent`, `mcp`, `task`, `hook`;
-- `identity login`, `identity logout`, `identity status`, `identity whoami`;
+- `identity login`, `identity logout`, `identity status`, `identity whoami`, `identity start` (next kernel; no
+  deployment needed);
 - `role document`, `share info`, `share status`, `share pull`, `share join`, `share login`;
 - `review`, `signal list` (since 0.126.0);
 - `criterion status`, `criterion sync`, `criterion join`, `criterion integrity`, and `criterion protect` (the
