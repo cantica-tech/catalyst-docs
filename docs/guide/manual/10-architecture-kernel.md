@@ -218,7 +218,9 @@ flowchart LR
 ```text
 catalyst/
   BOOTSTRAP.md            single install entry point (laws, capabilities, install, anti-drift, assent)
-  CLAUDE.md AGENT.md SYSTEM.md   thin per-agent shims pointing at BOOTSTRAP.md
+  CLAUDE.md AGENTS.md COPILOT.md GEMINI.md QWEN.md SYSTEM.md
+                          thin per-agent entries pointing at BOOTSTRAP.md;
+                          AGENTS.md lists them all, the rest under agents/
   README.md CONTRIBUTING.md CHANGELOG.md SECURITY.md LICENSE (Apache-2.0)
   version.txt             kernel version (0.121.0)
   catalyst.toml           catalyst's own deployment (it governs itself, "dogfooding")

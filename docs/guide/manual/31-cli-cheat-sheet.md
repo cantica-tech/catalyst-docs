@@ -1,5 +1,5 @@
 ---
-title: "31 — The catalyst CLI cheat sheet: every command, by need, by domain and by role (kernel 0.126.0)"
+title: "31 — The catalyst CLI cheat sheet: every command, by need, by domain and by role (kernel 0.127.0)"
 classification: Public
 ---
 
@@ -13,9 +13,8 @@ Every command of the `catalyst` command line, four ways:
 4. **[Who can run what](#part-4-who-can-run-what)** — which role may run each command, the single-user
    jōshi (or duke, or duchess) included.
 
-**Version.** Kernel `0.126.0` (released 2026-11-29), plus `catalyst monitor --branch` from the `development`
-branch. The command tree was read from the CLI's own parser (`scripts/catalyst/__main__.py`, `build_parser()`):
-62 top-level commands, 119 leaf commands. catalyst's own `scripts/check_cheat_sheet.py` (run by its test suite when
+**Version.** Kernel `0.127.0` (released 2026-11-30). The command tree was read from the CLI's own parser (`scripts/catalyst/__main__.py`, `build_parser()`):
+62 top-level commands, 120 leaf commands. catalyst's own `scripts/check_cheat_sheet.py` (run by its test suite when
 this repository is checked out beside it) fails when the CLI has a command this page does not name. The
 descriptions come from `framework/kernel/CLI.md`. For every detail (JSON payloads, exit codes per case, file
 formats), [chapter 30](30-cli-catalyst.md) and `CLI.md` are the reference; this page is the map.
@@ -103,7 +102,7 @@ Since kernel 0.126.0 (fw-IDENTITY-000016).
 | build the runtime and the launcher once per machine | `catalyst runtime install` |
 | see which runtimes are installed | `catalyst runtime status` |
 | free disk space from unused runtimes | `catalyst runtime prune` (lists), then `catalyst runtime prune --yes` |
-| wire catalyst into my agent (MCP server and hooks), once per machine | `catalyst agent install claude-code` (or `copilot`, `vscode`, `cursor`, `codex`, `gemini`) |
+| wire catalyst into my agent (MCP server and hooks), once per machine | `catalyst agent install claude-code` (or `copilot`, `vscode`, `cursor`, `codex`, `gemini`, `vibe`, `qwen`, `junie`, `grok`, `devin`, `kimi`, `kiro`, `antigravity`, `amp`, `cline`, `augment`, `zed`) |
 | see which agents have catalyst | `catalyst agent status` |
 | unwire an agent | `catalyst agent uninstall <agent>` |
 | install the git commit-msg hook | `catalyst hook install` (preview), then `catalyst hook install --yes` |
@@ -118,6 +117,8 @@ Since kernel 0.126.0 (fw-IDENTITY-000016).
 | log in (browser and code) | `catalyst identity login` |
 | log in with username and password | `catalyst identity login --password --username <u> --password-command "<cmd printing it>"` |
 | log in before a project exists (before `init`) | `catalyst identity login --issuer <url>` |
+| start catalyst-users on this machine, and log the start (since 0.127.0) | `catalyst identity start --dir <catalyst-users checkout>` (later: `catalyst identity start`) |
+| see the latest command that started catalyst-users | `catalyst identity start --last` |
 | know whether I am logged in, and whether the provider confirms it | `catalyst identity status` |
 | see my userid, groups, roles and grants | `catalyst identity whoami` |
 | log out | `catalyst identity logout` |
@@ -425,7 +426,7 @@ see, read-only.
 
 | Subcommand | What it does |
 |---|---|
-| `agent install <agent>` | Wires catalyst at **user level**, never in a project. The agents: `claude-code` (MCP server, plus the Stop and SessionStart hooks), `copilot` (`~/.copilot/mcp-config.json`, `~/.copilot/hooks/catalyst.json`), `vscode` (the profile's `mcp.json`; hooks come from Copilot's), `cursor`, `codex`, `gemini`. Each file is backed up once as `<file>.before-catalyst`. |
+| `agent install <agent>` | Wires catalyst at **user level**, never in a project. The agents: `claude-code` (MCP server, plus the Stop and SessionStart hooks), `copilot` (`~/.copilot/mcp-config.json`, `~/.copilot/hooks/catalyst.json`), `vscode` (the profile's `mcp.json`; hooks come from Copilot's), `cursor`, `codex`, `gemini`, `vibe` (Mistral Vibe's TOML `config.toml` and `hooks.toml`), `qwen`, `junie`, `grok`, `devin`, `kimi` (MCP server and both hooks); `kiro`, `antigravity`, `amp`, `cline`, `augment`, `zed` (MCP server only: their hooks cannot block or are not documented). Each file is backed up once as `<file>.before-catalyst`. |
 | `agent uninstall <agent>` | Removes only catalyst's entries. |
 | `agent status [--json]` | Which agents have catalyst, entry by entry. |
 | `agent run <command> [<args>…] [--agent <id>] [--json]` | Dispatches one slash command of `CODE-OF-CONDUCT.md` §4 to the project's agent, non-interactively, under the user's own permissions (nothing is widened). The output is normalized to events (`start`, `session`, `text`, `tool`, `tool_result`, `end`), with tokens, cost, duration and denied tools. Exit `0` when the agent reports success. |
@@ -455,7 +456,7 @@ Called by agents and git, not by people.
 
 | Subcommand | What it does |
 |---|---|
-| `hook start [--format text\|json\|cursor] [--quiet]` | Session start: prints where the project stands and the laws. With the agent's session id, records what `check` already fails on (the session's baseline). Always exits `0`. `--quiet` records the baseline only. |
+| `hook start [--format text\|json\|cursor\|vibe] [--quiet]` | Session start: prints where the project stands and the laws. With the agent's session id, records what `check` already fails on (the session's baseline). Always exits `0`. `--quiet` records the baseline only. |
 | `hook stop [--strict] [--format exit2\|json\|gemini\|cursor]` | End of turn: the same pass as `check`. It blocks the stop on failures the session introduced, not on those already there (ADR-002). `--format` picks each agent's blocking protocol. |
 | `hook commit-msg <message-file> [--route]` | Git `commit-msg`: since 0.126.0 it writes catalyst's signals into the message (a commit-note for any source change, its warnings and breaks) and needs no ID; a break stops only a holder of the rule grant, unless the message has `Catalyst-Ack:`. Before 0.126.0: the message must cite an artifact or rule ID that resolves, or start with `chore:`. It warns (or refuses, under strict journal) about staged files the journal does not record. `--route` hands each staged file to the deployment that owns it. |
 | `hook install [--yes]` | Writes that hook into `.git/hooks/commit-msg`. Without `--yes`, prints it and exits `3`. It refuses to overwrite a hook catalyst didn't write. |
@@ -472,6 +473,7 @@ People, roles and groups live in catalyst-users; the criterion only points at th
 | `identity login` | The device flow: open the link, confirm the code. `--password` logs in with username and password instead (`--username`, `--password-command <cmd>`; never the password as an argument). `--issuer`/`--client` work outside any deployment. `--json`. |
 | `identity logout` | Revokes the session and deletes the tokens. `--issuer`, `--client`. |
 | `identity status` | The provider; whether tokens are stored and their session state (`active`, `refreshable`, `expired`, `none`); and whether the provider confirms the login (`yes`, `no`, `unreachable`, `not_checked`). `--issuer`, `--client`, `--json`. |
+| `identity start` (since 0.127.0) | Starts catalyst-users: `docker compose up -d` in its checkout (`--dir`, else the last logged start's), then waits for its realm (`--wait <s>`, default 90, `0` not at all; `--issuer`, else the deployment's, else `localhost:8080`'s `catalyst`). Every start, one made by hand too (logged as observed, its command null), goes to `$CATALYST_HOME/services/catalyst-users/logs/runs.log`, one JSON line each, the last the latest; `--last` prints it and starts nothing. Needs no deployment (fw-IDENTITY-000018). |
 | `identity whoami` | Who catalyst-users says you are, verified now: userid, groups, roles, grants. `--issuer`, `--client`, `--json`, `--as` 🧪 (the static test backend). |
 | `identity single [--mode duke\|duchess\|jōshi]` | Makes the criterion single-user: the admin running it becomes the jōshi, keeps their userid, and is tied to this OS account and machine; earlier signers stay as history. On a single-user criterion it changes only the title. |
 | `identity multi [--issuer <url>]` | Moves a single-user criterion to catalyst-users (or back to the provider it had before): the jōshi, logged in there, keeps their userid. |
@@ -1016,7 +1018,7 @@ phase by phase, and each subcommand refuses to skip one. Every writing subcomman
 
 ## Part 3: Which commands earn their place
 
-The CLI has 62 top-level commands and 119 leaf commands (0.126.0, with `monitor --branch`). Most do one clear thing. The ones below
+The CLI has 62 top-level commands and 120 leaf commands (0.127.0). Most do one clear thing. The ones below
 don't: they are legacy, redundant, misnamed, or stubs. The evidence is in `framework/kernel/CLI.md` and the
 code at kernel 0.126.0. Retiring any of them means a kernel requirement and a migration (IDs and commands are
 retired in place, law L7). This list is a proposal, not a decision.
@@ -1143,7 +1145,8 @@ These only read or only touch the user's own machine:
 - `gate` (without `--decline` or `--protect`), `analysis status`, `analysis list`;
 - `module list`, `module available`, `module verify`, `definition list`;
 - `where`, `open`, `runtime`, `agent`, `mcp`, `task`, `hook`;
-- `identity login`, `identity logout`, `identity status`, `identity whoami`;
+- `identity login`, `identity logout`, `identity status`, `identity whoami`, `identity start` (since 0.127.0; no
+  deployment needed);
 - `role document`, `share info`, `share status`, `share pull`, `share join`, `share login`;
 - `review`, `signal list` (since 0.126.0);
 - `criterion status`, `criterion sync`, `criterion join`, `criterion integrity`, and `criterion protect` (the

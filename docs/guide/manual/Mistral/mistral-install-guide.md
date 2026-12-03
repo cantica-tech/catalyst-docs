@@ -14,13 +14,12 @@ Other agents: [Claude Code](../Claude/claude-install-guide.md), [GitHub Copilot 
 Written against kernel **0.125.1** and the Mistral Vibe documentation as of 2026-11-28
 (`docs.mistral.ai/vibe/code/cli/…`: configuration, configuration reference, MCP servers, hooks, work with the CLI).
 
-!!! warning "Support level: manual wiring"
-    catalyst ships **no Vibe adapter**. `catalyst agent install` knows `claude-code`, `copilot`, `vscode`, `cursor`,
-    `codex` and `gemini`; `catalyst agent install vibe` is refused. Everything Vibe needs is nevertheless in place on
-    catalyst's side — a stdio MCP server, hooks that read `session_id` and `cwd` from their input, and a block format
-    (`--format gemini`) that Vibe's end-of-turn hook understands — so this guide wires it by hand, at user level.
-    The hook commands below were run against a live deployment while writing this guide; a full Vibe session was not.
-    Run §9 on your machine.
+!!! note "Support level: `catalyst agent install vibe` (kernel 0.128.0 and later)"
+    From kernel 0.128.0, `catalyst agent install vibe` writes §7's MCP server table and both hooks for you (the
+    session-start hook as `catalyst hook start --format vibe`, so the wrapper script of §7.3 is not needed), in
+    `$VIBE_HOME`, else `~/.vibe`; `uninstall` removes only catalyst's tables. §7 stays as the manual path for an
+    older kernel, and for the tool permissions of §7.2 and the skill of §7.5, which the installer leaves to you.
+    A full Vibe session has not been run. Run §9 on your machine.
 
 ## Contents
 
@@ -143,7 +142,14 @@ vibe            # first run: the setup wizard asks for your API key (kept in the
 
 ## 7. Step 4 — Wire catalyst into Vibe, by hand
 
-All three pieces are user-level. Back up first:
+From kernel 0.128.0, one command does §7.1, §7.3 and §7.4:
+
+```sh
+catalyst agent install vibe
+```
+
+The rest of this section is the same wiring by hand, for an older kernel. All three pieces are user-level. Back up
+first:
 
 ```sh
 cp ~/.vibe/config.toml ~/.vibe/config.toml.before-catalyst
@@ -286,8 +292,8 @@ description: Run a catalyst command (check-rules, create, status, show-backlog, 
 ### 8.1 A project new to catalyst
 
 Install only on an explicit request (law L8). Ask Vibe in the project: *"Install catalyst in this project, module
-software-engineering, following BOOTSTRAP.md from the catalyst repository."* Vibe works as a generic agent
-(`AGENT.md`).
+software-engineering, following BOOTSTRAP.md from the catalyst repository."* Vibe loads `AGENTS.md`, which sends
+it to its entry, `agents/vibe.md`.
 
 The mechanical step, if you run it yourself from the project root:
 
@@ -484,4 +490,5 @@ the manual wiring covers:
 - **An `agent run` adapter** reading `vibe -p … --output streaming` (one JSON object per message), mapping its tool
   calls, denials and usage to catalyst's run events.
 
-Until then, this guide is the supported path.
+The first two are done in kernel 0.128.0 (REQ-000133): `catalyst agent install vibe` and `hook start --format
+vibe`. The `agent run` adapter is still to come.
