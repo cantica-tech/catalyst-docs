@@ -214,7 +214,8 @@ Rules the installer follows:
 
 - Only catalyst's entries change. They are recognised by the launcher's path, so re-running `install` replaces them
   and `uninstall` removes only them.
-- Each JSON file is backed up **once**, before catalyst first changes it, as `<file>.before-catalyst`.
+- Each JSON file that already held something of yours is backed up **once**, before catalyst first changes it, as
+  `<file>.before-catalyst`. A file catalyst created is not backed up, and `uninstall` removes it (since 0.130.0).
 - A file that is not plain JSON (comments, trailing commas) is never rewritten: the command fails and prints the
   snippet for you to merge by hand.
 - If `claude` is not on `PATH`, the hooks are still written and the command prints the line to run yourself:

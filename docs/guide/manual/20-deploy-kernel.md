@@ -432,7 +432,8 @@ What it writes:
 - **`~/.claude/settings.json`**:
   - `hooks.Stop` → `<launcher> hook stop`, the end-of-turn check, which blocks on failures the session introduced (ADR-002);
   - `hooks.SessionStart` → `<launcher> hook start --quiet`, which records the session's baseline of existing failures.
-- **Backups:** each edited JSON file is backed up once as `<file>.before-catalyst`.
+- **Backups:** each JSON file that already held something of yours is backed up once as `<file>.before-catalyst`;
+  a file catalyst created is not, and `uninstall` removes it (since 0.130.0).
 
 What `catalyst agent install claude-code` touches, all at user level:
 

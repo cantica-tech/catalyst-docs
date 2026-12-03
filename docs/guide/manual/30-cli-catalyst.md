@@ -949,9 +949,12 @@ Wires catalyst into an agent **at user level, never in a project**
 | `gemini` | `~/.gemini/settings.json` `mcpServers.catalyst` and `hooks.AfterAgent` → `hook stop --format gemini`. Gemini connects to no MCP server in an untrusted folder. |
 
 Rules: only catalyst's entries change (recognised by the launcher path in them);
-each file is backed up once as `<file>.before-catalyst`; a file that is not plain
-JSON is never rewritten — the snippet to add is printed and the command fails
-(exit `1`). `uninstall` removes catalyst's entries (and catalyst's own files).
+a file that holds something of yours is backed up once as `<file>.before-catalyst`,
+one catalyst created never is (since 0.130.0); a file that is not plain JSON is
+never rewritten — the snippet to add is printed and the command fails (exit `1`).
+`uninstall` removes catalyst's entries and the objects they leave empty, and a file
+catalyst created, with the directories it leaves empty, once nothing of yours is
+left in it.
 `status` prints one row per agent with each part `yes`/`no`/`unknown`
 (`spec/agent-status.schema.json`). The Claude Code plugin
 `agents/claude-code/plugin` is the same wiring; up to 0.119.2 it hardcoded
