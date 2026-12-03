@@ -196,7 +196,8 @@ Rules the installer follows:
 
 - Only catalyst's entries change, recognised by the launcher's path; `uninstall` removes only them, and deletes
   `hooks/catalyst.json` when nothing else is left in it.
-- Each JSON file is backed up once as `<file>.before-catalyst`.
+- Each JSON file that already held something of yours is backed up once as `<file>.before-catalyst`; a file catalyst
+  created is not, and `uninstall` removes it (since 0.130.0).
 - A file that is not plain JSON is not rewritten: the command fails and prints the snippet to merge by hand.
 - Nothing is written into any project.
 

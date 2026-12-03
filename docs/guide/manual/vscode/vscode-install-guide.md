@@ -182,7 +182,7 @@ the [Copilot CLI guide, §7.1](../Copilot/copilot-install-guide.md#71-what-it-wr
 Rules the installer follows:
 
 - Only catalyst's entry changes, recognised by the launcher's path. Your other servers stay.
-- The file is backed up once as `mcp.json.before-catalyst`.
+- The file, if it already held something of yours, is backed up once as `mcp.json.before-catalyst`.
 - **VS Code's `mcp.json` is often JSONC** (comments, trailing commas). catalyst never rewrites such a file: the
   command fails and prints the snippet above for you to paste into `servers` (Command Palette → *MCP: Open User
   Configuration*).

@@ -1007,7 +1007,7 @@ flowchart TD
 | `codex` | `[mcp_servers.catalyst]` in `~/.codex/config.toml`; `$CODEX_HOME/hooks.json` (else `~/.codex`) with the Stop hook and, since 0.120.0, the session-start hook `catalyst hook start --quiet` (BUG-000048) |
 | `gemini` | `~/.gemini/settings.json` (MCP + `AfterAgent` hook) |
 
-Only catalyst's entries change (they are recognised by the launcher path). Each file is backed up once as `<file>.before-catalyst`. A non-JSON file is left alone and the snippet is printed. If `claude` is not on PATH, the MCP command to run by hand is printed. Observed: `install` then `status` shows `claude-code installed hooks.Stop yes, hooks.SessionStart yes, mcp (user scope) yes`, and `uninstall` cleared both.
+Only catalyst's entries change (they are recognised by the launcher path). A file that holds something of the user's is backed up once as `<file>.before-catalyst`; one catalyst created never is, and `uninstall` removes it (since 0.130.0). A non-JSON file is left alone and the snippet is printed. If `claude` is not on PATH, the MCP command to run by hand is printed. Observed: `install` then `status` shows `claude-code installed hooks.Stop yes, hooks.SessionStart yes, mcp (user scope) yes`, and `uninstall` cleared both.
 
 `agents/claude-code/plugin` is the same wiring as a Claude Code plugin (`plugin.json` with `mcpServers.catalyst` and the two hooks); since 0.120.0 it runs the launcher in `$CATALYST_HOME/bin` (default `~/.catalyst/bin`). The `${CATALYST_HOME}` expansion in the plugin's arguments was not verified live.
 
