@@ -820,20 +820,21 @@ checks `kernelVersion` (falling back to `frameworkVersion`) against the active k
 
 ### 3.11 Roles
 
-People and roles are catalyst-users' (kernel 0.106.0); the criterion only keeps display templates. Typical grants
-(`README.md`, "Suggested role actions"):
+People and roles are catalyst-users' (kernel 0.106.0); the criterion only keeps display templates. Since module
+4.0.0 (kernel 0.130.0) the module declares and owns its roles (`roles` in `module.yaml`, fw-IDENTITY-000020), each
+granting only SE commands; the kernel's commands come from the kernel's overarching roles, which the module never
+names:
 
-| Role | SE commands |
-|---|---|
-| Product Owner | `/create-req`, approve/prioritize requirements, `/create-feature`, `/roadmap` |
-| Scrum Master / Delivery Lead | `/show-backlog` |
-| Tech Lead / Architect | vet a requirement's rule targets |
-| Developer | `/create-bug`, `/create-req`, implement REQ/BUG |
-| QA / Tester | `/create-bug`, `/create-test` |
-| Stakeholder | propose FEAT ideas and roadmap items |
+| Role (`id`) | SE commands | Reconciliation |
+|---|---|---|
+| Product Owner (`product-owner`) | approve/prioritize requirements, `/create-req`, `/create-feature`, `/roadmap`, `/show-backlog` | `propose` |
+| Scrum Master / Delivery Lead (`scrum-master`) | review the open work, `/roadmap`, `/show-backlog` | `propose` |
+| Tech Lead / Architect (`tech-lead`) | vet a requirement's rule targets, `/create-adr`, `/create-req`, `/create-step` | `full` |
+| Developer (`developer`) | implement REQ/BUG, `/create-bug`, `/create-req`, `/create-step`, `/create-test` | `propose` |
+| QA / Tester (`qa`) | verify a rule's test coverage, `/create-bug`, `/create-test` | `propose` |
+| Stakeholder (`stakeholder`) | propose FEAT ideas and roadmap items | `none` |
 
-Grants are `cmd:<command>` (e.g. `cmd:create`, `cmd:status`, `cmd:*` for Admin); since kernel 0.93.0 every writing
-verb checks them.
+Grants are `cmd:<command>`; since kernel 0.93.0 every writing verb checks them.
 
 ### 3.12 Worked example: a feature, FEAT → REQ → STEP → TEST → close
 
@@ -1193,9 +1194,9 @@ Every choice is the user's; the agent proposes. Steps (`code-of-conduct.module.m
    Propose `Default classification` ≥ `Classification` and `Hosted embedding up to` ≤ `Internal` unless told otherwise.
    Then one `/create knowledge-source` per source (the criterion first: `Location criterion:<project>`, `Kind
    Criterion`, `Visibility Private` unless its criterion repo is public).
-7. **Curator**: if the identity provider lacks a Knowledge Curator role, offer the admin
-   `catalyst-users roles provision <roles document naming Knowledge Curator with /kb-setup, /kb-import, /kb-classify, /kb-build, /kb-refresh, /kb-audit, /create, /status, /journal>`
-   and to add the curator — each with assent; check with `catalyst identity whoami`.
+7. **Curator**: the module declares the Knowledge Curator role (`knowledge-curator`, module 0.9.0). If the identity
+   provider lacks it, offer the admin `catalyst role document > roles.json` then `catalyst-users roles provision
+   roles.json`, and to add the curator — each with assent; check with `catalyst identity whoami`.
 8. Create the KB repository (`KB.md`, `docs/`, `pointers/`, `builds/`, with its own `catalyst.toml`); ask before any
    push (L3).
 9. Write Scope and Structure → `catalyst status set <KB> Established`; then Policy and Maintenance, curator named →
@@ -1343,7 +1344,7 @@ Offered by `/kb-setup`, added only with assent (kernel ≥0.104.0, `CLI.md` "Wor
   |---|---|---|---|
   | Planned | Built | Knowledge Curator | |
   | Built | Published | Knowledge Curator | Classification at most Internal |
-  | Built | Published | Admin | |
+  | Built | Published | Knowledge Curator | After the two-curator gate |
   | Published | Superseded | Knowledge Curator | |
   | * | Withdrawn | Knowledge Curator | |
 

@@ -266,6 +266,7 @@ commit hook writes catalyst's signals into the message (`Catalyst-Note: -1` alwa
 | see a module's newer releases | `catalyst module available software-engineering` |
 | upgrade one module | `catalyst module upgrade software-engineering --plan`, then without `--plan` |
 | check that the module trees are untouched | `catalyst module verify` |
+| audit a module checkout's role ownership (its own roles only; since 0.130.0) | `catalyst module audit ../catalyst-<id>` |
 | take the mechanical migration steps (layout, templates, `.criterion/` paths) | `catalyst migrate --apply --kernel <…>` (`--template all` adds the module's new templates) |
 | refuse a module's new template for good | `catalyst migrate --decline <prefix>` |
 | list the judgment steps since a version | `catalyst migrate --since 0.120.0` |
@@ -491,7 +492,9 @@ People, roles and groups live in catalyst-users; the criterion only points at th
 #### `catalyst role` 🔧
 
 - `catalyst role document` (read-only, needs no grant): prints the roles document to give
-  `catalyst-users roles provision`. That is the kernel's roles template, with each module's actions added.
+  `catalyst-users roles provision`. That is the kernel's overarching roles, then each installed module's own
+  roles, each tagged with its `owner`. Since 0.130.0 a module declares its roles and never extends the kernel's: an
+  entry naming a kernel role, another module's role or no role of its own is reported and left out.
 - `catalyst role add|modify …` always refuses and points to catalyst-users.
 
 #### `catalyst userid` 🗑
@@ -903,6 +906,7 @@ What the deployment is behind on. Without `--apply` it writes nothing and lists:
 | `module available <id> [--json]` | The release tags at the module's recorded repository, newest first, marked `installed` or `newer` (network). |
 | `module upgrade <id> [<source>]` | Moves one module to another release through `sync plan\|apply`. `--plan` writes nothing; also `--kernel`, `--base-kernel`, `--cli`, `--commands-dir`, `--as`, `--intent`, `--json`. |
 | `module verify [<id>] [--json]` | Recomputes each module tree's hash and exits `1` on a difference or a missing folder. |
+| `module audit <path> [--kernel <dir>] [--warnings] [--json]` | Since 0.130.0. A module checkout's role-ownership audit: errors (exit `1`) for a `roles` entry with no name, a kernel role id, a command not its own, or a kernel or other module's role named in its files; warnings for a one-word role name. Reads only; needs no deployment. |
 
 #### `catalyst definition` 🔧
 
@@ -1112,8 +1116,8 @@ for each action.
 - **Grants, not role names.** Each person's rights are the grants catalyst-users puts in their token:
   `cmd:<command>` for one slash command of `CODE-OF-CONDUCT.md` §4, `cmd:*` for all of them, and
   `reconcile:full` or `reconcile:propose` for reconciliation cases. A role is only a bundle of grants. The
-  bundles below are the kernel's roles template (`framework/kernel/templates/roles.template.json`) plus
-  what each module adds, as `catalyst role document` prints them for `catalyst-users roles provision`. A
+  bundles below are the kernel's overarching roles (`framework/kernel/templates/roles.template.json`) and
+  each module's own roles, as `catalyst role document` prints them for `catalyst-users roles provision`. A
   deployment can grant more, or less, in its own provider.
 - **Each writing verb checks one command's grant** (the table below). A verb whose command is not one of
   the deployment's §4 commands is not checked at all: any verified signer may run it.
@@ -1161,7 +1165,7 @@ These only read or only touch the user's own machine:
 - `check`, `validate`, `report`, `audit`, `badge`, `unrecorded`, `trace`, `approvals`, `landing show`;
 - `journal show`, `journal verify`, `journal restore` (the side-directory snapshot), `index regen`;
 - `gate` (without `--decline` or `--protect`), `analysis status`, `analysis list`;
-- `module list`, `module available`, `module verify`, `definition list`, `guide list`, `guide show`, `guide for`;
+- `module list`, `module available`, `module verify`, `module audit`, `definition list`, `guide list`, `guide show`, `guide for`;
 - `where`, `open`, `runtime`, `agent`, `mcp`, `task`, `hook`;
 - `identity login`, `identity logout`, `identity status`, `identity whoami`, `identity start` (since 0.127.0; no
   deployment needed);
