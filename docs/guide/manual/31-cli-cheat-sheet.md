@@ -1,5 +1,5 @@
 ---
-title: "31 — The catalyst CLI cheat sheet: every command, by need, by domain and by role (kernel 0.127.0)"
+title: "31 — The catalyst CLI cheat sheet: every command, by need, by domain and by role (kernel 0.128.0)"
 classification: Public
 ---
 
@@ -13,7 +13,7 @@ Every command of the `catalyst` command line, four ways:
 4. **[Who can run what](#part-4-who-can-run-what)** — which role may run each command, the single-user
    jōshi (or duke, or duchess) included.
 
-**Version.** Kernel `0.127.0` (released 2026-11-30). The command tree was read from the CLI's own parser (`scripts/catalyst/__main__.py`, `build_parser()`):
+**Version.** Kernel `0.128.0` (released 2026-12-03). The command tree was read from the CLI's own parser (`scripts/catalyst/__main__.py`, `build_parser()`):
 62 top-level commands, 120 leaf commands. catalyst's own `scripts/check_cheat_sheet.py` (run by its test suite when
 this repository is checked out beside it) fails when the CLI has a command this page does not name. The
 descriptions come from `framework/kernel/CLI.md`. For every detail (JSON payloads, exit codes per case, file
@@ -137,7 +137,7 @@ Since kernel 0.126.0 (fw-IDENTITY-000016).
 | produce an audit pack (each rule's chain, the record's integrity) | `catalyst audit --html audit.html` |
 | make a README badge | `catalyst badge --metric check --out badge.svg` (or `--metric chain`) |
 | see which commits changed product files without a journal entry | `catalyst unrecorded` |
-| see what the deployment is behind on (layout, templates, migration steps) | `catalyst migrate --kernel <kernel>` |
+| see what the deployment is behind on (layout, templates, `.criterion/` paths, migration steps) | `catalyst migrate --kernel <kernel>` |
 
 ### Find and read things
 
@@ -155,6 +155,8 @@ Since kernel 0.126.0 (fw-IDENTITY-000016).
 | read just what one slash command needs | `catalyst spec check-rules` (`catalyst spec` lists them) |
 | read the rules every command shares | `catalyst spec --general` |
 | see the deployed entity definitions | `catalyst definition list` |
+| see the modules' writing guides (since 0.128.0) | `catalyst guide list` · read one with `catalyst guide show instruction-files` |
+| get the guide for a file I am about to write | `catalyst guide for .github/copilot-instructions.md` (prints nothing for a file no guide covers, such as code) |
 | see the installed modules | `catalyst module list` |
 
 ### Create and change artifacts
@@ -264,10 +266,11 @@ commit hook writes catalyst's signals into the message (`Catalyst-Note: -1` alwa
 | see a module's newer releases | `catalyst module available software-engineering` |
 | upgrade one module | `catalyst module upgrade software-engineering --plan`, then without `--plan` |
 | check that the module trees are untouched | `catalyst module verify` |
-| take the mechanical migration steps (layout, templates) | `catalyst migrate --apply --kernel <…>` (`--template all` adds the module's new templates) |
+| take the mechanical migration steps (layout, templates, `.criterion/` paths) | `catalyst migrate --apply --kernel <…>` (`--template all` adds the module's new templates) |
 | refuse a module's new template for good | `catalyst migrate --decline <prefix>` |
 | list the judgment steps since a version | `catalyst migrate --since 0.120.0` |
 | move one entity type's definition to another version | `catalyst definition migrate <type> <version>` |
+| move a deployed guide to another template version | `catalyst guide migrate <name> <version>` |
 | keep a file safe from the next sync | `catalyst freeze <item>` · undo with `catalyst unfreeze <item>` |
 
 ### Run commands through an agent
@@ -877,12 +880,14 @@ What the deployment is behind on. Without `--apply` it writes nothing and lists:
 
 - `layout`: a legacy layout to move;
 - `template`: templates the kernel or module ships that the deployment doesn't hold;
+- `reference` (since 0.128.0): living documents that still name a path under `.criterion/`, to rewrite to
+  `$HOME/.catalyst/projects/<name>/criterion/`; history, rule documents and deployed definitions are never rewritten;
 - `judgment`: the steps the migrations leave to a person.
 
 | Option | What it does |
 |---|---|
 | `--kernel <dir\|zip>` | The kernel to compare with (without it, templates and migrations aren't compared). |
-| `--apply` | Take the layout move and the kernel's templates, journaled as one entry. |
+| `--apply` | Take the layout move, the kernel's templates and the `.criterion/` path rewrites, journaled as one entry. |
 | `--template <prefix\|name\|all>` | With `--apply`: also add this module type's new template. Repeatable. |
 | `--decline <prefix\|name\|all>` | Record that you don't want that module template; it is no longer offered until the module ships a different one. |
 | `--since <version>` | List the judgment steps of every migration after this kernel. |
@@ -905,6 +910,19 @@ What the deployment is behind on. Without `--apply` it writes nothing and lists:
 |---|---|
 | `definition list [--json]` | Each deployed entity definition: slug, version, description. |
 | `definition migrate <entity> <version>` | Overwrites `definitions/<type>.md` with that version from the kernel's or module's `definitions/<type>/`. It refuses a version that doesn't exist (INV-23). `--kernel`, `--as`, `--intent`, `--json`. |
+
+#### `catalyst guide` ✅
+
+Since 0.128.0 (fw-STRUCTURE-000039). A module's guide says how to write one kind of file. It's rendered once into
+the criterion's `guides/<name>.md` from the module's versioned template and served only for the files its globs
+match.
+
+| Subcommand | What it does |
+|---|---|
+| `guide list [--json]` | Each guide: its module, deployed and latest version, globs, and the module's command that writes such a file. |
+| `guide show <name> [--json]` | The deployed guide, as rendered. |
+| `guide for <path> [--json]` | The guides for writing `<path>`, to follow while writing it. It prints nothing (exit `0`) for a file no guide matches. |
+| `guide migrate <name> <version>` | Re-renders the deployed guide from that template version, journaled. A sync never overwrites it. `--as`, `--intent`, `--json`. |
 
 #### `catalyst recompose` ⚙️
 
@@ -1018,7 +1036,7 @@ phase by phase, and each subcommand refuses to skip one. Every writing subcomman
 
 ## Part 3: Which commands earn their place
 
-The CLI has 62 top-level commands and 120 leaf commands (0.127.0). Most do one clear thing. The ones below
+The CLI has 62 top-level commands and 120 leaf commands (0.128.0). Most do one clear thing. The ones below
 don't: they are legacy, redundant, misnamed, or stubs. The evidence is in `framework/kernel/CLI.md` and the
 code at kernel 0.126.0. Retiring any of them means a kernel requirement and a migration (IDs and commands are
 retired in place, law L7). This list is a proposal, not a decision.
@@ -1143,7 +1161,7 @@ These only read or only touch the user's own machine:
 - `check`, `validate`, `report`, `audit`, `badge`, `unrecorded`, `trace`, `approvals`, `landing show`;
 - `journal show`, `journal verify`, `journal restore` (the side-directory snapshot), `index regen`;
 - `gate` (without `--decline` or `--protect`), `analysis status`, `analysis list`;
-- `module list`, `module available`, `module verify`, `definition list`;
+- `module list`, `module available`, `module verify`, `definition list`, `guide list`, `guide show`, `guide for`;
 - `where`, `open`, `runtime`, `agent`, `mcp`, `task`, `hook`;
 - `identity login`, `identity logout`, `identity status`, `identity whoami`, `identity start` (since 0.127.0; no
   deployment needed);
@@ -1171,6 +1189,7 @@ These only read or only touch the user's own machine:
 | `reconcile <case> propose\|close` | `reconcile`, and level `propose` or `full` | — | — | ✓ | — | — | — | ✓ | ✓ | ✓ |
 | `freeze`, `unfreeze` | `freeze` | — | — | ✓ | — | — | — | — | ✓ | ✓ |
 | `definition migrate` | `migrate-definition` | — | — | ✓ | — | — | — | — | ✓ | ✓ |
+| `guide migrate` | `migrate-definition` | — | — | ✓ | — | — | — | — | ✓ | ✓ |
 | `analysis start\|record\|diff\|reconcile\|decide\|close\|abandon` | `run-analysis` | — | — | ✓ | ✓ | — | — | — | ✓ | ✓ |
 | `sync plan\|apply`, `module install\|upgrade`, `migrate --apply` | `sync-framework` | — | — | — | — | — | — | ✓ | ✓ | ✓ |
 | `share push\|create`, `criterion push\|create` | `share` | — | — | — | — | — | — | ✓ | ✓ | ✓⁴ |
