@@ -205,8 +205,8 @@ Rules the installer follows:
 ### 8.1 A project new to catalyst
 
 Install only on an explicit request (law L8). Ask Copilot, in the project: *"Install catalyst in this project,
-module software-engineering, following BOOTSTRAP.md from the catalyst repository."* `AGENT.md` in the catalyst
-repository is the generic-agent entry: Copilot reads `BOOTSTRAP.md`, falls back to sequential analysis passes (it
+module software-engineering, following BOOTSTRAP.md from the catalyst repository."* `COPILOT.md` in the catalyst
+repository is Copilot's entry (`.github/copilot-instructions.md` points Copilot to it): Copilot reads `BOOTSTRAP.md`, falls back to sequential analysis passes (it
 has no parallel sub-agents of catalyst's kind), and keeps the deployment ledger in the criterion.
 
 The mechanical step, if you run it yourself from the project root:

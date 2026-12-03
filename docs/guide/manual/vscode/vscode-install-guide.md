@@ -195,8 +195,8 @@ Reload the window (*Developer: Reload Window*) after installing.
 ### 8.1 A project new to catalyst
 
 Install only on an explicit request (law L8). In agent mode, ask: *"Install catalyst in this project, module
-software-engineering, following BOOTSTRAP.md from the catalyst repository."* Copilot works as a generic agent
-(`AGENT.md`): sequential analysis passes, the deployment ledger in the criterion, nothing committed without your yes.
+software-engineering, following BOOTSTRAP.md from the catalyst repository."* Copilot follows its entry
+(`COPILOT.md`): sequential analysis passes, the deployment ledger in the criterion, nothing committed without your yes.
 
 The mechanical step, in the integrated terminal at the project root:
 

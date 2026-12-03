@@ -102,7 +102,7 @@ Since kernel 0.126.0 (fw-IDENTITY-000016).
 | build the runtime and the launcher once per machine | `catalyst runtime install` |
 | see which runtimes are installed | `catalyst runtime status` |
 | free disk space from unused runtimes | `catalyst runtime prune` (lists), then `catalyst runtime prune --yes` |
-| wire catalyst into my agent (MCP server and hooks), once per machine | `catalyst agent install claude-code` (or `copilot`, `vscode`, `cursor`, `codex`, `gemini`) |
+| wire catalyst into my agent (MCP server and hooks), once per machine | `catalyst agent install claude-code` (or `copilot`, `vscode`, `cursor`, `codex`, `gemini`, `vibe`, `qwen`, `junie`, `grok`, `devin`, `kimi`, `kiro`, `antigravity`, `amp`, `cline`, `augment`, `zed`) |
 | see which agents have catalyst | `catalyst agent status` |
 | unwire an agent | `catalyst agent uninstall <agent>` |
 | install the git commit-msg hook | `catalyst hook install` (preview), then `catalyst hook install --yes` |
@@ -426,7 +426,7 @@ see, read-only.
 
 | Subcommand | What it does |
 |---|---|
-| `agent install <agent>` | Wires catalyst at **user level**, never in a project. The agents: `claude-code` (MCP server, plus the Stop and SessionStart hooks), `copilot` (`~/.copilot/mcp-config.json`, `~/.copilot/hooks/catalyst.json`), `vscode` (the profile's `mcp.json`; hooks come from Copilot's), `cursor`, `codex`, `gemini`. Each file is backed up once as `<file>.before-catalyst`. |
+| `agent install <agent>` | Wires catalyst at **user level**, never in a project. The agents: `claude-code` (MCP server, plus the Stop and SessionStart hooks), `copilot` (`~/.copilot/mcp-config.json`, `~/.copilot/hooks/catalyst.json`), `vscode` (the profile's `mcp.json`; hooks come from Copilot's), `cursor`, `codex`, `gemini`, `vibe` (Mistral Vibe's TOML `config.toml` and `hooks.toml`), `qwen`, `junie`, `grok`, `devin`, `kimi` (MCP server and both hooks); `kiro`, `antigravity`, `amp`, `cline`, `augment`, `zed` (MCP server only: their hooks cannot block or are not documented). Each file is backed up once as `<file>.before-catalyst`. |
 | `agent uninstall <agent>` | Removes only catalyst's entries. |
 | `agent status [--json]` | Which agents have catalyst, entry by entry. |
 | `agent run <command> [<args>…] [--agent <id>] [--json]` | Dispatches one slash command of `CODE-OF-CONDUCT.md` §4 to the project's agent, non-interactively, under the user's own permissions (nothing is widened). The output is normalized to events (`start`, `session`, `text`, `tool`, `tool_result`, `end`), with tokens, cost, duration and denied tools. Exit `0` when the agent reports success. |
@@ -456,7 +456,7 @@ Called by agents and git, not by people.
 
 | Subcommand | What it does |
 |---|---|
-| `hook start [--format text\|json\|cursor] [--quiet]` | Session start: prints where the project stands and the laws. With the agent's session id, records what `check` already fails on (the session's baseline). Always exits `0`. `--quiet` records the baseline only. |
+| `hook start [--format text\|json\|cursor\|vibe] [--quiet]` | Session start: prints where the project stands and the laws. With the agent's session id, records what `check` already fails on (the session's baseline). Always exits `0`. `--quiet` records the baseline only. |
 | `hook stop [--strict] [--format exit2\|json\|gemini\|cursor]` | End of turn: the same pass as `check`. It blocks the stop on failures the session introduced, not on those already there (ADR-002). `--format` picks each agent's blocking protocol. |
 | `hook commit-msg <message-file> [--route]` | Git `commit-msg`: since 0.126.0 it writes catalyst's signals into the message (a commit-note for any source change, its warnings and breaks) and needs no ID; a break stops only a holder of the rule grant, unless the message has `Catalyst-Ack:`. Before 0.126.0: the message must cite an artifact or rule ID that resolves, or start with `chore:`. It warns (or refuses, under strict journal) about staged files the journal does not record. `--route` hands each staged file to the deployment that owns it. |
 | `hook install [--yes]` | Writes that hook into `.git/hooks/commit-msg`. Without `--yes`, prints it and exits `3`. It refuses to overwrite a hook catalyst didn't write. |
