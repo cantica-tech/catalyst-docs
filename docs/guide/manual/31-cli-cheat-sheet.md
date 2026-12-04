@@ -254,6 +254,7 @@ commit hook writes catalyst's signals into the message (`Catalyst-Note: -1` alwa
 | see the status moves merges propose | `catalyst gate --proposals` (`--from-provider` adds squash and rebase merges) |
 | decline a move a merge proposes (artifact owner only) | `catalyst gate --decline <merge> <artifact> --intent "…"` |
 | make the gate a required check on the product's main branch | `catalyst gate --protect` (preview), then `--yes` |
+| ... and also require pull requests' branches to be up to date with it | `catalyst gate --protect --up-to-date` (preview), then `--yes` |
 | fail a release on any unrecorded commit | `catalyst unrecorded --strict` |
 
 ### Upgrade catalyst and modules
@@ -599,6 +600,7 @@ The project's CI runs it as the `catalyst-gate` check.
 | `--decline <merge> <artifact>` | The owner declines a proposed move, journaled; that merge never proposes it again. Needs `--intent`; `--as` signs. |
 | `--from-provider` | With `--proposals`/`--decline`: also read the pull requests the provider lists as merged (squash and rebase merges leave no merge commit). |
 | `--protect` | Make `catalyst-gate` a required check on the product's main branch through its provider (GitHub, GitLab, Forgejo). Without `--yes`, prints the request and exits `3`. |
+| `--up-to-date` | With `--protect`: also require a pull request's branch to hold the protected branch's tip (GitHub's strict mode). Off by default, so a development branch that never takes main's merges back still merges. |
 | `--branch <b>` | The product branch for `--proposals`, `--decline` and `--protect` (default: the main one). |
 | `--yes` | With `--protect`: you agreed. |
 | `--json` | `{passed, checked, rules, breaches, problems}`, or the proposals. |
