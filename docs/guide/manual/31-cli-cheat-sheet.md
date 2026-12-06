@@ -92,7 +92,10 @@ Since kernel 0.126.0 (fw-IDENTITY-000016).
 
 | I need to … | Run |
 |---|---|
-| install catalyst into a project (only when asked: law L8) | `catalyst init --name <name> --module <module-id> --git-username <u> --rule-doc <file>:<prefix> --agent <agent>` |
+| choose this machine's repository provider (hosted, a local Forgejo, plain git) | `catalyst setup --repository hosted\|local\|git --yes` |
+| install catalyst into a project (only when asked: law L8) | `catalyst init --name <name> --module <module-id> --git-username <u> --rule-doc <file>:<prefix> --agent <agent>`: it proposes and exits `3`; re-run with `--yes` once agreed |
+| install with a self-hosted product repository | `catalyst init … --provider forgejo --provider-api http://host/api/v1 --yes` |
+| install with a pull-request gate off | `catalyst init … --gate-criterion-prs off` (or `--gate-merge-moves`, `--gate-merge-checks`) `--yes` |
 | see which modules `init` can find | `catalyst init --name <name>` (without `--module`, it lists them) |
 | install the kernel only, a module later | `catalyst init --name <name> --no-module …`, then `catalyst module install <source>` |
 | get a project ready on this machine after `git clone` | `catalyst open` |
@@ -347,7 +350,9 @@ Domains, in the order a project meets them:
 Installs catalyst into the project at the current directory. Only ever on an explicit request (law L8). It
 creates the criterion in `~/.catalyst/projects/<name>/criterion` (its own git repository, with its runtime),
 writes `catalyst.toml` into the project and nothing else, seeds the module, composes the governing documents,
-and journals the install.
+and journals the install. Since 0.132.0 it proposes first: without `--yes` it prints the project, the module,
+the installer, the repository providers and the three pull-request gates (each with where it came from) and
+exits `3`.
 
 | Option | What it does |
 |---|---|
@@ -368,6 +373,27 @@ and journals the install.
 | `--mode duke\|duchess\|jōshi` | A single-user criterion (since 0.126.0): this machine's local account is its one person, the jōshi, with every right; no catalyst-users. Refused with `--identity-issuer`. |
 | `--at <dir>` 🗑 | Legacy layout: a criterion in an agent-owned location behind a `.criterion` symlink. |
 | `--userid <id>` 🧪 | Fix the first userid (reproducible examples and tests). |
+| `--provider github\|gitlab\|forgejo\|git` | The product repository's provider, recorded as `product_provider` (since 0.132.0). Default: `origin`'s public host, else the profile's `catalyst setup` choice, else plain git. |
+| `--provider-api <url>` | A self-hosted product provider's REST root (`product_provider_api`). |
+| `--criterion-provider github\|gitlab\|forgejo\|git` | The criterion repository's provider (`criterion_provider`); default: the product's. |
+| `--criterion-provider-api <url>` | A self-hosted criterion provider's REST root. |
+| `--gate-criterion-prs on\|off` | Gate (i): the criterion's changes land through pull requests. `off` writes `IAM/landing.json` with `pull_requests: false`. Default `on`. |
+| `--gate-merge-moves on\|off` | Gate (ii): a merged product pull request proposes status moves. `off` lists the module's `propose` rules in `IAM/gates.json` `pull_requests.off`. Default `on`. |
+| `--gate-merge-checks on\|off` | Gate (iii): `catalyst gate` checks product pull requests. `off` lists the module's `block` rules there. Default `on`. |
+| `--yes` | Apply the proposal (without it: printed, exit `3`). |
+
+#### `catalyst setup` ✅
+
+Readies this machine (since 0.132.0: its repository provider). It records the default each `catalyst init`
+proposes in `~/.catalyst/profile.toml`. It checks first and does only what is missing: something to do is
+printed and exits `3` until `--yes`; nothing to do prints `✓ repository …` and exits `0`.
+
+| Option | What it does |
+|---|---|
+| `--repository hosted` | The provider is read from each remote's URL. |
+| `--repository local` | Forgejo 17.0.2 in Docker on this machine (`catalyst-forgejo`, http://localhost:3000, data in `~/.catalyst/services/forgejo/data`): created when missing, started when stopped, left running otherwise. |
+| `--repository git` | Plain git: a bare repository on disk or over SSH. |
+| `--yes` | Apply what is missing. |
 
 #### `catalyst open` ✅
 
