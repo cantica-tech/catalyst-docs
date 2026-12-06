@@ -256,6 +256,7 @@ commit hook writes catalyst's signals into the message (`Catalyst-Note: -1` alwa
 | see the gate rules in force and where they come from | `catalyst gate --rules` |
 | see the status moves merges propose | `catalyst gate --proposals` (`--from-provider` adds squash and rebase merges) |
 | decline a move a merge proposes (artifact owner only) | `catalyst gate --decline <merge> <artifact> --intent "…"` |
+| clear an acknowledged break so the gate passes (rule grant) | `catalyst signal settle <commit> --how dismiss --intent "…"` (or `--how rule --by <rule>`) |
 | make the gate a required check on the product's main branch | `catalyst gate --protect` (preview), then `--yes` |
 | ... and also require pull requests' branches to be up to date with it | `catalyst gate --protect --up-to-date` (preview), then `--yes` |
 | fail a release on any unrecorded commit | `catalyst unrecorded --strict` |
@@ -606,7 +607,7 @@ artifact's targets, a domain's rules) — with their text; with none known, the 
 |---|---|
 | `signal list [--all] [--json]` | The commit-warnings and commit-breaks recorded and not settled (`--all`: also the settled ones). |
 | `signal add <commit> --kind warning\|break [--subject <rule>] --text <t>` | Records one found after the commit (the agent review), journaled. For whoever monitors the source. |
-| `signal settle <commit> --how code\|rule\|dismiss [--by <commit\|rule>] --intent <why>` | Settles a commit's warnings and breaks, journaled. `rule` and `dismiss` need the rule grant (`cmd:rule`). |
+| `signal settle <commit> --how code\|rule\|dismiss [--by <commit\|rule>] --intent <why>` | Settles a commit's warnings and breaks, journaled. `rule` and `dismiss` need the rule grant (`cmd:rule`), and only they clear a break for `catalyst gate`. `<commit>` is a revision (`HEAD`, a branch) or a SHA prefix. A commit the monitor never onboarded has its message's breaks recorded first (since 0.132.1). |
 
 #### `catalyst gate [<range>]` ✅
 
@@ -616,7 +617,9 @@ each installed module's `pull_requests:` in `module.yaml`, overlaid by the proje
 - `cites`: every commit cites an ID or is a tier that needs none (what `trace` checks);
 - `cited-state`: no cited artifact was in a forbidden state when the commit was made.
 
-The project's CI runs it as the `catalyst-gate` check.
+The project's CI runs it as the `catalyst-gate` check. A commit's `Catalyst-Ack:` line doesn't clear a break: the
+gate shows it and fails until a holder of the rule grant settles the break (`signal settle --how rule|dismiss`).
+Then the break prints as `SETTLED` and passes (since 0.132.1).
 
 | Option | What it does |
 |---|---|
