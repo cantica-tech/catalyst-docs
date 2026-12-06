@@ -566,13 +566,15 @@ Options: `--strict`, `--json`.
 
 Lists the product commits after the `journal_since` baseline that changed a file to content the journal does
 not record and that nobody adopted. Each line gives the sha, author, subject and files. It is a warning
-during the `1.0-rc` beta, an error from format `1.0` or under `strict_journal`.
+during the `1.0-rc` beta, an error from format `1.0` or under `strict_journal`. A commit carrying the commit
+hook's commit-note waits for the source's monitor: its line names `catalyst monitor`, not `journal adopt`, and
+it is only ever a warning (since 0.132.2).
 
 | Option | What it does |
 |---|---|
 | `<range>` | Any `git log` range, narrowing the baseline. |
-| `--strict` | Exit `1` on any unrecorded commit, whatever the format (a release gate). |
-| `--json` | A list of `{commit, author, subject, files}`. |
+| `--strict` | Exit `1` on any unrecorded commit, whatever the format, one waiting for the monitor too (a release gate). |
+| `--json` | A list of `{commit, author, subject, files, waits_for_monitor}`. |
 
 #### `catalyst trace [<range>]` 🔀
 
