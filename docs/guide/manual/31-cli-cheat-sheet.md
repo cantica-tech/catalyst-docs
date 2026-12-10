@@ -1,5 +1,5 @@
 ---
-title: "31 — The catalyst CLI cheat sheet: every command, by need, by domain and by role (kernel 0.128.0)"
+title: "31 — The catalyst CLI cheat sheet: every command, by need, by domain and by role (kernel 0.133.0)"
 classification: Public
 ---
 
@@ -13,8 +13,12 @@ Every command of the `catalyst` command line, four ways:
 4. **[Who can run what](#part-4-who-can-run-what)** — which role may run each command, the single-user
    jōshi (or duke, or duchess) included.
 
-**Version.** Kernel `0.128.0` (released 2026-12-03). The command tree was read from the CLI's own parser (`scripts/catalyst/__main__.py`, `build_parser()`):
-62 top-level commands, 120 leaf commands. catalyst's own `scripts/check_cheat_sheet.py` (run by its test suite when
+**Version.** Kernel `0.133.0` (released 2026-12-09), software-engineering module 4.2.0. The command tree was
+read from the CLI's own parser (`scripts/catalyst/__main__.py`, `build_parser()`) on 2026-12-10: 64 top-level
+commands, 126 leaf commands. Since 0.128.0 the releases added `guide` (0.129.0), `module audit` and the
+roles each owner declares (0.130.0), `gate --up-to-date` (0.131.0), `setup` and `init`'s proposal, providers and
+gates (0.132.0), and the `subsections_have` guard and guards that apply from a date (0.133.0)
+(`cantica-tech/catalyst:CHANGELOG.md`). catalyst's own `scripts/check_cheat_sheet.py` (run by its test suite when
 this repository is checked out beside it) fails when the CLI has a command this page does not name. The
 descriptions come from `framework/kernel/CLI.md`. For every detail (JSON payloads, exit codes per case, file
 formats), [chapter 30](30-cli-catalyst.md) and `CLI.md` are the reference; this page is the map.
@@ -158,7 +162,7 @@ Since kernel 0.126.0 (fw-IDENTITY-000016).
 | read just what one slash command needs | `catalyst spec check-rules` (`catalyst spec` lists them) |
 | read the rules every command shares | `catalyst spec --general` |
 | see the deployed entity definitions | `catalyst definition list` |
-| see the modules' writing guides (since 0.128.0) | `catalyst guide list` · read one with `catalyst guide show instruction-files` |
+| see the modules' writing guides (since 0.129.0) | `catalyst guide list` · read one with `catalyst guide show instruction-files` |
 | get the guide for a file I am about to write | `catalyst guide for .github/copilot-instructions.md` (prints nothing for a file no guide covers, such as code) |
 | see the installed modules | `catalyst module list` |
 
@@ -458,8 +462,8 @@ see, read-only.
 
 | Subcommand | What it does |
 |---|---|
-| `agent install <agent>` | Wires catalyst at **user level**, never in a project. The agents: `claude-code` (MCP server, plus the Stop and SessionStart hooks), `copilot` (`~/.copilot/mcp-config.json`, `~/.copilot/hooks/catalyst.json`), `vscode` (the profile's `mcp.json`; hooks come from Copilot's), `cursor`, `codex`, `gemini`, `vibe` (Mistral Vibe's TOML `config.toml` and `hooks.toml`), `qwen`, `junie`, `grok`, `devin`, `kimi` (MCP server and both hooks); `kiro`, `antigravity`, `amp`, `cline`, `augment`, `zed` (MCP server only: their hooks cannot block or are not documented). Each file is backed up once as `<file>.before-catalyst`. |
-| `agent uninstall <agent>` | Removes only catalyst's entries. |
+| `agent install <agent>` | Wires catalyst at **user level**, never in a project. The agents: `claude-code` (MCP server, plus the Stop and SessionStart hooks), `copilot` (`~/.copilot/mcp-config.json`, `~/.copilot/hooks/catalyst.json`), `vscode` (the profile's `mcp.json`; hooks come from Copilot's), `cursor`, `codex`, `gemini`, `vibe` (Mistral Vibe's TOML `config.toml` and `hooks.toml`), `qwen`, `junie`, `grok`, `devin`, `kimi` (MCP server and both hooks); `kiro`, `antigravity`, `amp`, `cline`, `augment`, `zed` (MCP server only: their hooks cannot block or are not documented). A file that holds something of yours is backed up once as `<file>.before-catalyst`; one catalyst created never is (since 0.129.0). |
+| `agent uninstall <agent>` | Removes only catalyst's entries, the objects they leave empty, and a file catalyst created (with the directories it leaves empty) once nothing of yours is left in it (since 0.129.0). |
 | `agent status [--json]` | Which agents have catalyst, entry by entry. |
 | `agent run <command> [<args>…] [--agent <id>] [--json]` | Dispatches one slash command of `CODE-OF-CONDUCT.md` §4 to the project's agent, non-interactively, under the user's own permissions (nothing is widened). The output is normalized to events (`start`, `session`, `text`, `tool`, `tool_result`, `end`), with tokens, cost, duration and denied tools. Exit `0` when the agent reports success. |
 | `agent runs [--limit <n>] [--json]` | This user's logged runs for the project (`~/.catalyst/projects/<name>/runs.jsonl`), with the cost of each and the total. |
@@ -542,7 +546,11 @@ Every check in one pass:
 - commits outside catalyst (`unrecorded`);
 - index freshness (`index regen --check`);
 - the merge integrity of the criterion's HEAD;
-- gates, the landing policy, gate rules and workflows.
+- gates, the landing policy, gate rules and workflows;
+- guards: an artifact already in a guarded state that fails one of its type's guards is a warning. Since
+  0.133.0 a guard ending in `since <YYYY-MM-DD>` is skipped for an artifact that entered its state before that
+  date (or at no journaled time), and every malformed guard is an error (before, only a malformed `holds`);
+- roles held outside their owner in the roles template: a warning (since 0.130.0).
 
 Exits `0` outside any project.
 
@@ -771,7 +779,10 @@ entities: directly when nothing links to them, otherwise as a proposal.
 #### `catalyst status set <id> <status>` 🔧 (the group has one verb)
 
 Sets `Status`, checked against the type's statuses, its transitions, its guards, the approval gates and any
-governing `WORKFLOW-`. A `RECON-` case is refused: only `reconcile` changes one.
+governing `WORKFLOW-`. A `RECON-` case is refused: only `reconcile` changes one. The refusal names each failing
+guard: `children_closed`, `nonempty`, `section_written`, `holds`, and since 0.133.0 `subsections_have: <section> /
+<label>`, which names each `###` subsection of `## <section>` with no `- **<label>**:` item holding a link or a
+code span (the software-engineering module 4.2.0 guards a requirement's Tests this way).
 
 | Option | What it does |
 |---|---|
@@ -950,7 +961,7 @@ What the deployment is behind on. Without `--apply` it writes nothing and lists:
 
 #### `catalyst guide` ✅
 
-Since 0.128.0 (fw-STRUCTURE-000039). A module's guide says how to write one kind of file. It's rendered once into
+Since 0.129.0 (fw-STRUCTURE-000039). A module's guide says how to write one kind of file. It's rendered once into
 the criterion's `guides/<name>.md` from the module's versioned template and served only for the files its globs
 match.
 
@@ -1073,9 +1084,9 @@ phase by phase, and each subcommand refuses to skip one. Every writing subcomman
 
 ## Part 3: Which commands earn their place
 
-The CLI has 62 top-level commands and 120 leaf commands (0.128.0). Most do one clear thing. The ones below
+The CLI has 64 top-level commands and 126 leaf commands (0.133.0). Most do one clear thing. The ones below
 don't: they are legacy, redundant, misnamed, or stubs. The evidence is in `framework/kernel/CLI.md` and the
-code at kernel 0.126.0. Retiring any of them means a kernel requirement and a migration (IDs and commands are
+code at kernel 0.126.0; re-checked against 0.133.0's parser, every command named here still exists. Retiring any of them means a kernel requirement and a migration (IDs and commands are
 retired in place, law L7). This list is a proposal, not a decision.
 
 ### 🗑 Retire
@@ -1120,20 +1131,20 @@ retired in place, law L7). This list is a proposal, not a decision.
 `hook start`, `hook stop`, `hook commit-msg`, `mcp`, `spec`, `recompose`, `id next`, `journal pin` and
 `criterion integrity`. These exist so hooks, agents, CI and `sync` have a stable mechanical entry point.
 They could be listed under a "plumbing" heading in `--help`, so that the top-level list a person reads shows
-about 40 commands instead of 59.
+about 40 commands instead of 64.
 
 ### What stays as it is
 
 Everything else is marked ✅ above: one clear job, nobody else doing it. That covers:
 
-- setup: `init`, `open`, `where`, `runtime`, `workspace`, `agent`;
+- setup: `init`, `setup`, `open`, `where`, `runtime`, `workspace`, `agent`;
 - identity: `identity` (minus `link`);
-- checks and reports: `check`, `unrecorded`, `gate`, `report`, `audit`, `badge`;
+- checks and reports: `check`, `unrecorded`, `gate`, `monitor`, `review`, `signal`, `report`, `audit`, `badge`;
 - reading: `list`, `view`, `backlog`, `graph`, `impact`, `inbox`, `why`;
 - writing: `new`, `rename`, `edit`, `link`, `unlink`, `restore`, and the journal's `append`, `adopt`,
   `verify`, `show` and `redact`;
 - review: `propose`, `reconcile`, `approve`, `approvals`;
-- upgrades: `sync`, `module`, `freeze`, `unfreeze`;
+- upgrades: `sync`, `module`, `guide`, `freeze`, `unfreeze`;
 - sharing and serving: `share`, `serve`;
 - `analysis`.
 
@@ -1161,18 +1172,35 @@ for each action.
 
 ### The roles and what they are granted
 
+Since kernel 0.130.0 (REQ-000134, fw-IDENTITY-000020) each role belongs to its owner. The kernel's overarching
+roles grant only the kernel's commands, in every criterion whatever its modules; a module's roles grant only that
+module's own commands. A person holds a kernel role for the kernel's verbs, and a module role for that module's
+commands. Up to 0.129.0 the kernel's template also held Product Owner, Scrum Master, Tech Lead, Developer, QA and
+Stakeholder with the kernel's grants; they are the software-engineering module's now.
+
+**The kernel's roles** (`framework/kernel/templates/roles.template.json`):
+
 | Role | Grants (`cmd:`) | Reconciliation |
 |---|---|---|
-| Product Owner | `create`, `status`, `adopt`, `journal`; software-engineering adds `roadmap`, `show-backlog` | `propose` |
-| Scrum Master / Delivery Lead | `status`, `journal`; software-engineering adds `roadmap`, `show-backlog` | `propose` |
-| Tech Lead / Architect | `create`, `status`, `adopt`, `journal`, `freeze`, `migrate-definition`, `run-analysis`, `reconcile`, `rule` (since 0.126.0) | `full` |
-| Developer | `create`, `status`, `adopt`, `journal`, `run-analysis` | `propose` |
-| QA / Tester | `create`, `status`, `adopt`, `journal` | `propose` |
-| Stakeholder | none | none |
-| Release Manager | `sync-framework`, `share`, `reconcile` | `full` |
-| Knowledge Curator | `kb-setup`, `kb-import`, `kb-classify`, `kb-build` (knowledge-base module 0.8.0, from [the commands page](../../catalyst-commands.md); the module checkout read on 2026-11-28 declares no `roles`) | as provisioned |
+| Contributor | `create`, `status`, `adopt`, `journal`, `run-analysis` | `propose` |
+| Rule Steward | `rule`, `freeze`, `migrate-definition`, `run-analysis`, `reconcile`, `create`, `status`, `adopt`, `journal` | `full` |
+| Release Manager | `sync-framework`, `share`, `reconcile`, `status`, `journal` | `full` |
+| Observer | none (reads, and proposes changes for others to make) | none |
 | Admin, Criterion Admin | `*` | `full` |
 | **jōshi, duke, duchess** (single-user only) | `*` | `full` |
+
+**The modules' roles** (each module's `module.yaml` `roles`; `catalyst role document` prints them with their
+`owner`):
+
+| Role | Module | Grants (`cmd:`) | Reconciliation |
+|---|---|---|---|
+| Product Owner | software-engineering 4.2.0 | `create-req`, `create-requirement`, `create-feature`, `roadmap`, `show-backlog` | `propose` |
+| Scrum Master / Delivery Lead | software-engineering 4.2.0 | `roadmap`, `show-backlog` | `propose` |
+| Tech Lead / Architect | software-engineering 4.2.0 | `create-adr`, `create-req`, `create-requirement`, `create-step` | `full` |
+| Developer | software-engineering 4.2.0 | `create-bug`, `create-req`, `create-requirement`, `create-step`, `create-test` | `propose` |
+| QA / Tester | software-engineering 4.2.0 | `create-bug`, `create-test` | `propose` |
+| Stakeholder | software-engineering 4.2.0 | none | none |
+| Knowledge Curator | knowledge-base 0.9.0 | `kb-setup`, `kb-import`, `kb-classify`, `kb-build`, `kb-refresh`, `kb-audit` | `propose` |
 
 **jōshi, duke and duchess are one role.** A single-user criterion (fw-IDENTITY-000016, kernel
 released in kernel 0.126.0) has exactly one person. The owner picks the title (`duke`,
@@ -1186,9 +1214,9 @@ released in kernel 0.126.0) has exactly one person. The owner picks the title (`
 
 ### Command by command
 
-Columns: **PO** Product Owner · **SM** Scrum Master · **TL** Tech Lead · **Dev** Developer · **QA** · **SH**
-Stakeholder · **RM** Release Manager · **Adm** Admin and Criterion Admin · **J** jōshi, duke or duchess.
-✓ may run it; — refused.
+Columns: the kernel's roles, **Con** Contributor · **RS** Rule Steward · **RM** Release Manager · **Obs**
+Observer · **Adm** Admin and Criterion Admin · **J** jōshi, duke or duchess. ✓ may run it; — refused. A module
+role adds only its own commands (the module column below says which).
 
 #### Anyone, no grant, no login
 
@@ -1209,48 +1237,48 @@ These only read or only touch the user's own machine:
 
 #### Writing verbs
 
-| Command | Grant checked | PO | SM | TL | Dev | QA | SH | RM | Adm | J |
-|---|---|---|---|---|---|---|---|---|---|---|
-| `new <type>` (kernel and most module types) | `create` or `create-<type>` | ✓ | — | ✓ | ✓ | ✓ | — | — | ✓ | ✓ |
-| `new BUG\|REQ\|TEST\|FEAT\|STEP\|ADR` | the module's command (`create-bug`, …) or `create` | ✓ | — | ✓ | ✓ | ✓ | — | — | ✓ | ✓ |
-| `new KB\|KBUILD` | `kb-setup` / `kb-build` only | — | — | — | — | — | — | — | ✓ | ✓ |
-| `rename`, `link`, `unlink`, `repair derived`, `id next`, `id next-rule` | `create` | ✓ | — | ✓ | ✓ | ✓ | — | — | ✓ | ✓ |
-| `edit` | `create`; a non-admin edits only their own entities, and a linked one becomes a proposal | ✓ | — | ✓ | ✓ | ✓ | — | — | ✓ | ✓ |
-| `status set` | `status`, plus the gates and any governing workflow's role | ✓ | ✓ | ✓ | ✓ | ✓ | — | — | ✓ | ✓ |
-| `approve` | `status`, plus the gate's role; never the version's author | ✓¹ | ✓¹ | ✓¹ | ✓¹ | ✓¹ | — | — | ✓¹ | ✓ |
-| `restore` | `journal-restore` (an alias of `journal`) | ✓ | ✓ | ✓ | ✓ | ✓ | — | — | ✓ | ✓ |
-| `journal append` | the grant of its `--command` | ² | ² | ² | ² | ² | — | ² | ✓ | ✓ |
-| `journal adopt`, `journal redact` | `journal` | ✓ | ✓ | ✓ | ✓ | ✓ | — | — | ✓ | ✓ |
-| `propose` | `reconcile`, and level `propose` or `full` | —³ | —³ | ✓ | —³ | —³ | — | ✓ | ✓ | ✓ |
-| `reconcile <case> accept\|accept-with-edits\|reject` | `reconcile`, and level `full`; never the proposal's author | — | — | ✓ | — | — | — | ✓ | ✓ | ✓ |
-| `reconcile <case> propose\|close` | `reconcile`, and level `propose` or `full` | — | — | ✓ | — | — | — | ✓ | ✓ | ✓ |
-| `freeze`, `unfreeze` | `freeze` | — | — | ✓ | — | — | — | — | ✓ | ✓ |
-| `definition migrate` | `migrate-definition` | — | — | ✓ | — | — | — | — | ✓ | ✓ |
-| `guide migrate` | `migrate-definition` | — | — | ✓ | — | — | — | — | ✓ | ✓ |
-| `analysis start\|record\|diff\|reconcile\|decide\|close\|abandon` | `run-analysis` | — | — | ✓ | ✓ | — | — | — | ✓ | ✓ |
-| `sync plan\|apply`, `module install\|upgrade`, `migrate --apply` | `sync-framework` | — | — | — | — | — | — | ✓ | ✓ | ✓ |
-| `share push\|create`, `criterion push\|create` | `share` | — | — | — | — | — | — | ✓ | ✓ | ✓⁴ |
-| `landing init` | `share`, and an admin | — | — | — | — | — | — | — | ✓ | ✓ |
-| `gate --decline` | no grant (not a §4 command); only the artifact's owner (Assignee, else signer) | owner | owner | owner | owner | owner | owner | owner | owner | ✓ |
-| `gate --protect` | no grant; the provider decides who may protect the branch | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| `identity configure` | no grant (not a §4 command): any verified signer⁵ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | — |
-| `identity single` | `cmd:*`: an admin becomes the jōshi | — | — | — | — | — | — | — | ✓ | ✓⁶ |
-| `identity multi`, `identity rebind` | the jōshi only | — | — | — | — | — | — | — | — | ✓ |
-| `monitor --branch <b>` (since 0.126.0) | Criterion Admin of the criterion, Admin; the jōshi | — | — | — | — | — | — | — | ✓ | ✓ |
-| `signal add` (since 0.126.0) | whoever monitors the source | — | — | — | — | — | — | — | ✓ | ✓ |
-| `signal settle --how code` (since 0.126.0) | `journal` | ✓ | ✓ | ✓ | ✓ | ✓ | — | — | ✓ | ✓ |
-| `signal settle --how rule\|dismiss` (since 0.126.0) | `rule` | — | — | ✓ | — | — | — | — | ✓ | ✓ |
-| `git commit` past a commit-break (the hook) | stops a holder of `rule` until `Catalyst-Ack:`; lets anyone else through with the break recorded | ✓ | ✓ | ✓⁷ | ✓ | ✓ | ✓ | ✓ | ✓⁷ | ✓⁷ |
-| `user …`, `role add\|modify` | refuse for everyone: people and roles are catalyst-users' | — | — | — | — | — | — | — | — | — |
-| `members list\|add\|remove\|adopt` | an admin of the served criterion | — | — | — | — | — | — | — | ✓ | — |
-| `init`, `init --mode duke\|duchess\|jōshi` | none: whoever installs signs first | anyone | | | | | | | | |
-| `serve`, `serve token\|key\|landing\|members` | none in catalyst: whoever operates the server's host | host | | | | | | | | |
+| Command | Grant checked | Con | RS | RM | Obs | Adm | J | Module roles |
+|---|---|---|---|---|---|---|---|---|
+| `new <type>` (kernel and most module types) | `create` or `create-<type>` | ✓ | ✓ | — | — | ✓ | ✓ | — |
+| `new BUG\|REQ\|TEST\|FEAT\|STEP\|ADR` | the module's command (`create-bug`, …) or `create` | ✓ | ✓ | — | — | ✓ | ✓ | PO, TL, Dev, QA, each for its own `create-*` |
+| `new KB\|KBUILD` | `kb-setup` / `kb-build` only (`created_by_exclusive`) | — | — | — | — | ✓ | ✓ | Knowledge Curator |
+| `rename`, `link`, `unlink`, `repair derived`, `id next`, `id next-rule` | `create` | ✓ | ✓ | — | — | ✓ | ✓ | — |
+| `edit` | `create`; a non-admin edits only their own entities, and a linked one becomes a proposal | ✓ | ✓ | — | — | ✓ | ✓ | — |
+| `status set` | `status`, plus the gates and any governing workflow's role | ✓ | ✓ | ✓ | — | ✓ | ✓ | — |
+| `approve` | `status`, plus the gate's role; never the version's author | ✓¹ | ✓¹ | ✓¹ | — | ✓¹ | ✓ | — |
+| `restore` | `journal-restore` (an alias of `journal`) | ✓ | ✓ | ✓ | — | ✓ | ✓ | — |
+| `journal append` | the grant of its `--command` | ² | ² | ² | — | ✓ | ✓ | ² |
+| `journal adopt`, `journal redact` | `journal` | ✓ | ✓ | ✓ | — | ✓ | ✓ | — |
+| `propose` | `reconcile`, and level `propose` or `full` | —³ | ✓ | ✓ | — | ✓ | ✓ | —³ |
+| `reconcile <case> accept\|accept-with-edits\|reject` | `reconcile`, and level `full`; never the proposal's author | — | ✓ | ✓ | — | ✓ | ✓ | — |
+| `reconcile <case> propose\|close` | `reconcile`, and level `propose` or `full` | — | ✓ | ✓ | — | ✓ | ✓ | — |
+| `freeze`, `unfreeze` | `freeze` | — | ✓ | — | — | ✓ | ✓ | — |
+| `definition migrate` | `migrate-definition` | — | ✓ | — | — | ✓ | ✓ | — |
+| `guide migrate` | `migrate-definition` | — | ✓ | — | — | ✓ | ✓ | — |
+| `analysis start\|record\|diff\|reconcile\|decide\|close\|abandon` | `run-analysis` | ✓ | ✓ | — | — | ✓ | ✓ | — |
+| `sync plan\|apply`, `module install\|upgrade`, `migrate --apply` | `sync-framework` | — | — | ✓ | — | ✓ | ✓ | — |
+| `share push\|create`, `criterion push\|create` | `share` | — | — | ✓ | — | ✓ | ✓⁴ | — |
+| `landing init` | `share`, and an admin | — | — | — | — | ✓ | ✓ | — |
+| `gate --decline` | no grant (not a §4 command); only the artifact's owner (Assignee, else signer) | owner | owner | owner | owner | owner | ✓ | owner |
+| `gate --protect` | no grant; the provider decides who may protect the branch | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| `identity configure` | no grant (not a §4 command): any verified signer⁵ | ✓ | ✓ | ✓ | ✓ | ✓ | — | ✓ |
+| `identity single` | `cmd:*`: an admin becomes the jōshi | — | — | — | — | ✓ | ✓⁶ | — |
+| `identity multi`, `identity rebind` | the jōshi only | — | — | — | — | — | ✓ | — |
+| `monitor --branch <b>` (since 0.126.0) | Criterion Admin of the criterion, Admin; the jōshi | — | — | — | — | ✓ | ✓ | — |
+| `signal add` (since 0.126.0) | whoever monitors the source | — | — | — | — | ✓ | ✓ | — |
+| `signal settle --how code` (since 0.126.0) | `journal` | ✓ | ✓ | ✓ | — | ✓ | ✓ | — |
+| `signal settle --how rule\|dismiss` (since 0.126.0) | `journal` and `rule` | — | ✓ | — | — | ✓ | ✓ | — |
+| `git commit` past a commit-break (the hook) | stops a holder of `rule` until `Catalyst-Ack:`; lets anyone else through with the break recorded | ✓ | ✓⁷ | ✓ | ✓ | ✓⁷ | ✓⁷ | ✓ |
+| `user …`, `role add\|modify` | refuse for everyone: people and roles are catalyst-users' | — | — | — | — | — | — | — |
+| `members list\|add\|remove\|adopt` | an admin of the served criterion | — | — | — | — | ✓ | — | — |
+| `init`, `init --mode duke\|duchess\|jōshi` | none: whoever installs signs first | anyone | | | | | | |
+| `serve`, `serve token\|key\|landing\|members` | none in catalyst: whoever operates the server's host | host | | | | | | |
 
 1. Only someone holding the role the gate names, never the author of the version approved. The jōshi
    approves alone, their own work included.
 2. Whoever holds the grant of the command the entry is for (`--command /status` needs `status`, …).
-3. These roles carry the reconciliation level `propose` but not `cmd:reconcile`, so `propose` refuses them
-   as the code stands. See the findings below.
+3. The Contributor and the software-engineering module's PO, SM, Dev and QA carry the reconciliation level
+   `propose` but not `cmd:reconcile`, so `propose` refuses them as the code stands. See the findings below.
 4. Through git only: a single-user criterion refuses `share create --driver serve` and `members`.
 5. Refused in a single-user criterion, where `identity multi` replaces it.
 6. On a single-user criterion it only changes the title (duke, duchess, jōshi).
@@ -1263,24 +1291,27 @@ through the verbs above, so those verbs' grants apply too.
 
 | Command | Grant | Who holds it |
 |---|---|---|
-| `/roadmap`, `/show-backlog` (software-engineering) | `roadmap`, `show-backlog` | PO, SM, Adm, J |
+| `/roadmap`, `/show-backlog` (software-engineering) | `roadmap`, `show-backlog` | PO, SM (module roles), Adm, J |
 | `/check-rules`, `/help`, `/list` | none (read-only) | anyone |
-| `/rule create\|amend\|retire` (kernel, since 0.126.0) | `rule` | TL, Adm, J |
+| `/rule create\|amend\|retire` (kernel, since 0.126.0) | `rule` | RS (by default since 0.130.0), Adm, J |
 | `/review-changes <commit>` (kernel, since 0.126.0) | `review-changes` | Adm, J (run by the source's monitor) |
-| `/kb-setup`, `/kb-import`, `/kb-classify`, `/kb-build` (knowledge-base) | their own | Knowledge Curator, Adm, J |
+| `/kb-setup`, `/kb-import`, `/kb-classify`, `/kb-build`, `/kb-refresh`, `/kb-audit` (knowledge-base 0.9.0) | their own | Knowledge Curator, Adm, J |
 
 ### What the mapping shows
 
 The code and the roles template disagree in a few places. Each is worth its own bug or requirement:
 
-- **The reconciliation level `propose` is unreachable for most roles.** PO, SM, Dev and QA are given
-  `reconcile: propose`, but `catalyst propose` checks `cmd:reconcile`, which only TL, RM and the admins
-  hold. So they cannot propose, though the template says they may. Either give them `cmd:reconcile` (the
-  level still stops them deciding), or check `propose` against the level alone.
+- **The reconciliation level `propose` is unreachable for most roles.** The Contributor (and the
+  software-engineering module's PO, SM, Dev and QA) are given `reconcile: propose`, but `catalyst propose`
+  checks `cmd:reconcile`, which only the Rule Steward, the Release Manager and the admins hold. So they cannot
+  propose, though the templates say they may. Either give them `cmd:reconcile` (the level still stops them
+  deciding), or check `propose` against the level alone.
 - **`identity configure` and `gate --decline` check no grant.** Neither is a §4 command, so any verified
   signer may repoint the criterion's identity provider. `gate --decline` is still limited to the
   artifact's owner by its own check; `identity configure` has no such limit and should require an admin.
-- **`journal adopt` checks `journal`, not `adopt`.** The two grants have the same holders today, so nothing
-  breaks, but the `adopt` grant is never read by the CLI.
-- **`restore` is open to the Scrum Master.** It checks `journal-restore`, an alias of `/journal`, so SM may
-  rewrite an entity to an older version, though SM may not `create` or `edit` one.
+- **`journal adopt` checks `journal`, not `adopt`.** Since 0.130.0 the two grants no longer have the same
+  holders: the Release Manager holds `journal` but not `adopt`, so it may adopt commits though the template
+  does not grant it `/adopt`. The `adopt` grant is never read by the CLI.
+- **`restore` is open to the Release Manager.** It checks `journal-restore`, an alias of `/journal`, so the
+  Release Manager may rewrite an entity to an older version, though it may not `create` or `edit` one. (Up to
+  0.129.0 the same held for the Scrum Master.)

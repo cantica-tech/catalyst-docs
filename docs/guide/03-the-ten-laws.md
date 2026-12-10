@@ -6,7 +6,7 @@ classification: Public
 catalyst asks an agent to judge ten things for itself. Everything else, the CLI, the journal and `catalyst check`
 enforce. The laws are short on purpose: an agent loads only them at the start of a session, and `catalyst why <law>`
 explains any one in full. A module may add up to three laws of its own; the software-engineering module adds one
-(below).
+(below). The laws below are those of kernel 0.133.0.
 
 Each law comes from numbered invariants (`INV-n`), which are the checks behind it. A law says what to do; an invariant
 says what is verified.
@@ -14,8 +14,8 @@ says what is verified.
 ## L1. Record every change, as it happens
 
 Every change to a governed file is journaled when it is made: who, why, which rules, and each file's content before
-and after. A record is never reconstructed afterwards. Work done outside catalyst, straight into git, is adopted into
-the journal or reverted.
+and after. A record is never reconstructed afterwards. Source work done by hand is onboarded by the source's monitor
+(`catalyst monitor`); other work done outside catalyst is adopted into the journal or reverted.
 
 - **Kept**: the agent edits `reset.py`, then runs `catalyst journal append` naming the bug and the rule, before moving
   on.
@@ -24,9 +24,9 @@ the journal or reverted.
 
 ## L2. Ground every change
 
-Work traces to an artifact, the artifact to a rule, the rule to a domain. A commit names its artifact or rule, or is a
-`chore:` that changes no rule's behaviour. The agent states the tier first (chore, fix, feature) and escalates it if
-the work grows.
+Work traces to an artifact, the artifact to a rule, the rule to a domain. A commit names its artifact or rule, is a
+`chore:` that changes no rule's behaviour, or carries catalyst's commit-note (the `Catalyst-Note:` trailer the commit
+hook writes). The agent states the tier first (chore, fix, feature) and escalates it if the work grows.
 
 - **Kept**: "This is a fix: it restores `br-AUTH-000003`. Opening a bug against it."
 - **Broken**: a "small cleanup" that changes what the reset link does, committed as `chore:`.
@@ -44,7 +44,8 @@ printed and re-runs it with `--yes` only once the user agrees.
 
 A conflict, a disputed version or a rejected finding becomes a reconciliation case (`RECON-`) for a person. The agent
 never resolves a merge, never approves its own work, and never signs for someone else. Who signs is verified, never
-guessed.
+guessed. The one exception to approving one's own work: in a single-user criterion, its one person, the jōshi, alone
+approves their own, and each such approval is marked.
 
 - **Kept**: two teammates changed the same requirement; the agent opens a `RECON-` case with both versions.
 - **Broken**: the agent picks the version it prefers and writes it.

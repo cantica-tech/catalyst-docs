@@ -67,14 +67,16 @@ any moment.
   the `catalyst` command line. It knows no particular way of working.
 - **A process module** adds the kinds of work a project tracks. The software-engineering module brings requirements,
   steps, bugs and features; the knowledge-base module brings knowledge bases and their builds. A project runs one
-  module, or several side by side.
+  module, or several side by side. At the time of writing the kernel is at 0.133.0, the software-engineering module
+  at 4.2.0 and the knowledge-base module at 0.9.0.
 - **The criterion** is a project's record: its rules, its artifacts, its journal, its definitions. It lives outside
   the project, in catalyst's home (`~/.catalyst/projects/<name>/criterion`). The project itself holds one small file,
   `catalyst.toml`, which names its criterion and holds no path, so it is the same on every clone.
 - **The CLI**, `catalyst`, does everything mechanical: it allocates IDs, writes the journal with real file hashes,
   regenerates indexes and checks the chain. The agent keeps only the judgment.
-- **The agent** works through the CLI. Claude Code is the supported and tested agent today; it is wired once per
-  machine, never into a project.
+- **The agent** works through the CLI. Claude Code is the supported and tested agent today; `catalyst agent install`
+  also wires sixteen other agents (GitHub Copilot, Gemini CLI, Codex, Cursor, Qwen Code and more), checked against each
+  agent's documentation only. An agent is wired once per machine, never into a project.
 
 ## What it is not
 

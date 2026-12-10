@@ -32,8 +32,10 @@ catalyst new BUG --title "Reset links never expire" --field Targets=br-AUTH-0000
     --field Domain=AUTH --field Severity=High --command /create-bug --tier fix
 ```
 
-With an agent, the same is the `/create bug` command, which reaches Claude Code as `/catalyst:create`. A feature's requirement gets **steps**
-(`STEP-`), each opened when its piece of work starts, at least one before the requirement closes.
+With an agent, the same is the software-engineering module's `/create bug` command (`/create-bug`), one of the
+prompts catalyst's MCP server gives the agent. A type a module creates through its own command is created only that
+way: `catalyst new BUG` refuses without `--command /create-bug`. A feature's requirement gets **steps** (`STEP-`),
+each opened when its piece of work starts, at least one before the requirement closes.
 
 **Journal each change as it is made.** After editing files, the change is recorded with the rules it served and its
 intent, the goal and not a label:
@@ -50,19 +52,28 @@ and the journal follow the work in the smallest practical units. They are never 
 unless the batching was announced before the work started.
 
 **Move statuses with the CLI**: `catalyst status set BUG-000012-Ab3xR9pQ Fixed --intent "…"`. A type's workflow says
-which moves are allowed and what each needs; a requirement cannot close without a step, for example. `catalyst view`
-shows what blocks each next state.
+which moves are allowed and what each needs, its **guards**. In the software-engineering module (4.2.0), a
+requirement cannot be `Completed` without a step, nor while one of its functional requirements links no test: once
+the steps are done, the tests that answer each functional requirement are written, run, and linked under it in a
+`- **Tests**:` item. A test (`TEST-`) records where it lives in the code (`Location`) and when it last passed
+(`Last passed`), and is not `Passing` without the latter. A guard may apply only `since` a date, so work closed
+before it existed is not flagged. `catalyst view` shows what blocks each next state.
 
 ## Committing
 
-Every commit cites the artifact or rule it serves, or starts with `chore:`:
+A commit cites the artifact or rule it serves, or starts with `chore:`:
 
 ```text
 fix(BUG-000012-Ab3xR9pQ): reset links expire after 30 minutes again
 ```
 
-`catalyst hook install` adds a commit-message hook that refuses a commit citing nothing, and `catalyst trace` checks a
-range of commits the same way in CI. Nothing is pushed without the user's yes.
+`catalyst hook install` adds a commit-message hook that writes catalyst's signals into the message as trailers: a
+`Catalyst-Note:` naming the source files the commit onboards, a `Catalyst-Warning:` that asks for a look, a
+`Catalyst-Break:` when a rule does not hold. The note traces the commit, so a hand commit needs no ID. Only a break
+stops a commit, and only for a holder of the rule grant, who changes the code, amends a rule with `/rule`, or
+acknowledges the break with a `Catalyst-Ack:` line. `catalyst trace` checks a range of commits the same way in CI, and
+`catalyst gate` fails a pull request whose commits break the module's block rules. Nothing is pushed without the
+user's yes.
 
 ## Checking
 
@@ -78,8 +89,15 @@ again. Failures that were already there when the session started do not block it
 ## Changes made outside catalyst
 
 Sometimes a file is changed straight in git: a hotfix, a teammate without the agent, a merge. `catalyst unrecorded`
-lists every commit, after the project's baseline, whose changes no journal entry records. Each one is resolved with
-`/adopt`, and the user decides:
+lists every commit, after the project's baseline, whose changes no journal entry records.
+
+A hand-made source commit that carries the hook's note waits for the source's **monitor**: `catalyst monitor --branch
+<b>`, run by a Criterion Admin, an Admin or a single-user criterion's jōshi, onboards the branch's new commits, each
+adopted into the journal with the signals it carries (`--review` also has the agent judge each one against the rules
+its files serve). `catalyst signal list` shows the warnings and breaks recorded, and `catalyst signal settle` settles
+them.
+
+Any other unrecorded commit is resolved with `/adopt`, and the user decides:
 
 - **adopt it**: `catalyst journal adopt <commit>` records it after the fact, marked as a manual change, with its
   commit and author;
@@ -100,7 +118,8 @@ During the beta, an unrecorded change is a warning. From format `1.0` on, it is 
 
 - `catalyst backlog`: open work by type and status, missing links, and rules no work targets.
 - `catalyst inbox`: what waits for a person, each item with its evidence and what would settle it, such as a
-  reconciliation case, a gate awaiting approval, or an overdue source.
+  reconciliation case, a gate awaiting approval, an overdue source, a commit warning or break to settle, or a shared
+  criterion that has changes this one lacks.
 
 ## Where to go next
 

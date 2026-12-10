@@ -12,11 +12,22 @@ catalyst never takes a signer's word for who they are, and never guesses from `g
 **catalyst-users**, a small command-line facade to an identity provider (Keycloak is built in), and signs as the
 identity catalyst-users verifies at that moment:
 
-- **the person logged in** on this machine (`catalyst identity login`, the device flow: open a link, confirm a code);
+- **the person logged in** on this machine (`catalyst identity login`, the device flow: open a link, confirm a code;
+  or `--password`, the password read from a command or asked without echo, never an argument);
 - or, with no one logged in, **the machine's system account**, when its settings point at the same provider.
 
 With neither, nothing is signed: the command fails and points to `catalyst identity login`. `catalyst identity whoami`
-shows who you are, your roles and your grants.
+shows who you are, your roles and your grants; `catalyst identity status` says whether you are logged in, whether the
+session has expired, and whether the provider confirms it.
+
+## Working alone: a single-user criterion
+
+A criterion may instead be **single-user**: one person, the **jōshi** (or, if the owner prefers, the duke or duchess:
+the same role), holds every right in it, with no catalyst-users at all. The jōshi is the local account running
+catalyst, verified by the operating system and bound to this account and machine. `catalyst init --mode jōshi`
+installs one; `catalyst identity single` turns a multi-user criterion into one, `catalyst identity rebind` ties it to
+another account or machine, and `catalyst identity multi` moves it to catalyst-users, the jōshi keeping their userid.
+In a single-user criterion the jōshi's own approvals count, each marked as such.
 
 The first time an identity signs in a criterion, it gets an eight-character **userid**, recorded in the criterion's
 signers ledger (`IAM/signers.jsonl`). The ledger is append-only and never rewritten. Every ID that identity creates
@@ -27,7 +38,7 @@ ends with its userid, which is how two people creating rules at the same time ne
 People, groups and roles live in the identity provider, never in the criterion. What a person may do is a set of
 **grants** carried in their token:
 
-- `cmd:<command>` allows one command (`cmd:/create`, `cmd:/status`); `cmd:*` allows every command;
+- `cmd:<command>` allows one command (`cmd:create`, `cmd:status`, `cmd:rule`); `cmd:*` allows every command;
 - `create:<TYPE>` allows creating one type;
 - `reconcile:<level>` sets how far they may go in deciding a reconciliation case: `full`, `propose` or `none`.
 
@@ -41,22 +52,26 @@ not yet built: see [Working together](07-working-together.md).)
 
 ## The default roles
 
-catalyst-users provisions these once into the provider, from the kernel's roles template:
+Each role belongs to its owner. The kernel's roles are the **overarching** ones, in every criterion whatever its
+modules, and they grant only the kernel's commands:
 
 | Role | May, in short | Reconciliation |
 | --- | --- | --- |
-| Product Owner | create planning and new work, adopt changes made outside catalyst | `propose` |
-| Scrum Master / Delivery Lead | move open work's status | `propose` |
-| Tech Lead / Architect | approve rule changes and new domains, run analyses, migrate definitions | `full` |
-| Developer | create and implement development artifacts, run analyses | `propose` |
-| QA / Tester | report defects, verify a rule's coverage | `propose` |
-| Stakeholder | propose ideas and planning items | `none` |
-| Release Manager | synchronize catalyst, share the criterion, cut releases | `full` |
+| Contributor | create and change the modules' artifacts, move statuses, adopt changes, journal, run analyses | `propose` |
+| Rule Steward | all of that, plus create, amend and retire rules (`/rule`, the rule grant), approve new domains, freeze, migrate definitions, decide reconciliations | `full` |
+| Release Manager | synchronize catalyst, share the criterion, decide reconciliations | `full` |
+| Observer | read the criterion, propose changes for others to make | `none` |
 | Admin | everything | `full` |
+| Criterion Admin | everything, in its own criterion | `full` |
 
-A **criterion admin** administers one criterion: its members and their groups, and nothing else. The **catalyst
-admin** administers the provider. After provisioning, roles change in the provider (`catalyst-users roles provision`),
-never in the criterion.
+**A module declares its own roles**, granting only its own commands. The software-engineering module's are Product
+Owner, Scrum Master / Delivery Lead, Tech Lead / Architect, Developer, QA / Tester and Stakeholder (the Developer's,
+for example, grants `/create-bug`, `/create-req`, `/create-step` and `/create-test`); the knowledge-base module's is the Knowledge Curator. A person usually
+holds one kernel role and, where a module's work is theirs, that module's roles.
+
+`catalyst role document` prints the kernel's roles, then each installed module's, each with its owner: the file
+`catalyst-users roles provision` writes into the provider. The **catalyst admin** administers the provider. After
+provisioning, roles change in the provider, never in the criterion.
 
 ## Who creates and changes what
 
@@ -65,7 +80,9 @@ never in the criterion.
   and every finding `catalyst check` would add, such as a dangling reference or a broken chain. Nothing is permanent
   before the confirmation, and a confirmed change that adds findings says so in its journal entry.
 - **Everyone else** creates a type only when a module running in the criterion lets contributors create it and their
-  grants allow it (`create:<TYPE>`, or `cmd:/create`).
+  grants allow it (`create:<TYPE>`, or `cmd:create`). A type a module creates through its own command (`/create-bug`)
+  also accepts that command's grant, and a module may make that grant the only one that creates it (the
+  knowledge-base module does, for a knowledge base and a build).
 - **Editing**: `catalyst edit <ID>` changes an entity's fields and sections, never its ID, name, signer or status. A
   contributor edits an unlinked entity directly. A change to a **linked** entity (one that cites or is cited by
   another) becomes a **proposal**, decided through the type's governing workflow, and applied only at its final move.
@@ -87,8 +104,8 @@ review, and the required `catalyst` check that `catalyst criterion protect` turn
 
 ## When the agent signs
 
-The agent signs as the identity catalyst-users verifies on the machine, the logged-in person or the system account,
-never as anyone else. It never approves its own work, and never decides a reconciliation case.
+The agent signs as the identity catalyst-users verifies on the machine, the logged-in person or the system account
+(or, in a single-user criterion, the jōshi), never as anyone else. It never approves its own work, and never decides a reconciliation case.
 
 ## Where to go next
 

@@ -9,9 +9,12 @@ bypassing the agent or the journal. This page explains where it runs, what it sh
 
 ## Where it runs
 
-- **In VS Code**: the extension is published on the Visual Studio Marketplace as **Catalyst Studio**. Besides the
-  Studio's views, it adds what belongs in an editor: diagnostics on the project's files, click-to-jump from an ID to
-  its rule or artifact, CodeLens, and code actions.
+- **In VS Code**: the extension is published on the Visual Studio Marketplace as **Catalyst Studio** (0.86.0 at the
+  time of writing). Besides the Studio's views, it adds what belongs in an editor: diagnostics on the project's
+  files, click-to-jump from an ID to its rule or artifact, CodeLens, and code actions. Its **Instances** sidebar
+  groups each deployment by what needs you, the work, what governs it and the record, every entity once, a step under
+  its parent; its **Users** panel shows catalyst-users' users, roles and groups, logs you in and out, and starts
+  catalyst-users (`catalyst identity start`) when it is not running.
 - **On the desktop**: a standalone app for macOS, Windows and Linux, built for each release. Each platform's build is
   signed once its signing credentials are set up; until then, it is built unsigned and says so.
 
@@ -57,7 +60,12 @@ The Studio never writes catalyst's files itself. Every action is one of catalyst
 - it shows the exact command first, and runs it only on your yes;
 - each run is journaled like any other change, signed by your verified identity;
 - the command palette lists every command of the deployment (`catalyst spec`), and the agent console dispatches one
-  to your agent, streaming its output and recording the run and its cost.
+  to your agent, streaming its output and recording the run and its cost (or saying the agent reported none);
+- in VS Code, each row of the Instances tree has catalyst's own context menu: every action catalyst offers there,
+  the ones your grants refuse greyed out with catalyst's reason;
+- a requirement can be completed from the UI alone: **Move to…** beside an item's status; an item whose children
+  are all closed, listed in *Needs you* as ready to close, with **Close it…**; and **Publish my changes…**, which
+  shows what `catalyst share status` would send and, on your yes, runs `catalyst share push`.
 
 A write the Studio offers is forewarned: like `--preview` on the command line, it shows what the change would do, and
 any finding `catalyst check` would add, before it is made.

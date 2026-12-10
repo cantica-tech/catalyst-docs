@@ -10,8 +10,10 @@ headless runs with `catalyst agent run`, and removal.
 For Copilot **Chat inside VS Code**, read [the VS Code guide](../vscode/vscode-install-guide.md); the two share the hooks this guide
 installs. Other agents: [Claude Code](../Claude/claude-install-guide.md), [Mistral Vibe](../Mistral/mistral-install-guide.md).
 
-It is written against kernel **0.125.1**, from `cantica-tech/catalyst` (`scripts/catalyst/agents.py`,
-`scripts/catalyst/run.py`, `scripts/catalyst/mcp.py`, `scripts/catalyst/check.py`, `framework/kernel/CLI.md`).
+It is written against kernel **0.133.0**, from `cantica-tech/catalyst` (`scripts/catalyst/agents.py`,
+`scripts/catalyst/run.py`, `scripts/catalyst/mcp.py`, `scripts/catalyst/check.py`, `framework/kernel/CLI.md`,
+`COPILOT.md`). `catalyst agent install copilot` and the hook tests of §9 were re-run on 0.133.0 in the sandbox of
+[20 — Deploying the kernel](../20-deploy-kernel.md), without a live Copilot CLI.
 
 !!! warning "Support level"
     Only Claude Code is tested end to end by the owner. The Copilot wiring is shipped and covered by catalyst's unit
@@ -103,6 +105,11 @@ docker compose ps
 uv run catalyst-users whoami --system
 ```
 
+Since kernel 0.127.0, `catalyst identity start --dir <catalyst-users checkout>` runs the `docker compose up -d`
+for you and waits for the realm, once the launcher of Step 2 exists (later starts reuse the last checkout). A criterion only you will use can skip the
+provider altogether: `catalyst init --mode jōshi` (0.126.0) makes your local account its one person
+([20 §2](../20-deploy-kernel.md)).
+
 The first-time bootstrap (realm administrator, `catalyst-users setup`, role provisioning) is in
 [00 §3, step 2](../00-overview-and-runbook.md) and [50 — Identity, users and MCP](../50-identity-users-mcp.md).
 Never put passwords or tokens in prompts, instructions or project files; use the device login and the OS keychain.
@@ -141,7 +148,7 @@ catalyst agent install copilot
 catalyst agent status
 ```
 
-Expected output:
+Expected output (observed on 0.133.0):
 
 ```text
 <HOME>/.copilot/mcp-config.json: set mcpServers.catalyst
@@ -197,7 +204,7 @@ Rules the installer follows:
 - Only catalyst's entries change, recognised by the launcher's path; `uninstall` removes only them, and deletes
   `hooks/catalyst.json` when nothing else is left in it.
 - Each JSON file that already held something of yours is backed up once as `<file>.before-catalyst`; a file catalyst
-  created is not, and `uninstall` removes it (since 0.130.0).
+  created is not, and `uninstall` removes it (since 0.129.0).
 - A file that is not plain JSON is not rewritten: the command fails and prints the snippet to merge by hand.
 - Nothing is written into any project.
 
@@ -222,7 +229,9 @@ catalyst init \
   --agent copilot
 ```
 
-`--agent copilot` makes `catalyst task` dispatch to `copilot -p "/<name> …"`. All flags and what `init` writes:
+Since 0.132.0 this prints a proposal (providers and pull-request gates) and exits `3`; re-run it with `--yes` once you
+agree. For a one-person criterion without catalyst-users, use `--mode jōshi` instead of `--identity-issuer`
+([20 §2](../20-deploy-kernel.md)). `--agent copilot` makes `catalyst task` dispatch to `copilot -p "/<name> …"`. All flags and what `init` writes:
 [20 §7](../20-deploy-kernel.md); the judgment steps after it: [20 §8](../20-deploy-kernel.md).
 
 ### 8.2 A project that already uses catalyst
@@ -255,7 +264,8 @@ echo "{\"cwd\":\"$PWD\",\"sessionId\":\"manual-test\"}" | catalyst hook stop --f
 ```
 
 The first prints `{"hookSpecificOutput": {"hookEventName": "SessionStart", "additionalContext": "…"}}` with the
-project's state and the laws. The second prints nothing and exits `0` on a healthy deployment, or
+project's state and the laws. The second prints nothing and exits `0` on a healthy deployment (both observed on
+0.133.0), or
 `{"decision": "block", "reason": "catalyst checks failed — …"}` (still exit `0`) when the session introduced a failure.
 
 Then in Copilot CLI, started from the project:
@@ -386,4 +396,4 @@ Backups (`*.before-catalyst`) stay. Note that VS Code's agent loses the hooks to
 | `agent run` not `ok`, tools denied | Your Copilot permissions | §13 |
 | `agent runs` shows `measured: false` | Copilot did not report usage | Expected; the run itself is valid |
 | `no verified identity` | Provider down or login expired | §4; `catalyst identity login` |
-| A command exits `3` | Assent gate | Read the plan; re-run with `--yes` only after the user's yes |
+| A command exits `3` | Assent gate (`catalyst init` too, since 0.132.0) | Read the plan; re-run with `--yes` only after the user's yes |

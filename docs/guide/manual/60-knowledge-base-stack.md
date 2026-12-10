@@ -9,13 +9,15 @@ with it (`cantica-tech/catalyst-docs`). The knowledge-base **module** (KBM, `can
 defines the records (`KB-`, `KSOURCE-`, `KBUILD-`), the slash commands (`/kb-setup`, `/kb-build`, …) and the
 `kbm-build/1` format. The module has its own chapter. This one cites the module only where the engine depends on it.
 
-State described: 2026-10-31, refreshed 2026-11-01. Engine **0.16.1** (latest tag), KBM **0.6.1**, kernel
-**0.121.0** (both deployments, engine and catalyst-docs), catalyst-docs' Pages workflow pinned to engine **0.16.1**,
-with a Standards (lint) workflow beside it. Section 10 lists every version skew.
+State described: 2026-10-31, refreshed 2026-11-01 and 2026-12-10. Engine **0.16.3** (latest tag), KBM **0.9.0**,
+kernel **0.133.0** (the engine's deployment) and **0.130.0** (catalyst-docs' deployment), catalyst-docs' Pages
+workflow still pinned to engine **0.16.1**, with a Standards (lint) workflow beside it. 0.16.2 and 0.16.3 change only
+`serve`'s catalyst-users pin and its loopback check (Section 3.2, 4.10), so every command below reads the same. Section
+10 lists every version skew.
 
 Sources are cited as `cantica-tech/<repo>:<path>`. Commands were taken from the parsers and scripts themselves. The
-`--help` output was enumerated from engine 0.16.0 (0.16.1 changes no command), and Section 9.1 lists what was run
-in a sandbox.
+`--help` output was enumerated from engine 0.16.0 (0.16.1 to 0.16.3 change no command), and Section 9.1 lists what
+was run in a sandbox.
 
 ---
 
@@ -62,8 +64,8 @@ flowchart LR
 ```
 
 Neither the engine nor catalyst-users is on PyPI (both return 404). Install either one **from its git tag**, for
-example `git+https://github.com/cantica-tech/catalyst-kb-engine@0.16.1`. The engine's tags are bare (`0.16.1`). Its
-GitHub releases are titled `v0.16.1`.
+example `git+https://github.com/cantica-tech/catalyst-kb-engine@0.16.3`. The engine's tags are bare (`0.16.3`). Its
+GitHub releases are titled `v0.16.3`.
 
 ---
 
@@ -207,7 +209,8 @@ flowchart TD
 | `search.py` | 224 | `BuildIndex`: in-memory SQLite FTS5 (`porter unicode61`; BM25 weights title 5, heading 3, text 1), numpy cosine, reciprocal-rank fusion (k=60, 50 candidates per ranking), per-document cap (default 1) |
 | `evaluate.py` | 73 | Recall@k and MRR per mode (keyword, vector, hybrid), misses reported by question ID only, and a `Verification` table for a `KBUILD-` |
 | `mcp_server.py` | 32 | stdio MCP server `catalyst-kb-engine` with one tool, `search(question, k=8, mode="hybrid")`. `k` is clamped to 1..50 |
-| `serve.py` | 57 | FastAPI app: `GET /me`, `GET /search?q=&k=&mode=`, auth via catalyst-users' `KeycloakAuth`. No OpenAPI or docs routes. Run by uvicorn, access log off |
+| `serve.py` | 59 | FastAPI app: `GET /me`, `GET /search?q=&k=&mode=`, auth via catalyst-users' `KeycloakAuth`. No OpenAPI or docs routes. Run by uvicorn, access log off |
+| `serve_auth.py` | 66 | `LoopbackOIDCClient` and `realm_auth()`: with the provider on loopback, a token got at the other loopback name of the same port and realm is introspected there (BUG-000047). Since 0.16.2 the issuer match of the introspected claims is catalyst-users' own (`config.same_issuer`, catalyst-users 0.11.0) |
 | `publish.py` | 101 | The `kbm-sources/1` list (`export_sources`, `load_sources`) and `publish_check` |
 | `published.py` | 148 | `record_site`: fetches `<site>/manifest.json` and `<site>/vectors/manifest.json` over **https only** and records them as `KBUILD-`s |
 | `site.py` | 86 | A public folders build turned into MkDocs pages: `index.md`, `guide/…`, `reference/<repo>.md`, `reference/<repo>/<path>.md` |
@@ -224,7 +227,7 @@ the cantica-tech standards' version), `uvx pyright`, `pytest -q`. The local `.py
 the tests run on `httpx2`. The integration test sets up on kernel ≥ 0.120.0 with `CATALYST_ALLOW_STATIC_IDENTITY=1`
 and a kernel release directory (`CATALYST_RELEASE`) or a checkout.
 
-### 3.2 Dependencies and extras (`pyproject.toml`, version 0.16.1, `requires-python >=3.11`, build backend `uv_build`)
+### 3.2 Dependencies and extras (`pyproject.toml`, version 0.16.3, `requires-python >=3.11`, build backend `uv_build`)
 
 | Install | Pulls | Needed for |
 | --- | --- | --- |
@@ -233,7 +236,7 @@ and a kernel release directory (`CATALYST_RELEASE`) or a checkout.
 | `[openai]` | `pydantic-ai-slim[openai]` | `ollama:`, `openai:` **and `github-copilot:`** model strings. All three use the OpenAI client, so `build-vectors` with Ollama needs this extra too |
 | `[search]` | `numpy>=1.26`, `pyarrow>=17` | `search`, `evaluate` |
 | `[mcp]` | `mcp>=2.3`, numpy, pyarrow | `mcp`. It imports `mcp.server.mcpserver.MCPServer`, the mcp 2.x name for the former `FastMCP` |
-| `[serve]` | `catalyst-users[fastapi] @ git+https://github.com/cantica-tech/catalyst-users@0.10.0` (since 0.16.1; 0.7.0 before; 0.11.0 pending), numpy, pyarrow, `uvicorn>=0.30` | `serve` |
+| `[serve]` | `catalyst-users[fastapi] @ git+https://github.com/cantica-tech/catalyst-users@0.11.1` (since 0.16.3; 0.11.0 in 0.16.2, 0.10.0 in 0.16.1, 0.7.0 before), numpy, pyarrow, `uvicorn>=0.30` | `serve` |
 
 `sentence-transformers:` models appear in the help text as an example, but no extra installs `sentence-transformers`.
 Install it yourself if you want to use one (not verified).
@@ -570,7 +573,8 @@ build and is never exposed beyond it.
   503. There are no `/docs`, `/redoc` or `/openapi.json` routes. Since 0.16.1 (the engine's BUG-000047), with the
   provider on loopback, `localhost` and `127.0.0.1` are one host: a token got at either name of the same port and realm
   is introspected at the name it was got from (Keycloak refuses a token at the other name). The provider still
-  decides; the token's claim only picks which of the two names to ask.
+  decides; the token's claim only picks which of the two names to ask. Since 0.16.2 the engine no longer checks the
+  introspected issuer itself: catalyst-users (0.11.0 and later) matches the loopback names as one.
 - Settings come from catalyst-users (Section 3.3). It listens on localhost unless `--host` says otherwise.
 
 A realm search over HTTP:
@@ -688,14 +692,14 @@ sequenceDiagram
 
 | Path | What |
 | --- | --- |
-| `catalyst.toml` | `project_name = "catalyst-docs"`, `module = "knowledge-base"`, `kernel_version = "0.121.0"`, `catalyst_repo_url` (its private `<project>-criterion` repository), `criterion_branch = "criterion"` |
+| `catalyst.toml` | `project_name = "catalyst-docs"`, `module = "knowledge-base"`, `kernel_version = "0.130.0"`, `catalyst_repo_url` (its private `<project>-criterion` repository), `criterion_branch = "criterion"` |
 | `KB.md` | the knowledge base card: classification Public, default Internal, hosted embedding Local only (`nomic-embed-text`), basis Documents, document base Dynamic, target Vector database (realm), Folders and Vector database (public), curator `<owner>`, the rule it serves, plus the source table |
 | `GUIDE-OUTLINE.md` | the guide's approved outline (owner, 2026-10-26): audience, voice, twelve pages, what each rests on |
 | `docs/guide/01…12-*.md` | the twelve guide pages (what catalyst is, getting started, the ten laws, rules/domains/criterion, day-to-day, people/roles/signing, working together, keeping up to date, modules, knowledge bases, analysing existing code, the Studio and the editor), each approved by the owner |
 | `docs/user-generated/` | opted out by `.catalystignore` ("not part of the project"). Holds a `project-map.md` |
 | `pointers/README.md`, `builds/README.md`, `docs/README.md` | placeholders. Builds are not kept in the repo: the site serves their manifests |
 | `site/sources.json` | the public sources list (`kbm-sources/1`) for the seven public sources: `catalyst`, `catalyst-software-engineering`, `catalyst-knowledge-base`, `catalyst-kb-engine`, `catalyst-users`, `catalyst-ui`, `standards` |
-| `mkdocs.yml` | MkDocs Material: `docs_dir: _pages`, `site_dir: _site`, `site_url: https://cantica-tech.github.io/catalyst-docs/`, nav (Home, Guide 01–12, Reference), plugins `search`, link validation set to `info` |
+| `mkdocs.yml` | MkDocs Material: `docs_dir: _pages`, `site_dir: _site`, `site_url: https://cantica-tech.github.io/catalyst-docs/`, nav (Home, Guide 01–12, Technical manual with its agent install guides, Reference), plugins `search`, link validation set to `info` |
 | `.github/workflows/pages.yml` | the build and deploy pipeline (Section 5.3) |
 | `.github/workflows/standards.yml` | since 2026-10-31: the cantica-tech standards' shared lint workflow (v0.1.2) — Markdown, YAML and workflows — on pull requests and pushes to `development` and `main`; locally `task --taskfile ../standards/Taskfile.standards.yml --dir . standards:lint` |
 | `docs/guide/manual/` | this technical manual (classification Public), in the site's navigation |
@@ -762,14 +766,15 @@ sequenceDiagram
   D->>P: deploy-pages
 ```
 
-The live site (checked 2026-10-31) serves:
+The live site (checked 2026-12-10; built 2026-12-09) serves:
 
-- `manifest.json`: folders target, version `a1785ae342dd`, 296 documents, Public/Public.
-- `vectors/manifest.json`: 296 documents, 2,579 chunks, `ollama:nomic-embed-text`, 768 dimensions, incremental with
-  2,528 reused and 51 embedded.
-- `vectors/catalyst-vectors.tar.gz`: about 9.6 MB.
+- `manifest.json`: folders target, version `fec075ab64a9`, 354 documents, Public/Public.
+- `vectors/manifest.json`: 354 documents, 3,808 chunks, `ollama:nomic-embed-text`, 768 dimensions, incremental with
+  3,796 reused and 12 embedded.
+- `vectors/catalyst-vectors.tar.gz`: about 14 MB.
 
-Recent runs take about 40 s to 2.5 min. One full re-embed took 22 min 40 s.
+Recent runs take about 1.5 to 2.5 min (the five of 2026-12-05 to 12-09 all succeeded). One full re-embed took 22 min
+40 s (2026-10-31).
 
 ### 5.4 Recording what the site serves (`record-site`, `KBUILD-` records)
 
@@ -821,7 +826,7 @@ Ordered steps. "Depends on" names other chapters' components.
 | 2 | Ollama and `nomic-embed-text` | — | no for catalyst-docs. Not needed with a hosted model |
 | 3 | catalyst CLI and runtime, `catalyst agent install` | kernel chapter | needed for anything that records (`--record`, onboarding, `record-site`, criterion sources) |
 | 4 | catalyst-users with the identity provider (Keycloak) running, signer set up | catalyst-users chapter | needed for signed records and for `serve` |
-| 5 | The knowledge-base module (KBM 0.6.1) available to `catalyst init` | KBM chapter | needed for a governed KB project |
+| 5 | The knowledge-base module (KBM 0.9.0, which needs kernel 0.130.0 or later) available to `catalyst init` | KBM chapter | needed for a governed KB project |
 | 6 | Install catalyst-kb-engine | 1 | no |
 | 7 | First KB build (standalone list, or governed) | 2 or a hosted model, 6 (+3, 4, 5 if governed) | — |
 | 8 | catalyst-docs: open its criterion, enable Pages, publish, `record-site` | 3–6, GitHub admin on the repo | — |
@@ -881,7 +886,7 @@ curl -fsS http://localhost:11434/api/tags | python3 -c 'import json,sys;print([m
 As a tool, at a tag, with every extra:
 
 ```sh
-uv tool install "catalyst-kb-engine[vectors,openai,search,mcp,serve] @ git+https://github.com/cantica-tech/catalyst-kb-engine@0.16.1"
+uv tool install "catalyst-kb-engine[vectors,openai,search,mcp,serve] @ git+https://github.com/cantica-tech/catalyst-kb-engine@0.16.3"
 catalyst-kb-engine --help
 ```
 
@@ -1050,8 +1055,9 @@ Gotchas (from `docs/catalyst-docs-progress.md`):
   overrides `IAM/settings.json` and drops the system account's password command.
 - Use the same host string (`localhost` or `127.0.0.1`) for the token and the service, because Keycloak builds the
   issuer from it. Since engine 0.16.1 a loopback provider accepts a token got at either loopback name.
-- Since catalyst-users 0.11.0 an override naming settings.json's own provider keeps the system account; the engine
-  still pins 0.10.0, so the first gotcha holds until it moves to 0.11.0.
+- Since catalyst-users 0.11.0 an override naming settings.json's own provider keeps the system account
+  (BUG-000049). The engine pins catalyst-users 0.11.1 since 0.16.3, so the first gotcha applies only to an engine
+  older than 0.16.2, or to a `CATALYST_USERS_SERVER` naming another provider.
 
 ### 7.9 Wire the MCP search into an agent
 
@@ -1209,16 +1215,19 @@ through a client, the Copilot embedding path.
 
 ## 10. Oddities, version skew, open items
 
-**Version skew (2026-11-01):**
+**Version skew (2026-12-10):**
 
 | Where | Engine | Kernel | KBM |
 | --- | --- | --- | --- |
-| `cantica-tech/catalyst-kb-engine` (latest tag) | 0.16.1 | 0.121.0 (its deployment) | — |
-| catalyst-docs `pages.yml` | 0.16.1 | 0.121.0 (`catalyst.toml`) | 0.6.1 |
-| catalyst-users pinned by engine `[serve]` | — | — | — (catalyst-users 0.10.0; the CLI is 0.11.0) |
+| `cantica-tech/catalyst-kb-engine` (latest tag) | 0.16.3 | 0.133.0 (its deployment) | — |
+| catalyst-docs `pages.yml` | 0.16.1 | 0.130.0 (`catalyst.toml`) | 0.9.0 is current |
+| catalyst-users pinned by engine `[serve]` | — | — | — (catalyst-users 0.11.1; the latest is 0.12.0) |
 
-The 2026-10-31 skew (Pages on engine 0.12.0, catalyst-docs at kernel 0.114.0, `[serve]` on catalyst-users 0.7.0) is
-closed. What remains: the engine and catalyst-mcp move to catalyst-users 0.11.0.
+The 2026-11-01 skew is closed: the engine moved to catalyst-users 0.11.0 (0.16.2), then 0.11.1 (0.16.3), and
+catalyst-mcp
+to 0.11.0 (its 0.4.2). What remains: `pages.yml` still installs engine 0.16.1, which builds the same site (0.16.2 and
+0.16.3 change only `serve`); catalyst-docs' deployment is at kernel 0.130.0, three kernels behind; and catalyst-users
+0.12.0 (role provisioning by owner, `deploy bundle`) is not pinned by the engine yet, which needs none of it.
 
 **Oddities and gotchas:**
 
@@ -1231,7 +1240,7 @@ closed. What remains: the engine and catalyst-mcp move to catalyst-users 0.11.0.
 - ~~**Stale placeholders:** `KB.md`'s "Contents" block and `docs/README.md` said "none yet" for `docs/`.~~ Since
   2026-10-31 they list the guide and its manual (`pointers/` is still "none yet", truthfully).
 - **Superseded open item:** the progress log's "Open for the owner: the public build is not recorded as a `KBUILD-`"
-  is resolved by `record-site` (README), but the log still lists it.
+  is resolved by `record-site` (README), but the log still lists it (checked 2026-12-10).
 - **Tarball name:** `record-site` hard-codes the vectors tarball name `catalyst-vectors.tar.gz`.
 - **README install line:** the engine README's install line (`uv tool install "catalyst-kb-engine[…]"`) assumes
   PyPI. Use the git URL.
@@ -1253,7 +1262,8 @@ closed. What remains: the engine and catalyst-mcp move to catalyst-users 0.11.0.
   to know").
 - ~~catalyst-docs' CI trails the engine (0.12.0) and its deployment trails the kernel (0.114.0).~~ Done on
   2026-10-31/11-01: the Pages workflow builds with engine 0.16.1 and the deployment is at kernel 0.121.0.
-- The engine's `[serve]` and its tests to catalyst-users 0.11.0 (pending).
+- ~~The engine's `[serve]` and its tests to catalyst-users 0.11.0.~~ Done in 0.16.2 (0.11.0), then 0.16.3 (0.11.1).
+- Optional: move `pages.yml` to engine 0.16.3 and catalyst-docs' deployment to kernel 0.133.0 (both still trail).
 
 **Unverified in this chapter:** the timings quoted from the progress log, the Ollama model size, the
 `claude mcp add` wiring and every command that writes to a criterion. These were read from code, not executed.

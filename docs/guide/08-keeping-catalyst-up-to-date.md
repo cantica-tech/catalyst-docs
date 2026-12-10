@@ -9,15 +9,16 @@ changes on its own.
 
 ## Versions
 
-- **The kernel** has a version (`0.117.0`), recorded in the criterion's `version.txt` and the project's
-  `catalyst.toml`.
-- **Each module** has its own version, and declares the kernel it needs (`kernel_version: ">=0.107.0"` in its
-  `module.yaml`). The criterion records every installed module in `modules/modules.json`.
+- **The kernel** has a version (`0.133.0` at the time of writing), recorded in the criterion's `version.txt` and the
+  project's `catalyst.toml`.
+- **Each module** has its own version, and declares the kernel it needs: the software-engineering module 4.2.0 has
+  `kernel_version: ">=0.133.0"` in its `module.yaml`, the knowledge-base module 0.9.0 `">=0.130.0"`. The criterion
+  records every installed module in `modules/modules.json`, with each move between versions in its history.
 - **The format** is the on-disk shape of a deployment, `1.0-rc` today. It changes far less often than the kernel, and
   `catalyst check` verifies the CLI can read it.
 - **The CLI** each criterion runs is its own copy, `bin/catalyst.pyz`, with its own runtime. Two projects at
   different versions each run their own; the launcher `~/.catalyst/bin/catalyst` picks the right one from the project
-  you are in.
+  you are in. `catalyst runtime prune` removes the runtimes no criterion in your catalyst home uses any more.
 
 Releases are published by catalyst's repository and modules, and gathered in the distribution repository
 (`cantica-tech/cantica-tech`), which keeps each kernel and module release as a zip with its manifest.
@@ -38,7 +39,7 @@ catalyst sync apply --kernel <catalyst checkout>/framework/kernel   # do it, and
 - the laws and invariants, and the kernel's reference documents;
 - the governing documents, recomposed from the kernel and every installed module (`CODE-OF-CONDUCT.md`,
   `Rules-of-Rules.md`);
-- the definitions of new types;
+- the definitions of new types, and any module guide not yet rendered;
 - the migrations between the two versions, in order.
 
 `apply` does it and journals a single `/sync-framework` entry.
@@ -55,10 +56,14 @@ version. Each such release ships a **migration**, a short document saying what c
 - **The mechanical steps** are done by `sync apply`, or by `catalyst migrate --apply`, which adds the template
   versions a migration asks for.
 - **The judgment steps** stay with a person and the agent: for example, "for each existing knowledge source, with its
-  curator's agreement, record its kind and visibility". `catalyst migrate` lists the ones a deployment has not done.
+  curator's agreement, record its kind and visibility". `catalyst migrate` lists the ones a deployment has not done,
+  and `catalyst migrate --decline <type>` records that you do not want a module type's new template.
 
 A migration is never run twice. Each module keeps its own in `migrations/migrations.md`, with the kernel versions it
-moves between.
+moves between; one that names its module release (software-engineering 4.2.0's, for example, which asks each
+functional requirement to link its tests) is due whenever the module moves past that release. Some judgment steps
+are about people: after kernel 0.130.0, for example, the roles are provisioned again and each person is given a
+kernel role.
 
 ## What never changes on its own: definitions
 
@@ -75,6 +80,7 @@ meaning of a requirement or a rule in your project never shifts silently under y
 | `catalyst module upgrade <id> <source>` | move a module to another release, through `sync plan` and `apply` |
 | `catalyst module install <source>` | add a module to a deployment, beside the ones it has |
 | `catalyst module verify <id>` | check the installed module against its recorded hash |
+| `catalyst module audit <checkout>` | a module checkout's role-ownership audit, for module authors |
 
 A module that needs a kernel newer than the one a shared criterion's CI runs is refused: the CI checks every pull
 request with the CLI of its base branch, which could not read it. Move the kernel first, then the module.

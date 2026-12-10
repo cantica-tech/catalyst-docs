@@ -4,7 +4,8 @@ classification: Public
 ---
 
 Everything involved when catalyst-kb-engine turns a knowledge base's sources into a vector database, in the order the
-work flows, as of catalyst-kb-engine 0.16.1. It covers a build run on a curator's machine (for example over private
+work flows, as of catalyst-kb-engine 0.16.3 (2026-12-10; 0.16.2 and 0.16.3 changed only `serve`'s catalyst-users
+pin, nothing on this page). It covers a build run on a curator's machine (for example over private
 criteria, classification `Internal`) and the public build that GitHub Actions publishes with catalyst's documentation
 site. Chapter [60](60-knowledge-base-stack.md) explains the commands; this page lists what they stand on.
 
@@ -101,7 +102,7 @@ read the build.
 | **SQLite FTS5** (standard library `sqlite3`) | An in-memory full-text index (`porter unicode61` tokenizer), ranked by **BM25** weighted on title, heading and text. |
 | **Reciprocal-rank fusion** | `--mode hybrid` (the default) merges the keyword and vector rankings. |
 | **MCP Python SDK** (`mcp`, the `[mcp]` extra) | `catalyst-kb-engine mcp --build <dir>` serves the search as an MCP tool over stdio. |
-| **FastAPI**, **Starlette**, **Uvicorn** (the `[serve]` extra) | `serve` exposes the search over HTTP, behind **catalyst-users** and **Keycloak** (OIDC token introspection). |
+| **FastAPI**, **Starlette**, **Uvicorn** (the `[serve]` extra) | `serve` exposes the search over HTTP, behind **catalyst-users** (0.11.1, pinned by the extra) and **Keycloak** (OIDC token introspection). |
 
 ## 6. Publishing (the public build only)
 
@@ -109,7 +110,7 @@ read the build.
 |---|---|
 | **GitHub Actions** (`ubuntu-latest`) | catalyst-docs' `.github/workflows/pages.yml`, on each push to `main` and daily. |
 | `actions/checkout`, `actions/setup-python` (Python 3.12), `actions/configure-pages`, `actions/upload-pages-artifact`, `actions/deploy-pages` | The workflow's steps. |
-| **uv** | Installs the engine from its git tag (`uv tool install "catalyst-kb-engine[vectors,openai] @ git+https://github.com/cantica-tech/catalyst-kb-engine@<tag>"`; it is not on PyPI) and MkDocs. |
+| **uv** | Installs the engine from its git tag (`uv tool install "catalyst-kb-engine[vectors,openai] @ git+https://github.com/cantica-tech/catalyst-kb-engine@<tag>"`; it is not on PyPI; catalyst-docs' workflow pins 0.16.1) and MkDocs. |
 | **curl**, **tar**, **gzip** | Fetch the vectors the site last served (for `--previous`), pack the new ones as `vectors/catalyst-vectors.tar.gz`. |
 | `catalyst-kb-engine publish-check` | Refuses any document or build that is not `Public`, or that comes from a source the public list does not name. |
 | **MkDocs** with **Material** | Builds the pages; Mermaid diagrams render in the browser. |

@@ -3,9 +3,9 @@ title: "40 — Process modules: software-engineering (SE) and knowledge-base (KB
 classification: Public
 ---
 
-> Chapter of the catalyst fleet hand-off documentation. State as read on 2026-10-31, refreshed on 2026-11-01:
-> kernel 0.121.0 (`cantica-tech/catalyst`), software-engineering module 3.6.0
-> (`cantica-tech/catalyst-software-engineering`), knowledge-base module 0.6.1
+> Chapter of the catalyst fleet hand-off documentation. State as read on 2026-10-31, refreshed on 2026-11-01 and
+> 2026-12-10: kernel 0.133.0 (`cantica-tech/catalyst`), software-engineering module 4.2.0
+> (`cantica-tech/catalyst-software-engineering`), knowledge-base module 0.9.0
 > (`cantica-tech/catalyst-knowledge-base`), distribution repository `cantica-tech/cantica-tech`.
 > Sources are cited as `cantica-tech/<repo>:<path>`. Everything here was read from the public repositories; the few things that could not be verified are listed in §11.
 
@@ -81,10 +81,10 @@ Hard boundaries, enforced by the kernel and CI:
 
 Two production modules exist, listed in `cantica-tech/catalyst:framework/modules/catalog.md`:
 
-| Id | Repository | Default branch | Version (2026-11-01) | Kernel range |
+| Id | Repository | Default branch | Version (2026-12-10) | Kernel range |
 |---|---|---|---|---|
-| `software-engineering` | `cantica-tech/catalyst-software-engineering` | `main` | 3.6.0 | `>=0.83.0` |
-| `knowledge-base` | `cantica-tech/catalyst-knowledge-base` | `development` (since 2026-11-01) | 0.6.1 | `>=0.107.0` |
+| `software-engineering` | `cantica-tech/catalyst-software-engineering` | `main` | 4.2.0 | `>=0.133.0` |
+| `knowledge-base` | `cantica-tech/catalyst-knowledge-base` | `development` (since 2026-11-01; the catalogue lists `main`) | 0.9.0 | `>=0.130.0` |
 
 `cantica-tech/catalyst:framework/modules/sample-process/` is an in-repo sample (format 3, grounding type `policy`,
 types `POLICY` and `TASK`, namespace `SP`) used by CI to prove the kernel knows no module; it is not catalogued and is
@@ -139,6 +139,7 @@ catalyst-<module-id>/
 ├── code-of-conduct.module.md    §3 doc types + §4 commands -> inserted into the deployed CODE-OF-CONDUCT.md
 ├── INVARIANTS.module.md         module laws (≤3) + invariants, read with the kernel's INVARIANTS.md
 ├── migrations/<kernel-version>/<name>.md + migrations/migrations.md
+├── guides/<name>/TEMPLATE-GUIDE-<NAME>-vN.md   optional guides: how to write one kind of file (SE 3.10.0+)
 ├── (Taskfile.module.yml)        LEGACY: not read since kernel 0.70.0 (§6.5); SE removed it in 3.5.0
 ├── ui/                          optional React components for catalyst-ui (not used by the CLI)
 ├── skills/<name>/SKILL.md       optional agent skills (neither module ships any)
@@ -157,10 +158,10 @@ catalyst-governed project, as `catalyst-knowledge-base` is).
 |---|---|---|---|---|
 | `id` | yes | lowercase-hyphen id; equals the repo suffix | `software-engineering` | `knowledge-base` |
 | `name` | yes | human name | Software Engineering Process Module | Knowledge Base Module |
-| `version` | yes | SemVer; keep equal to `version.txt` | 3.4.1 | 0.6.1 |
+| `version` | yes | SemVer; keep equal to `version.txt` | 4.2.0 | 0.9.0 |
 | `description` | yes | one line | … | … |
 | `grounding_type` | yes | kernel entity every module artifact grounds to (INV-5) | `rule` | `rule` |
-| `kernel_version` | no | version specifier; enforced by `init`, `sync`, `module install`, reported by `check`; becomes `kernelVersion` in the release manifest | `>=0.83.0` | `>=0.107.0` |
+| `kernel_version` | no | version specifier; enforced by `init`, `sync`, `module install`, reported by `check`; becomes `kernelVersion` in the release manifest | `>=0.133.0` | `>=0.130.0` |
 | `format` | no | `3` = types declared inline (§2.3); absent = format 2 (`schemas/*.yaml` ETD files). Both read until 1.0 | 3 | 3 |
 | `namespace` | no | meta-rules `rr-<NS>-NNN`, invariants `INV-<NS>-n` (ADR-019) | `SE` | `KB` |
 | `aliases` | no | old ID → new ID; old IDs keep resolving in `validate`, `view`, `why` | `rr-META-009/010/021/022 → rr-SE-001..004`, `INV-9/14/15/27/28 → INV-SE-1..5` | none |
@@ -173,6 +174,9 @@ catalyst-governed project, as `catalyst-knowledge-base` is).
 | `required_paths` | no | `{path, invariant, seed}` every deployment must carry | BACKLOG.md, roadmaps.md | — |
 | `contributions` | no | `rules_of_rules`, `code_of_conduct`, `invariants`, `taskfile`, `migrations` | all five | four (no `taskfile`) |
 | `skills` | no | `{name, spec_path}` | — | — |
+| `pull_requests` | no | default pull-request gate rules: `block` (fail `catalyst gate`) and `propose` (a merge proposes a state, the owner confirms); a project overlays them in `IAM/gates.json` (kernel ≥0.126.0) | `cites-an-artifact`, `no-finished-artifact`; `step-done`, `bug-fixed` | — |
+| `guides` | no | by name: `version` (template `guides/<name>/TEMPLATE-GUIDE-<NAME>-v<N>.md`), `applies_to` globs, optional `command`; rendered once into the criterion's `guides/<name>.md`, served by `catalyst guide for <path>` (kernel ≥0.128.0) | `instruction-files` | — |
+| `roles` | no | the roles the module declares and owns (`id`, `name`, `actions`, `reconciliation`), composed after the kernel's by `catalyst role document`; never names a kernel or another module's role (kernel ≥0.130.0) | 6 roles (§3.11) | `knowledge-curator` |
 
 ### 2.3 Format 3: entity declarations
 
@@ -191,9 +195,17 @@ Under `entities:`, keyed by ID prefix, each type declares (`MODULE-SPECIFICATION
 - `states`, `initial`, `closed`, `status_hint`.
 - `guards`: state → list of `children_closed: <field>`, `nonempty: <field>`, `section_written: <heading>` (the section
   differs from the template's text), `holds: <condition>` (`<Field> is|is not|in|not in|at least|at most <value>`,
-  `<Field> is set|is empty`; enum order for `at least/at most`). `catalyst status set` refuses to enter a guarded
-  state while a guard fails (`--force` overrides, journaled); `catalyst check` warns about an artifact already in a
-  state whose guard it fails.
+  `<Field> is set|is empty`; enum order for `at least/at most`, else numbers or dates), and since kernel **0.133.0**
+  `subsections_have: <section> / <label>` (every `###` subsection of `## <section>` has a `- **<label>**:` item
+  holding a link or a code span; a section with no subsection passes). Any guard may end with `since <YYYY-MM-DD>`
+  (kernel 0.133.0): `catalyst check` then skips it for an artifact that entered the state before that date or at no
+  journaled time, so a guard a module adds does not flag work closed before it existed. `catalyst status set`
+  refuses to enter a guarded state while a guard fails (`--force` overrides, journaled); `catalyst check` warns about
+  an artifact already in a state whose guard it fails, and since 0.133.0 reports every malformed guard as an error.
+- `created_by: /<command>` (kernel ≥0.122.0): the one command of the module's catalogue that creates the type; no
+  generic `/create <type>` part is composed for it and `catalyst new` refuses without `--command` naming it. With
+  `created_by_exclusive: true` (kernel ≥0.124.0) only that command's grant (`cmd:<command>`) lets a signer create it;
+  `cmd:create`, a `create-<type>` alias or `create:<TYPE>` no longer count (fw-STRUCTURE-000026).
 - `transitions` (optional allowed `from → to`): **neither SE nor KBM declares any**, so any status move is allowed
   subject only to guards (and to a governing `WORKFLOW-`, kernel 0.104.0, if a deployment adds one).
 - `due`: `<date field>` or `<date field> + <n> days`; past it, `catalyst inbox` lists the entity `overdue` and
@@ -205,7 +217,7 @@ Under `entities:`, keyed by ID prefix, each type declares (`MODULE-SPECIFICATION
 
 From this, catalyst **generates** per type: the item template (`TEMPLATE-<TYPE>-vN.md`: title, field table,
 `Signed-off-by`, sections), the definition, and a **create command part** `/create <type> <title>` (alias
-`/create-<type>`) unless the module's §4 defines one (ADR-021). A shipped file wins over the generated one; a shipped
+`/create-<type>`) unless the module's §4 defines one (ADR-021) or the type declares `created_by`. A shipped file wins over the generated one; a shipped
 template named `<folder>.template.md` is the type's **index** template, never its item template.
 
 ### 2.4 Composition into a deployment
@@ -386,17 +398,19 @@ and the KBM repository itself).
 
 | Path | Role |
 |---|---|
-| `module.yaml` (≈26 KB) | format 3: tiers, namespace `SE`, aliases, the 8 types, 9 commands, templates, definitions, required paths, contributions |
-| `version.txt` | `3.6.0` |
+| `module.yaml` (≈31 KB) | format 3: tiers, namespace `SE`, aliases, `pull_requests`, `guides`, the 8 types, 9 commands, templates, definitions, required paths, `roles`, contributions |
+| `version.txt` | `4.2.0` |
 | `code-of-conduct.module.md` | §3 type table, §4 commands and their procedures |
-| `rules-of-rules.module.md` | the tier table and `rr-SE-001`..`rr-SE-005` |
+| `rules-of-rules.module.md` | the tier table and `rr-SE-001`..`rr-SE-006` |
 | `INVARIANTS.module.md` | law SE-L1 and the invariants |
 | `templates/` | `backlog.template.md`, `roadmap.template.md` (a named roadmap file), `requirements.template.md` and `features.template.md` (index skeletons) |
 | `definitions/backlog/DEFINITION-BACKLOG-v1.md`, `-v2.md` | the backlog's definition (the 8 types' definitions are generated) |
-| `migrations/` | 11 migrations, kernel 0.4.0 → 0.87.0 |
+| `guides/instruction-files/TEMPLATE-GUIDE-INSTRUCTION-FILES-v1.md` | the `instruction-files` guide (module 3.10.0, widened in 4.1.0), served for `/write-instructions` |
+| `migrations/` | 18 migrations, kernel 0.4.0 → 0.133.0 |
 | `ui/` | `@catalyst-modules/software-engineering-ui` |
 | `ROADMAP.md` | the historical modularization roadmap (moved from catalyst) |
-| `.github/workflows/standards.yml` | calls `cantica-tech/standards/.github/workflows/lint.yml@v0.1.2` on PRs and pushes to `development` |
+| `.github/workflows/standards.yml` | calls the shared `cantica-tech/standards` lint workflow on PRs and pushes to `development` |
+| `.github/workflows/roles.yml` | the role-ownership audit (fw-IDENTITY-000020): with the latest released kernel, checks the module declares its own roles and names neither the kernel's nor another module's |
 | (`catalyst/modules/software-engineering/v*/`) | removed in 3.5.0 (34 committed zips); every version is in `cantica-tech/cantica-tech:catalyst/modules/software-engineering/` |
 
 ### 3.3 Tiers and the law SE-L1
@@ -432,16 +446,18 @@ flowchart TD
 Common to all: `ID`, `Name`, `Filename`, `Status`, `Opened`, `Signed-off-by` are written by `catalyst new`; every
 `ref`/`ref-list` value is an ID; `Domain` is a registered domain code (`FORMAT.md` §3). `Assignee` (kind `user`,
 optional, module 3.4.0) is a **registered** user, given only when the user says (`--field Assignee=<user>`);
-`catalyst check` warns on an unknown name.
+`catalyst check` warns on an unknown name. Since module 3.7.0 (kernel 0.122.0) `BUG`, `REQ`, `TEST`, `STEP`, `FEAT`
+and `ADR` each declare `created_by` (`/create-bug`, `/create-req`, `/create-test`, `/create-step`, `/create-feature`,
+`/create-adr`): `catalyst new` refuses them without that `--command`. `HK` keeps the generic create.
 
 #### Overview
 
 | Prefix | Name | Folder (in criterion) | Grounding | States (initial → … ; **closed**) | Guards |
 |---|---|---|---|---|---|
 | `BUG-` | Bug | `development/bugs/` | required, `Targets` → rule | `Open` → `Under Review` → `Fixed` → **`Closed`**, **`WontFix`** | `Fixed`, `Closed`: `children_closed: Steps` |
-| `REQ-` | Requirement | `requirements/` | required, `Targets` → rule | `Draft` → `Proposed` → `Vetted` → `Active` → **`Completed`**, **`Abandoned`** | `Completed`: `nonempty: Steps`, `children_closed: Steps`; `Steps` `required_when_closed` |
+| `REQ-` | Requirement | `requirements/` | required, `Targets` → rule | `Draft` → `Proposed` → `Vetted` → `Active` → **`Completed`**, **`Abandoned`** | `Completed`: `nonempty: Steps`, `children_closed: Steps`, `subsections_have: "Functional requirements / Tests since 2026-12-10"` (4.2.0); `Steps` `required_when_closed` |
 | `HK-` | House-keeping | `development/house-keeping/` | required, `Targets` → rule (may say "none" explicitly) | `Open` → **`Completed`** | — |
-| `TEST-` | Test | `tests/` | required, `Targets` → rule | `Draft`, `Active`, **`Passing`**, `Failing`, `Disabled` | — |
+| `TEST-` | Test | `tests/` | required, `Targets` → rule | `Draft`, `Active`, **`Passing`**, `Failing`, `Disabled` | `Passing`: `nonempty: Last passed since 2026-12-10` (4.2.0) |
 | `STEP-` | Step | `steps/` | inherited via `Parent` | `planned` → `in-progress` → **`done`**, **`abandoned`** (lowercase) | `done`: `section_written: Verification` |
 | `FEAT-` | Feature | `features/` | none | `Draft` → `Triaged` → `Active` → **`Completed`**, **`Abandoned`** | — |
 | `ADR-` | Decision | `decisions/` | none | `Proposed` → **`Accepted`**, **`Rejected`**, **`Superseded`** | — |
@@ -498,6 +514,12 @@ requirements (each with source rules, application area, description, acceptance 
 rules, Non-functional requirements, Design / implementation plan, Test plan, Open questions, Related. Index
 `requirements/requirements.md` (shipped skeleton).
 
+Since module **4.2.0** (`rr-SE-006`) each functional requirement's `### Requirement n` ends with a
+`- **Tests**:` item: once the steps are done, it links the tests that answer its acceptance criteria by their place
+in the code (file › test name) and says when they last passed. `catalyst status set … Completed` refuses while one
+`###` subsection of `## Functional requirements` links none; `catalyst check` spares a requirement completed before
+2026-12-10, or whose journal never records its completion (migration `0.133.0`).
+
 The usual path through the states (neither module declares transitions, so only the guards are enforced, §9.10):
 
 ```mermaid
@@ -511,7 +533,7 @@ stateDiagram-v2
   Active --> Abandoned
   Completed --> [*]
   Abandoned --> [*]
-  note right of Completed : guard - Steps non-empty and every step closed
+  note right of Completed : guard - Steps non-empty, every step closed, each functional requirement links its tests
 ```
 
 #### `HK-` — House-keeping
@@ -534,9 +556,13 @@ stateDiagram-v2
 #### `TEST-` — Test
 
 A rule-grounded development artifact (INV-SE-5): Assignee, Targets (required), Domain (required), Requirements
-(ref-list → REQ, backref `Tests`), Steps (ref-list → STEP, backref `Tests`) — both optional, many-to-many. Sections:
-Description, Procedure, Expected outcome, Actual outcome. `rr-SE-004`: not `Passing` without an Actual outcome from a
-real run; `Failing`/`Disabled` say why.
+(ref-list → REQ, backref `Tests`), Steps (ref-list → STEP, backref `Tests`) — both optional, many-to-many — and, since
+module **4.2.0**, Location (text: where the test lives in the code, its file and test name, as a link when it can be)
+and Last passed (text: the date of its last successful run and the command that ran it, e.g.
+`2026-12-09 — pytest tests/test_x.py -k test_y`). Sections: Description, Procedure, Expected outcome, Actual outcome.
+`rr-SE-004`: not `Passing` without an Actual outcome from a real run; `Failing`/`Disabled` say why. `rr-SE-006`: not
+`Passing` without `Last passed` (guard `nonempty: Last passed since 2026-12-10`; a test already `Passing` before then
+is not flagged).
 
 The test states (closed state `Passing`; `Failing` and `Disabled` record why in Actual outcome):
 
@@ -550,7 +576,7 @@ stateDiagram-v2
   Passing --> Failing
   Active --> Disabled
   Disabled --> Active
-  note right of Passing : only with an Actual outcome from a real run
+  note right of Passing : guard - Last passed set, from a real run
 ```
 
 #### `STEP-` — Step
@@ -680,9 +706,11 @@ From `cantica-tech/catalyst-software-engineering:rules-of-rules.module.md`, appe
 | `rr-SE-003` (`rr-META-021`) | Steps record the work as it happens | One step → one parent; opened at start, closed at end, never in advance or backfilled; a parent doesn't close while a step is open; `done` needs Verification; `abandoned` needs a reason there. |
 | `rr-SE-004` (`rr-META-022`) | Tests are grounded like requirements | Targets its rules; optional REQ/STEP links with maintained back-references; not `Passing` without an actual run. |
 | `rr-SE-005` | Decisions are recorded, and superseded, never rewritten | ADR content; decided by a person; supersession instead of edits; not work. |
+| `rr-SE-006` (4.2.0) | A requirement's tests answer its functional requirements one by one | Once the steps are done, tests answering each functional requirement's acceptance criteria are written and run; `- **Tests**:` under each links them by place in the code and last pass; no `Completed` while one links none (from 2026-12-10); a `TEST-` records `Location` and `Last passed`, not `Passing` without the latter. |
 
 Closing work beyond what `validate` checks is judgment: a REQ is `Completed` once its acceptance criteria and rule
-targets are in the implementation; a BUG is `Closed` once its Test plan names the covering test.
+targets are in the implementation and the linked tests pass (the guard checks only that each functional requirement
+links a test); a BUG is `Closed` once its Test plan names the covering test.
 
 ### 3.6 Invariants
 
@@ -709,7 +737,7 @@ end-of-turn hook runs it. The agent receives each command as a prompt of the use
 `catalyst task <name> -- <args>` (which runs `claude -p "/catalyst:<name> <args>"` by default since kernel 0.120.0).
 
 **Taskfile.** The deployed `Taskfile.common.yml` has one task per §4 bullet **head**. For SE that is `create` (all
-`/create <type>` parts share the kernel's `create` task), `roadmap` and `show-backlog`. There is no `create-req` task:
+`/create <type>` parts share the kernel's `create` task), `roadmap`, `show-backlog` and `write-instructions`. There is no `create-req` task:
 run `catalyst task create -- req "<title>"`. (The module's own `Taskfile.module.yml`, declaring only `roadmap` and
 `show-backlog`, was not read since kernel 0.70.0 and was removed in SE 3.5.0; the kernel's module-manifest schema marks
 `contributions.taskfile` deprecated and ignored.)
@@ -718,23 +746,32 @@ run `catalyst task create -- req "<title>"`. (The module's own `Taskfile.module.
 |---|---|---|---|---|
 | `/create req <title>` (`/create-req`, `/create-requirement`) | `[<rule-id>]` | `catalyst new REQ --title "<t>" --field Targets=<rule IDs> --field Domain=<CODE> [--field Feature=<FEAT-id>] --command /create-req --tier feature --as <signer>` | `Draft`; cites itself in the feature's `Requirement(s)` | vet against every rule document; prompt for domain and target rule if not inferable; propose new rules (`catalyst id next-rule`) before implementation; write sections |
 | `/create bug <title>` (`/create-bug`) | `[<rule-id>]` | `catalyst new BUG --title "<t>" --field Targets=… --field Domain=… --field Severity=<…> --command /create-bug --tier fix --as <signer>` | `Open` | domain/rule prompt; severity; sections |
-| `/create test <title>` (`/create-test`) | `[<rule-id>]` | `catalyst new TEST … --field Targets=… --field Domain=… [--field Requirements=<REQ-ids>] [--field Steps=<STEP-ids>] --command /create-test --tier feature` | `Draft`; refuses unknown IDs; back-fills `Tests` on each REQ/STEP | not exempt from the rule gate |
+| `/create test <title>` (`/create-test`) | `[<rule-id>]` | `catalyst new TEST … --field Targets=… --field Domain=… [--field Requirements=<REQ-ids>] [--field Steps=<STEP-ids>] --command /create-test --tier feature` | `Draft`; refuses unknown IDs; back-fills `Tests` on each REQ/STEP | not exempt from the rule gate; fill `Location` once the test exists in the code and `Last passed` (date and command) once it has run successfully — no `Passing` without it (4.2.0) |
 | `/create feature <title>` (`/create-feature`) | — | `catalyst new FEAT --title "<t>" [--field Roadmap=<RM-id>] --command /create-feature --as <signer>` | `Draft` | never prompts for domain/rule; if from a roadmap row: set the row `Triaged`, `Linked` = the FEAT (hand edit, `catalyst journal append --action update`, no `--target`); later REQs are **appended** to `Linked` |
 | <code>/create step &lt;REQ-id\&#124;BUG-id&gt; &lt;title&gt;</code> (`/create-step`) | `<parent-id>` | `catalyst new STEP --title "<t>" --field Parent=<id> [--field Status=in-progress] --command /create-step --tier feature` (`--tier fix` for a BUG parent) | `planned` (or `in-progress` if work is underway); refuses an unknown parent; appends to the parent's `Steps` | no domain/rule prompt |
 | `/create adr <title>` (`/create-adr`) | `[<rule-id>...]` | `catalyst new ADR --title "<t>" [--field Rules=…] [--field Supersedes=<ADR-ids>] --command /create-adr --as <signer>` | `Proposed`; cites back in superseded ADRs' `Superseded by` | write Context/Decision/Alternatives/Consequences from what the user said; set `Accepted`/`Rejected` (`catalyst status set`) with `Decided`/`Decided by` **only when the person says so**; superseded ones → `Superseded` in the same turn |
-| `/create house-keeping <title>` (`/create-house-keeping`) — generated | — | `catalyst new HK --title … [--field Priority=…] --field Targets=… --field Domain=… [--field Area=…] --command /create-house-keeping` | `Open` | sections |
-| `/create decision <title>` (`/create-decision`) — generated duplicate of `/create adr` (§9) | — | `catalyst new ADR …` | `Proposed` | — |
+| `/create house-keeping <title>` (`/create-house-keeping`) — generated (HK declares no `created_by`) | — | `catalyst new HK --title … [--field Priority=…] --field Targets=… --field Domain=… [--field Area=…] --command /create-house-keeping` | `Open` | sections |
 | `/roadmap add <name> <file>` (`/roadmap-add`) | <code>add\&#124;update\&#124;merge\&#124;remove &lt;name&gt; [&lt;file&gt;]</code> | `catalyst id next RM --as <signer>` (first ID; rest consecutive, or `--count`) + file write + `catalyst journal append --action create` | rows `Not triaged`, `Linked` `*(none)*` | refuse if `<name>` exists; read local `<file>`, identify items, write one row per item with a real Description (not a restatement of Title), Start/Due only if the source gives them; register in `roadmaps.md`; report IDs |
 | `/roadmap update <name> <file>` | | file write + `journal append --action update` | | full authoritative re-ingest: add new rows, update matched rows' Title/Description/Notes (ask when ambiguous), **flag** missing rows in Notes (never delete); update `Source` and `Last updated` |
 | `/roadmap merge <name> <file>` | | same | | partial delta: add/update only mentioned rows; flag nothing; update `Last updated` only |
 | `/roadmap remove <name>` | | delete or retire + `journal append --action retire` | | no linked rows → delete file and `roadmaps.md` entry; any linked row → add `Retired: <date>`, mark `retired` in `roadmaps.md`, keep every row/ID |
 | `/show-backlog` | — | `catalyst index regen`; `catalyst backlog --json`; `catalyst list BUG --json`; `catalyst list FEAT --json`; journal changed rows with `--action status-change` | — | **overwrite `development/BACKLOG.md` in full** (from `templates/backlog.template.md`: Open bugs by Severity; Open requirements by Status; Work items missing links; Rules with no open work; Feature ideas with no requirement; Roadmap rows of non-retired roadmaps); refresh every active roadmap's Status/Linked; report the same summary. A stale BACKLOG.md is itself a deployment bug |
+| `/write-instructions <path> [<intent>]` (module 3.10.0) | — (a §4 bullet; the guide's `command`, not in `commands:`) | `catalyst guide for <path>` | — | refuse when it prints nothing (only `**/*.instructions.md`, `copilot-instructions.md`, `AGENTS.md` and, since 4.1.0, `CLAUDE.md`, `GEMINI.md`, `QWEN.md`); otherwise follow the guide: read the file and the code, decide keep/rewrite/move/delete per rule, show the changes rule by rule and write only once the user agrees; a `chore:` unless a rule's behaviour changes |
 
 `/adopt` (kernel command) with SE: a change committed outside catalyst becomes, by tier, only the adopted journal entry
 (`catalyst journal adopt <commit> --tier chore`), a `BUG-` (fix), or a `REQ-` plus at least one `STEP-` (feature),
 adopted with `--tier fix|feature --target <BUG-id|REQ-id>`. Such artifacts state `Adopted from commit <sha>, written
 outside catalyst by <author>`, a step starts `done`, dates are the adoption day (never back-dated); a commit changing
 tested code without a test triggers a proposed `/create-test`, never a closed gap.
+
+**Pull-request gates** (module 3.9.0, kernel ≥0.126.0; `module.yaml` `pull_requests`): `catalyst gate <base>..<head>`
+blocks a product pull request unless every commit cites an artifact or rule ID or is a `chore:`
+(`cites-an-artifact`), and when a cited artifact was already finished or turned down when the commit was made
+(`no-finished-artifact`: REQ/FEAT `Completed`/`Abandoned`, STEP `done`/`abandoned`, BUG `Closed`/`WontFix`, HK
+`Completed`, ADR `Rejected`/`Superseded`; a `Draft` never blocks). A merge **proposes** a cited STEP → `done` and a
+cited BUG → `Fixed` for the owner to confirm; a REQ is closed by hand. `catalyst gate --rules` prints the rules in
+force; a project replaces or turns one off in `IAM/gates.json`'s `pull_requests` section. Nothing is enforced until
+the product repository's CI runs `catalyst gate` (migration `0.126.0`).
 
 What `/adopt` makes of a commit written outside catalyst, by tier:
 
@@ -758,6 +795,12 @@ flowchart TD
 - **Shipped**: `templates/roadmap.template.md` (for `RM`: the named roadmap file, copied by `/roadmap add`, and seed
   of `development/roadmaps/roadmaps.md`), `templates/requirements.template.md` and `templates/features.template.md`
   (index skeletons), `templates/backlog.template.md` (seed of `development/BACKLOG.md`).
+- **Template versions**: module 4.2.0 changes the generated requirement template (each functional requirement ends
+  with `- **Tests**:`) and adds `Location`/`Last passed` to the test template; the kernel writes them as each type's
+  next template version, existing artifacts keep their text.
+- **Guide**: `instruction-files` v1, rendered once into the criterion's `guides/instruction-files.md` and served by
+  `catalyst guide for <path>` only for the files its `applies_to` globs match (4.1.0 widened the globs without a new
+  version, so a deployed guide is not re-rendered).
 - **Definitions**: generated for the 8 types; shipped `definitions/backlog/DEFINITION-BACKLOG-v2.md` ("every open
   requirement", corrected from v1's "in-progress requirements").
 - **Required paths**: `development/BACKLOG.md` (INV-SE-2, seeded from the backlog template) and
@@ -799,10 +842,18 @@ Deployed layout:
 | `0.47.0` | 0.46.1 → 0.47.0 | 2.5.0 | procedures call `catalyst new`/`backlog`/`list`; step `Parent` and test `Steps` back-references declared (`catalyst link` to fix `backref` warnings, with assent) |
 | `0.83.0` | 0.82.0 → 0.83.0 | 3.3.0 | `ADR-` type, `/create adr`, `rr-SE-005`; optional import of existing decision records (never invent author/date) |
 | `0.87.0` | 0.86.0 → 0.87.0 | 3.4.0 | `Assignee` on BUG/REQ/HK/TEST/STEP; `Start`/`Due` on roadmap rows (both optional, templates via `catalyst migrate --apply --template`) |
+| `0.122.0` | 0.121.0 → 0.122.0 | 3.7.0 | `created_by` on BUG, REQ, TEST, STEP, FEAT, ADR: no generic `/create <type>` for them, `catalyst new` needs the declared `--command`; HK keeps the generic create |
+| `0.123.0` | 0.122.0 → 0.123.0 | 3.8.0 | `roles` in `module.yaml`: Product Owner and Scrum Master may run `/roadmap` and `/show-backlog`, merged in by `catalyst role document`; provision again |
+| `0.126.0` | 0.125.0 → 0.126.0 | 3.9.0 | default pull-request gates (`pull_requests`, §3.7); judgment: review `catalyst gate --rules`, wire `catalyst gate` into the product's CI |
+| `0.129.0` | 0.128.0 → 0.129.0 | 3.10.0 | the `instruction-files` guide and `/write-instructions` |
+| `0.130.0` | 0.129.0 → 0.130.0 | 4.0.0 | the module declares and owns its six roles, each granting only SE commands; provision the roles again, then give people the kernel role for what they do |
+| `0.130.0` | 0.130.0 → 0.130.0 | 4.1.0 | the guide also applies to `**/CLAUDE.md`, `**/GEMINI.md`, `**/QWEN.md` (version stays 1) |
+| `0.133.0` | 0.132.0 → 0.133.0 | 4.2.0 | `rr-SE-006`; REQ `Completed` guard `subsections_have: "Functional requirements / Tests since 2026-12-10"`; requirement template ends each functional requirement with `- **Tests**:`; TEST `Location` and `Last passed`, the latter required to be `Passing`; open requirements get their `Tests` items once their steps are done, nothing backfilled |
 
 Module 3.0.0 (kernel 0.57.0) folded `schemas/`, item templates and type definitions into `module.yaml` (format 3); 3.1.1
 and 3.2.0 merged roadmap commands into `/roadmap` and adopted `/create <type>` parts (ADR-020/021); 3.4.1 is a wording
-change (INV-16's module part: roles grant commands).
+change (INV-16's module part: roles grant commands); 3.5.0 (Taskfile and release zips removed, `REQ.Feature`'s
+back-reference renamed) and 3.6.0 (roadmap rows `Done` with features only) have no migration.
 
 ### 3.10 UI package
 
@@ -834,7 +885,9 @@ names:
 | QA / Tester (`qa`) | verify a rule's test coverage, `/create-bug`, `/create-test` | `propose` |
 | Stakeholder (`stakeholder`) | propose FEAT ideas and roadmap items | `none` |
 
-Grants are `cmd:<command>`; since kernel 0.93.0 every writing verb checks them.
+Grants are `cmd:<command>`; since kernel 0.93.0 every writing verb checks them. `catalyst role document` composes the
+kernel's roles and the module's for the provider (`catalyst-users roles provision`); the module's `Roles` CI
+workflow audits that it names no role but its own (migration `0.130.0`).
 
 ### 3.12 Worked example: a feature, FEAT → REQ → STEP → TEST → close
 
@@ -897,14 +950,18 @@ sequenceDiagram
    (files, commands, decisions in order) — never afterwards.
 7. **Test** — `/create test CSV export round-trip`:
    `catalyst new TEST --title "CSV export round-trip" --field Targets=br-BILLING-000007-Ab3xR9pQ --field Domain=BILLING --field Requirements=REQ-000031-Ab3xR9pQ --field Steps=STEP-000058-Ab3xR9pQ --command /create-test --tier feature --as ada`
-   → `TEST-000019-Ab3xR9pQ`, back-filled in the REQ's and step's `Tests`. After a real run, write Actual outcome, then
-   `catalyst status set TEST-000019-Ab3xR9pQ Passing`.
+   → `TEST-000019-Ab3xR9pQ`, back-filled in the REQ's and step's `Tests`. Once the test exists in the code, set
+   `Location` (e.g. `[tests/test_export.py › test_csv_round_trip](tests/test_export.py)`); after a real run, write
+   Actual outcome and `Last passed` (date and command), then `catalyst status set TEST-000019-Ab3xR9pQ Passing` (its
+   guard needs `Last passed`).
 8. **Close the step** — write Verification (test run output), then `catalyst status set STEP-000058-Ab3xR9pQ done`
    (guard: `section_written: Verification`; set `Closed` to the date). Update the rule's marker ✅ in
    `billing-rules.md` (journaled).
-9. **Close the requirement** — `catalyst status set REQ-000031-Ab3xR9pQ Completed`. Guards: `Steps` non-empty and every
-   step closed; `validate` would otherwise report `closed-incomplete`. Judgment: acceptance criteria met, rules
-   implemented, tests planned exist.
+9. **Close the requirement** — under each `### Requirement n` of Functional requirements, write `- **Tests**:` linking
+   the tests that answer it and when they last passed (`rr-SE-006`), then
+   `catalyst status set REQ-000031-Ab3xR9pQ Completed`. Guards: `Steps` non-empty, every step closed, and every
+   functional requirement links a test (`subsections_have`); `validate` would otherwise report `closed-incomplete`.
+   Judgment: acceptance criteria met, rules implemented, the linked tests pass.
 10. **Commit** the product change: `feat(REQ-000031-Ab3xR9pQ): CSV export of invoices`. The commit-msg hook /
     `catalyst trace` requires the artifact ID. Push only with the user's yes (L3).
 11. **Backlog** — `/show-backlog`: BACKLOG.md rewritten; RM row recomputed to `Done` (its only linked REQ is
@@ -978,15 +1035,15 @@ criterion kept in the project's private criterion repository (`<project>-criteri
 
 | Path | Role |
 |---|---|
-| `module.yaml` (≈12.7 KB) | format 3: tiers, namespace `KB`, 3 types, 6 commands, contributions (no `taskfile`) |
-| `version.txt` | `0.6.1` |
+| `module.yaml` (≈13.3 KB) | format 3: tiers, namespace `KB`, 3 types, 6 commands, the `knowledge-curator` role, contributions (no `taskfile`) |
+| `version.txt` | `0.9.0` |
 | `GUIDE.md` | establishing/maintaining a KB; classification; onboarding; repository, document, pointer and build layouts; governance; engine |
 | `code-of-conduct.module.md` | §3 types, §4 commands and procedures |
 | `rules-of-rules.module.md` | KB-L1 tier text, `rr-KB-001`..`rr-KB-009` |
 | `INVARIANTS.module.md` | KB-L1, KB-L2, INV-KB-1..9 |
 | `docs/best-practices.md` | current practice for AI knowledge bases mapped to the module; §13 "a KB built from a catalyst criterion" |
 | `docs/engine-and-onboarding.md` | engine design and technology research (Pydantic AI chosen) |
-| `migrations/0.107.0/*.md` | 3 migrations |
+| `migrations/<kernel>/*.md` | 6 migrations, under `0.107.0` (3), `0.122.0`, `0.124.0`, `0.130.0` |
 | `.github/workflows/` | `standards.yml` (the shared lint) and `install.yml` (installs the module against the latest kernel), since 2026-10-31 |
 | (`catalyst/`) | git-ignored since 2026-11-01: the packaged releases it held (the module was first released as `cantica-knowledge-base` 0.1.0, renamed in 0.2.0) were removed; releases live in `cantica-tech/cantica-tech` |
 
@@ -1101,7 +1158,11 @@ stateDiagram-v2
 ```
 
 Commands for creation: `KB-` via `/kb-setup`; `KSOURCE-` via `/create knowledge-source` (defined in KBM §4); `KBUILD-`
-via `/kb-build`. The kernel also **generates** `/create knowledge-base` and `/create knowledge-build` parts (§9.4).
+via `/kb-build`. Since module 0.7.0 `KB` and `KBUILD` declare `created_by: /kb-setup` and `/kb-build`, so a kernel
+≥0.122.0 composes no generic `/create knowledge-base` or `/create knowledge-build` part and `catalyst new` refuses
+them without that `--command`; since 0.8.0 they are also `created_by_exclusive`, so on kernel ≥0.124.0 only
+`cmd:kb-setup` / `cmd:kb-build` (the Knowledge Curator) or `cmd:*` creates them, never `cmd:create`. `KSOURCE` keeps
+the generic create.
 
 ### 4.5 Classification model
 
@@ -1151,7 +1212,7 @@ flowchart TD
 | `rr-KB-003` | Pointers kept fresh, never silently dropped | `/kb-refresh` within `Freshness`; broken pointers stay marked until a person acts; sources retired in place. |
 | `rr-KB-004` | A build stays within its ceiling and embedding allowance | content ≤ Ceiling; classified at the highest content; backend per class; versioned, model and commit recorded; `Published` only with Verification; never deleted. |
 | `rr-KB-005` | A reflective KB draws only on the Cantica ecosystem | sources = kernel, modules, plugins repos and releases; refreshed and rebuilt at each release. |
-| `rr-KB-006` | A curator decides what goes in | import, classify, build: Knowledge Curator or Admin; refresh and audit: anyone; an agent proposes, never lowers. |
+| `rr-KB-006` | A curator decides what goes in | import, classify, build: the Knowledge Curator (the module's own role since 0.9.0) or whoever holds every grant (`cmd:*`); refresh and audit: anyone; an agent proposes, never lowers. |
 | `rr-KB-007` | Builds move as their workflow says | an `Active` `WORKFLOW-` governs `KBUILD` (optionally `KB`); a `Confidential`+ build needs two curators' approvals, neither its author; overdue sources wait in the inbox. |
 | `rr-KB-008` | Alone or beside any module | `catalyst init --module knowledge-base` or `catalyst module install`, either order; never names another module. |
 | `rr-KB-009` | A build is readable by any model, without catalyst | open formats only (UTF-8 markdown + YAML front matter, JSON, JSON Lines, Parquet); versioned `manifest.json` and `README.md`; classification on every document and chunk; chunks' text and documents beside the vectors so a consumer can re-embed. |
@@ -1173,8 +1234,8 @@ flowchart TD
 
 ### 4.8 Commands
 
-Permissions (`rr-KB-006`): `/kb-setup`, `/kb-import`, `/kb-classify`, `/kb-build` → Knowledge Curator or Admin;
-`/kb-refresh`, `/kb-audit` → anyone. Taskfile tasks (generated): `kb-setup`, `kb-import`, `kb-classify`, `kb-refresh`,
+Permissions (`rr-KB-006`): `/kb-setup`, `/kb-import`, `/kb-classify`, `/kb-build` → Knowledge Curator or `cmd:*`;
+`/kb-refresh`, `/kb-audit` → anyone. The module's `knowledge-curator` role (0.9.0) grants all six commands. Taskfile tasks (generated): `kb-setup`, `kb-import`, `kb-classify`, `kb-refresh`,
 `kb-build`, `kb-audit`, plus the kernel's `create` for `/create knowledge-source`. Run headless with e.g.
 `catalyst task kb-audit -- KB-000001-abcd1234` (an illustrative ID).
 
@@ -1352,8 +1413,9 @@ Offered by `/kb-setup`, added only with assent (kernel ≥0.104.0, `CLI.md` "Wor
 - Gate in `IAM/gates.json`:
   `{"id": "kb-sensitive-build", "covers": {"type": "KBUILD", "to": "Published"}, "when": "Classification at least Confidential", "approvals": 2, "role": "Knowledge Curator"}`
   — two curators approve the exact version (`catalyst approve <id>`), neither its author.
-- Optional `WORKFLOW-` governing `KB`: `Proposed → Established → Active → Frozen → Retired` by a Knowledge Curator,
-  `Retired` by an Admin.
+- Optional `WORKFLOW-` governing `KB`: `Proposed → Established → Active → Frozen → Retired`, each move by a Knowledge
+  Curator (module 0.9.0: the module names no role but its own; an Admin holds every role, `CLI.md` "Workflow
+  governance").
 - Freshness: sources past `Next check` show as `overdue` in `catalyst inbox`, escalated to the workflow's role.
 
 How a move to `Published` is decided once the workflow and the gate are in place:
@@ -1364,12 +1426,9 @@ flowchart TD
   GU -- no --> REF["refused"]
   GU -- yes --> W{"an Active WORKFLOW- governs KBUILD?"}
   W -- no --> GT
-  W -- yes --> RL{"signer's role"}
-  RL -- "Admin" --> GT
-  RL -- "Knowledge Curator" --> CL{"Classification at most Internal?"}
-  CL -- yes --> GT
-  CL -- no --> REF
-  RL -- "other" --> REF
+  W -- yes --> RL{"signer holds Knowledge Curator?<br/>(an Admin holds every role)"}
+  RL -- no --> REF
+  RL -- yes --> GT
   GT{"kb-sensitive-build gate:<br/>Classification at least Confidential?"} -- no --> OK["Published"]
   GT -- yes --> AP{"two Knowledge Curators approved this exact<br/>version with catalyst approve, neither its author?"}
   AP -- yes --> OK
@@ -1378,13 +1437,16 @@ flowchart TD
 
 ### 4.11 Migrations
 
-All three are filed under kernel `0.107.0` (`migrations/migrations.md`):
+Six migrations, keyed by kernel version (`migrations/migrations.md`):
 
 | File | From → Target | Module | What | Judgment |
 |---|---|---|---|---|
 | `onboarding-and-readable-builds.md` | 0.106.1 → 0.107.0 | 0.5.0 | KB gains `Basis`, `Document base`, `Target`; KBUILD gains `Target`, `Embedding model` required only for vectors; `/kb-setup` onboards; curator role from catalyst-users; `rr-KB-009`/INV-KB-9 | optional templates (`catalyst migrate --apply --template KB`, `--template KBUILD`); record onboarding fields per KB with curator agreement |
 | `local-only-embedding.md` | 0.107.0 → 0.107.0 | 0.5.1 | `Hosted embedding up to` value `None` → `Local only` (catalyst read `none` as empty and `check` failed) | set `Local only` on every KB that had `None`, journaled |
 | `source-kind-and-visibility.md` | 0.107.0 → 0.107.0 | 0.6.0 | KSOURCE gains `Kind` and `Visibility`; private-source floor; build refuses on mismatch | record Kind/Visibility per source (a private source without Visibility gets **no** floor); re-mark documents from private sources marked Public to Internal and supersede builds holding them |
+| `0.122.0/creating-command-per-type.md` | 0.121.0 → 0.122.0 | 0.7.0 | `created_by` on KB (`/kb-setup`) and KBUILD (`/kb-build`); takes effect on kernel 0.122.0, ignored before (floor stays 0.107.0) | check the declared commands are the ones the deployment runs (`catalyst spec create <type>`) |
+| `0.124.0/creation-is-the-curators.md` | 0.123.0 → 0.124.0 | 0.8.0 | `created_by_exclusive` on KB and KBUILD: only `cmd:kb-setup` / `cmd:kb-build` or `cmd:*` create them | check the provider's Knowledge Curator holds `cmd:kb-setup`, `cmd:kb-build`, `cmd:kb-import`, `cmd:kb-classify` |
+| `0.130.0/curator-is-the-modules-role.md` | 0.129.0 → 0.130.0 | 0.9.0 | the module declares `knowledge-curator` (all six commands) and names no other role; requires kernel 0.130.0 | provision the roles again (`catalyst role document > roles.json`, `catalyst-users roles provision roles.json`), with assent; check any workflow or gate that names a role |
 
 0.6.1 (a chore: embedding input, prefixes and incremental record in the build format) has no migration. Earlier
 versions (0.1.0 as `cantica-knowledge-base`, 0.2.0 rename, 0.3.x governance and best practices, 0.4.x alone/beside)
@@ -1406,7 +1468,7 @@ Setting: product `helpdesk` governed by SE; the team adds KBM beside it to build
 wiki. Curator `ben` holds Knowledge Curator in catalyst-users. IDs illustrative.
 
 1. **Install KBM** (assent required): from the project root,
-   `catalyst module install git@github.com:cantica-tech/catalyst-knowledge-base.git@0.6.1 --kernel <framework/kernel of the deployed kernel release>`.
+   `catalyst module install git@github.com:cantica-tech/catalyst-knowledge-base.git@0.9.0 --kernel <framework/kernel of the deployed kernel release>`.
    Creates `knowledge-bases/`, `kb-sources/`, `kb-builds/`, `modules/knowledge-base/`, recomposes the catalogue and
    handbook, adds `kb-*` tasks; `catalyst module list` shows both modules.
 2. **Rule**: `catalyst id next-rule sup KNOWLEDGE` → `sup-KNOWLEDGE-000001-Xy12Ab34` "Support answers are drawn from
@@ -1452,14 +1514,15 @@ its `KB.md` describes the knowledge base: classification, policy and sources (`c
 
 Prerequisites (other chapters cover them in full):
 
-1. **catalyst CLI** at a kernel version within the module's range (SE ≥0.83.0, KBM ≥0.107.0): `dist/catalyst.pyz` from
+1. **catalyst CLI** at a kernel version within the module's range (SE ≥0.133.0, KBM ≥0.130.0): `dist/catalyst.pyz` from
    a catalyst checkout (`task build:cli`) or the kernel release zip in `cantica-tech/cantica-tech:catalyst/kernel/`.
    Python 3.11+, git.
 2. **catalyst-users** with an identity provider (the fleet runs a local Keycloak): `init` refuses without a verified
    identity (`catalyst: people are catalyst-users' … pass --identity-issuer <url> and log in first` — reproduced in a
    sandbox). Log in (`catalyst identity login --issuer <url>`) or rely on the machine's system account.
-3. **Roles granting the module's commands** in the provider (INV-16 module part), including Knowledge Curator for
-   KBM (`catalyst-users roles provision …`).
+3. **Roles granting the module's commands** in the provider (INV-16 module part): the module declares them (SE's
+   six, KBM's Knowledge Curator); `catalyst role document > roles.json` composes them with the kernel's, then
+   `catalyst-users roles provision roles.json`.
 4. **Agent wiring** once per machine: `catalyst agent install claude-code` (user-level `catalyst mcp` server, Stop
    and session-start hooks).
 5. **The module itself**, one of: a sibling checkout `catalyst-<id>/` at its release tag; a release zip from
@@ -1531,8 +1594,10 @@ catalyst check
 - **Shared criteria**: kernel first (sync, publish via `catalyst share push`, merge, pull), then the module, because the
   criterion's CI gate validates PRs with the base branch's CLI.
 - Record each move in the criterion's `DEPLOYMENT.md`.
-- Judgment steps in module migrations (SE 0.83.0 ADR import, 0.87.0 templates; KBM 0.107.0 onboarding fields,
-  Local only, source visibility) are run by the agent with the user's assent.
+- Judgment steps in module migrations (SE 0.83.0 ADR import, 0.87.0 templates, 0.123.0/0.130.0 role provisioning,
+  0.126.0 pull-request gates, 0.133.0 `Tests` items on open requirements; KBM 0.107.0 onboarding fields, Local only,
+  source visibility, 0.124.0/0.130.0 curator grants and role provisioning) are run by the agent with the user's
+  assent.
 
 The upgrade sequence for one module:
 
@@ -1552,7 +1617,7 @@ flowchart LR
 | Repo | Branches | Release |
 |---|---|---|
 | `cantica-tech/catalyst-software-engineering` | `development` (work), `main` | PR `development → main` (CI: `Standards` lint workflow); merge commit; `gh release create X.Y.Z --target main --title vX.Y.Z` — **no `release` branch** (unlike catalyst) |
-| `cantica-tech/catalyst-knowledge-base` | `development` (default, work), `main` | since 2026-11-01 the same model as SE: PR `development → main`, annotated tags `X.Y.Z` on `main` (e.g. `0.6.1`); CI: `standards.yml` and `install.yml` (installs the module against the latest kernel). Before, commits landed on `main` and there was no CI |
+| `cantica-tech/catalyst-knowledge-base` | `development` (default, work), `main` | since 2026-11-01 the same model as SE: PR `development → main`, annotated tags `X.Y.Z` on `main` (e.g. `0.9.0`); CI: `standards.yml` and `install.yml` (installs the module against the latest kernel). Before, commits landed on `main` and there was no CI |
 
 Before tagging: bump `version.txt` **and** `module.yaml` `version`; update `kernel_version` if the module needs a newer
 kernel; add a migration under `migrations/<kernel-version>/` and its index row if entity shapes change; keep §4 bullet
@@ -1565,13 +1630,13 @@ The software-engineering module's branch model (no `release` branch; the tag goe
 
 ```mermaid
 gitGraph
-  commit id: "previous release" tag: "3.4.0"
+  commit id: "previous release" tag: "4.1.0"
   branch development
   checkout development
   commit id: "change"
   commit id: "bump version.txt and module.yaml"
   checkout main
-  merge development id: "PR development to main" tag: "3.6.0"
+  merge development id: "PR development to main" tag: "4.2.0"
 ```
 
 ### 7.2 Packaging and distribution
@@ -1626,8 +1691,8 @@ flowchart TD
 ```text
 cantica-tech/cantica-tech:catalyst/modules/
   README.md
-  software-engineering/v1.0.0 … v3.6.0/{manifest.json, software-engineering-v<ver>.zip}
-  knowledge-base/v0.2.0 … v0.6.1/{manifest.json, knowledge-base-v<ver>.zip}   (v0.4.x not published)
+  software-engineering/v1.0.0 … v4.2.0/{manifest.json, software-engineering-v<ver>.zip}
+  knowledge-base/v0.2.0 … v0.9.0/{manifest.json, knowledge-base-v<ver>.zip}   (v0.4.x not published)
 ```
 
 Consumers: `catalyst module install <zip>`; `catalyst sync apply --module <zip>`; catalyst-ui's VS Code extension
@@ -1636,18 +1701,19 @@ Consumers: `catalyst module install <zip>`; `catalyst sync apply --module <zip>`
 ## 8. Fleet repositories by module
 
 The module each public fleet repository names in its `catalyst.toml` (its first module; a deployment's full module list
-and installed versions are kept in its criterion's `modules/modules.json`), as read on 2026-11-01. Every SE
-deployment runs SE 3.6.0:
+and installed versions are kept in its criterion's `modules/modules.json`), as read on 2026-12-10. catalyst's own
+criterion runs SE 4.2.0; the other criteria's `modules.json` were not read (§11):
 
 | Repository | `module` | `kernel_version` |
 |---|---|---|
-| `cantica-tech/catalyst` | software-engineering | 0.121.0 |
-| `cantica-tech/catalyst-ui` | software-engineering | 0.121.0 |
-| `cantica-tech/catalyst-users` | software-engineering | 0.121.0 |
-| `cantica-tech/catalyst-mcp` | software-engineering | 0.121.0 |
-| `cantica-tech/catalyst-kb-engine` | software-engineering | 0.121.0 |
-| `cantica-tech/catalyst-knowledge-base` (the KBM repo itself) | software-engineering | 0.121.0 |
-| `cantica-tech/catalyst-docs` | knowledge-base (alone) | 0.121.0 |
+| `cantica-tech/catalyst` | software-engineering | 0.133.0 |
+| `cantica-tech/catalyst-ui` | software-engineering | 0.133.0 |
+| `cantica-tech/catalyst-users` | software-engineering | 0.133.0 |
+| `cantica-tech/catalyst-mcp` | software-engineering | 0.133.0 |
+| `cantica-tech/catalyst-kb-engine` | software-engineering | 0.133.0 |
+| `cantica-tech/catalyst-kb-container` | software-engineering | 0.133.0 |
+| `cantica-tech/catalyst-knowledge-base` (the KBM repo itself) | software-engineering | 0.133.0 |
+| `cantica-tech/catalyst-docs` | knowledge-base (alone) | 0.130.0 |
 
 ## 9. Oddities and gotchas
 
@@ -1662,13 +1728,13 @@ deployment runs SE 3.6.0:
 3. **Migrations are keyed by kernel version, not module version.** KBM's three migrations all live under `0.107.0`
    although modules 0.5.1 and 0.6.0 shipped alongside kernels 0.109.0 and 0.114.0; two have From = Target = 0.107.0.
    Read the "Module x.y.z" in the description to know which module upgrade triggers each.
-4. **Duplicate create commands.** SE defines `/create adr`; the kernel also generates `/create decision`
-   (`/create-decision`) for the same `ADR` type, both present in deployed catalogues. KBM: `/create knowledge-source`
-   is hand-written, while `/create knowledge-base` and `/create knowledge-build` are generated — they bypass
-   `/kb-setup`'s onboarding and `/kb-build`'s checks; use the `kb-*` commands.
+4. ~~**Duplicate create commands.**~~ Fixed by `created_by` (SE 3.7.0, KBM 0.7.0, kernel 0.122.0): the kernel no
+   longer generates `/create decision` beside `/create adr`, nor `/create knowledge-base` / `/create knowledge-build`
+   beside `/kb-setup` / `/kb-build`. Only `HK` (`/create house-keeping`) and `KSOURCE` keep the generic create.
 5. **`module.yaml` commands vs §4.** KBM's `commands:` omits `create-knowledge-source` and `kb-audit` has no
    `argument_hint` though §4 says `[<KB-id>]`; KBM's `kb-build` description says "vector database" though Folders
-   builds exist. (Parity script accepted; not a runtime issue.)
+   builds exist. SE's `/write-instructions` is a §4 bullet and the guide's `command`, but not in `commands:`.
+   (Parity script accepted; not a runtime issue.)
 6. ~~**`entry: "ui/index.js"` in every manifest**~~ Fixed in kernel 0.121.0: a manifest names an `entry` only when
    the release ships the built UI bundle (the SE 3.6.0 manifest has none). SE still ships `.tsx` sources only; SE's
    `ui/package.json` version (2.0.0) is unrelated to the module version.
@@ -1700,8 +1766,15 @@ deployment runs SE 3.6.0:
 19. **One grounding type per criterion**: a module grounding on anything but `rule` cannot join SE/KBM.
 20. ~~**Feature back-reference name mismatch**: `REQ.Feature` declared `backref: Requirements`, but the `FEAT-`
     field is named `Requirement(s)`.~~ Fixed in SE 3.5.0: `REQ.Feature`'s back-reference is `Requirement(s)`.
-21. **New, SE 3.6.0: a roadmap row can be `Done` with features only.** A row whose linked `FEAT-`s are all closed is
+21. **SE 3.6.0: a roadmap row can be `Done` with features only.** A row whose linked `FEAT-`s are all closed is
     `Done`; before 3.6.0 it stayed `Triaged`. Run `/show-backlog` after closing a feature to refresh the rows.
+22. **New, SE 4.2.0: a requirement does not complete without its tests linked.** Every `###` subsection of
+    `## Functional requirements` needs a `- **Tests**:` item holding a link or a code span; an empty `*(…)*`
+    placeholder does not count. A requirement with no `###` subsection passes the guard. Requirements and tests
+    closed before 2026-12-10 are not flagged by `catalyst check` (the guards' `since`), but `catalyst status set`
+    applies the guard to every new move.
+23. **Module floors rose.** SE 4.2.0 needs kernel ≥0.133.0 and KBM 0.9.0 kernel ≥0.130.0 (SE 3.6.0 needed ≥0.83.0,
+    KBM 0.6.1 ≥0.107.0): on a shared criterion, sync and merge the kernel first (§2.7).
 
 ## 10. Roadmap and next steps
 
@@ -1734,6 +1807,9 @@ From `cantica-tech/catalyst:docs/roadmap.md` and the modules' own documents:
 - ~~Whether `catalyst new REQ --field Feature=…` writes the feature's `Requirement(s)` despite the
   `backref: Requirements` name (§9.20).~~ Moot since SE 3.5.0 names the back-reference `Requirement(s)`.
 - Whether `scripts/check_command_parity.py` flags KBM's `commands:` omissions was not run.
+- The SE 4.2.0 guards (`subsections_have`, `since`) and the TEST `Passing` guard were read from `module.yaml`,
+  `MODULE-SPECIFICATION.md` and migration `0.133.0`, not exercised; the deployed module versions of the fleet criteria
+  other than catalyst's own were not read.
 - `catalyst module install` from a git URL with `@<tag>` over the network, `module available`, and `module upgrade`
   without a source were not exercised.
 - The worked examples' IDs, rule prefixes and repositories (`invoicing`, `helpdesk`, `acme/helpdesk-kb`) are

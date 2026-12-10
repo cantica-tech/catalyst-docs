@@ -36,7 +36,8 @@ Two blind passes catch what one misses, such as an agent that stops early, misre
 the code does not have. They do it far better than one pass and a self-review, because the second agent carries none
 of the first one's framing.
 
-A project may make one pass its default (`analysis_passes = 1` in `catalyst.toml`), or choose it for one analysis. A
+A project may make one pass its default (`analysis_passes = 1` in `catalyst.toml`), or choose it for one analysis
+(`catalyst analysis start --passes 1`). A
 single-pass analysis is recorded as such, says how each finding was verified, and still leaves every decision to you.
 It is cheaper and catches less: use it for a narrow scope, never because two passes disagreed.
 
@@ -52,13 +53,18 @@ criterion, with its reports beside it.
    agent; it is never edited to pass.
 3. **Diff.** `catalyst analysis diff <ID>` pairs the findings: agreed, conflicting, found by A only, found by B only.
 4. **Reconcile.** A third agent (or you) accounts for every finding of both passes, kept or dropped with a reason,
-   exactly once, and says how each one that is not a plain agreement was verified against the code.
+   exactly once, and says how each one that is not a plain agreement was verified against the code; `catalyst
+   analysis reconcile <ID>` stores that list.
 5. **Decide.** You see the reconciled findings, domains first, then rules, then defects, each with its statement,
    evidence and verification. For each, you accept, edit then accept, or reject. On acceptance, the agent writes it:
    the domain, the rule with its ID, or the bug a defect needs. `catalyst analysis decide` records each decision. A
    finding you and the reconciler still disagree on can become a reconciliation case.
 6. **Close.** `catalyst analysis close <ID>` once every finding is decided; it refuses while an accepted finding's
    artifact does not exist.
+
+`catalyst analysis status <ID>` says, at any point, which phase an analysis is in and what it still needs, and
+`catalyst analysis abandon <ID>` stops one, with the reason. With `--json`, every one of these commands prints one JSON
+object, the analysis as it stands after it.
 
 ## What a finding looks like
 

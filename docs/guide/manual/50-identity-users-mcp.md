@@ -7,10 +7,11 @@ Hand-off chapter for an engineer installing and operating the catalyst fleet's i
 identity provider (a local Keycloak), the `catalyst-users` facade and CLI, how the catalyst kernel signs through it,
 and the `catalyst-mcp` MCP server that orchestrates both.
 
-State described: `cantica-tech/catalyst-users` **0.11.0** (2026-10-31), `cantica-tech/catalyst-mcp` **0.4.1**
-(2026-10-31), catalyst kernel **0.121.0** (identity core re-vendored from catalyst-users 0.11.0 in 0.120.0), Keycloak
-image `quay.io/keycloak/keycloak:26.4.0`. Refreshed on 2026-11-01 from the repositories' `CHANGELOG.md`; the
-password login and the shared login were not verified live against Keycloak. Every claim cites its
+State described: `cantica-tech/catalyst-users` **0.12.0** (2026-12-04), `cantica-tech/catalyst-mcp` **0.5.0**
+(2026-12-06), catalyst kernel **0.133.0** (identity core vendored from catalyst-users 0.12.0 since 0.131.0; roles
+under their owner since 0.130.0), Keycloak image `quay.io/keycloak/keycloak:26.4.0`. Refreshed on 2026-11-01 and
+2026-12-10 from the repositories' `CHANGELOG.md`, code and documents; the password login, the shared login and the
+0.12.0 provisioning options were not verified live against Keycloak. Every claim cites its
 source as `cantica-tech/<repo>:path`. Secrets are never quoted: the text says where each one is configured.
 
 ## Contents
@@ -55,9 +56,9 @@ flowchart TB
   end
   CORE -- "OIDC: device and password grants, userinfo,<br/>refresh, revoke, introspection; admin REST<br/>with the caller's own token" --> KC
   UCLI --> CORE
-  CORE -. "vendored copy (0.11.0)" .-> KER
+  CORE -. "vendored copy (0.12.0)" .-> KER
   KER -- "OIDC" --> KC
-  MCPS -- "library (pinned 0.10.0)" --> CORE
+  MCPS -- "library (pinned 0.11.0)" --> CORE
   MCPS -- "subprocess: catalyst init, journal adopt,<br/>members add, ..." --> KER
   UCLI --- F1
   KER --- F2
@@ -69,12 +70,12 @@ flowchart TB
   "Where things live").
 - **The kernel does not shell out to the `catalyst-users` CLI.** It carries a vendored copy of catalyst-users' core
   under `scripts/catalyst/identity/` (`cantica-tech/catalyst:scripts/catalyst/identity/VERSION` names release
-  **0.11.0** since kernel 0.120.0, with a sha256 per file; `scripts/vendor_identity.py` refreshes it; `tests/test_catalyst_identity_vendored.py`
+  **0.12.0** since kernel 0.131.0 (0.11.0 from 0.120.0, 0.11.1 from 0.122.0), with a sha256 per file; `scripts/vendor_identity.py` refreshes it; `tests/test_catalyst_identity_vendored.py`
   checks the hashes). It reads the **same** settings file the CLI writes and, since 0.120.0, the same credentials
   file when both name the same provider (§4.3).
 - **catalyst-mcp** imports catalyst-users as a Python dependency (`pyproject.toml`: `catalyst-users @
-  git+https://github.com/cantica-tech/catalyst-users@0.10.0` since catalyst-mcp 0.4.1; the move to 0.11.0 is pending)
-  and runs the `catalyst` CLI as a subprocess.
+  git+https://github.com/cantica-tech/catalyst-users@0.11.0` since catalyst-mcp 0.4.2) and runs the `catalyst` CLI as
+  a subprocess.
 - Every catalyst deployment of the fleet signs through the same realm, `http://localhost:8080/realms/catalyst`,
   named in its criterion's `IAM/identity.json`. Since kernel 0.120.0 it has **one shape**, `{"provider","issuer"}`
   (BUG-000057): a pointer still in the older `{"provider","url","realm",…}` shape (copied from catalyst-users' settings
@@ -84,7 +85,7 @@ flowchart TB
 - All three repos involved are themselves catalyst-governed: `catalyst.toml` in `cantica-tech/catalyst-users`
   (`project_name = "catalyst-users"`, its criterion in a private criterion repository, branch `criterion`,
   rule prefixes `env-…`, `id-…`) and `cantica-tech/catalyst-mcp` (`project_name = "catalyst-mcp"`, a private
-  criterion repository, rule prefix `mcp-…`). Both at `kernel_version = "0.121.0"`, module
+  criterion repository, rule prefix `mcp-…`). Both at `kernel_version = "0.133.0"`, module
   `software-engineering`, agent `claude-code`.
 
 ---
@@ -97,13 +98,14 @@ flowchart TB
 
 | Module | Lines | Role |
 | --- | ---: | --- |
-| `cli.py` | 467 | argparse CLI `catalyst-users` (`[project.scripts] catalyst-users = "catalyst_users.cli:main"`). Exit 0/1/2. |
+| `cli.py` | 577 | argparse CLI `catalyst-users` (`[project.scripts] catalyst-users = "catalyst_users.cli:main"`). Exit 0/1/2. |
 | `config.py` | 189 | Home directory resolution, `Settings` dataclass (Keycloak defaults), `IAM/settings.json` read/write, pointer resolution, `CATALYST_USERS_*` env. |
 | `provider.py` | 266 | The facade: `Provider` protocol, `Whoami` (+ grants/administers), registry (`registered()`, `provider_class()`, entry-point group `catalyst_users.providers`), `from_pointer()`, `secret_from_command()`. |
 | `providers/keycloak.py` | 391 | `KeycloakProvider`: device/password login, userinfo, directory via admin API, setup (realm creation), system account (password grant on `catalyst-admin-cli`), criteria, members. Realm-definition secret/person scanner. |
 | `providers/static.py` | 159 | `StaticProvider`: people declared in the pointer, verifies nobody; refused unless `CATALYST_ALLOW_STATIC_IDENTITY=1`. Tests only. |
 | `admin.py` | 427 | `KeycloakAdmin`: admin REST with the caller's token — users (no delete), groups (nested), realm roles, role holders, criteria groups, fine-grained admin permissions (FGAP v2). |
-| `provision.py` | 200 | Writes a catalyst roles document into Keycloak (realm roles, `catalyst` client roles = grants, composites, claim mapper); imports a legacy catalyst `users.json`. |
+| `provision.py` | 304 | Writes a catalyst roles document into Keycloak (realm roles, `catalyst` client roles = grants, composites, claim mapper); since 0.12.0 `exact` (take an owned role's grants back to the document's) and `criterion` (a criterion's role groups); imports a legacy catalyst `users.json`. |
+| `bundle.py` | 179 | `deploy bundle` (0.12.0): writes a server provider's deploy kit, its `.env` and secret files into a directory, without reaching the host. |
 | `oidc.py` | 256 | `OIDCClient`: discovery, device grant (RFC 8628), password grant, refresh, revoke, userinfo, introspection (RFC 7662), `accepts()` (issuer + audience). |
 | `session.py` | 69 | A logged-in person: login, refresh when < 30 s left, identity, logout (revoke then delete). |
 | `credentials.py` | 58 | `CredentialStore`: `credentials.json` 0600 in a 0700 dir, atomic writes, keyed by issuer + client. |
@@ -116,9 +118,12 @@ flowchart TB
 Other top-level content: `compose.yaml` (the pinned Keycloak), `keycloak/realm-catalyst.json` (dev realm, no person,
 no secret), `keycloak/catalyst-roles.json` (catalyst's roles and their actions), `keycloak/set_admin.py`,
 `keycloak/sync_clients.py`, `examples/api.py` (a protected FastAPI service), `docs/onboarding.md`,
-`docs/membership.md`, `docs/development/python-identity-libraries.md`, `tests/` (unit, fake transport) and
+`docs/membership.md`, `docs/start-and-setup.md` (starting and setting up locally), `deploy/` (the production
+shape: Keycloak on Postgres behind a reverse proxy, provisioned by a one-shot container; `deploy/README.md`),
+`docs/development/python-identity-libraries.md`, `tests/` (unit, fake transport) and
 `tests/integration/` (against Keycloak; `tests/integration/onboarding/` spins its own Keycloak), `.standards/`
-(synced cantica-tech Ruff standard; never edit), `.github/workflows/ci.yml`.
+(synced cantica-tech Ruff standard; never edit), `.github/workflows/ci.yml` (since 0.12.0 with a `catalyst-gate`
+job running `catalyst gate` on every pull request) and `standards.yml`.
 
 ### 2.2 Data model
 
@@ -170,12 +175,12 @@ flowchart LR
     end
     subgraph RR["realm roles"]
       DEV["developer"]
-      TL["tech-lead"]
+      CON["contributor"]
       ADM["catalyst-admin"]
       CRA["criterion-admin"]
     end
     subgraph GR["client roles of catalyst = grants"]
-      G1["cmd:create, cmd:status, ..."]
+      G1["cmd:create, cmd:status, cmd:create-req, ..."]
       G2["cmd:*"]
       G3["reconcile:full / reconcile:propose"]
     end
@@ -187,8 +192,8 @@ flowchart LR
   end
   CATC --- GR
   DEV -- composite --> G1
-  TL -- composite --> G1
-  TL -- composite --> G3
+  CON -- composite --> G1
+  CON -- composite --> G3
   ADM -- composite --> G2
   ADM -- composite --> G3
   GD -- "role" --> DEV
@@ -207,25 +212,38 @@ paths.
 
 #### Realm roles
 
-From the realm file (and created by `roles provision` from `keycloak/catalyst-roles.json`):
+From the realm file (and created by `roles provision` from `keycloak/catalyst-roles.json`, which since 0.12.0 is the
+composed document `catalyst role document` prints: each role with its `owner`). Since kernel 0.130.0
+(fw-IDENTITY-000020) each role belongs to its owner: the **kernel's** overarching roles grant only the kernel's
+commands, a **module's** roles only that module's. A person therefore needs a kernel role (usually Contributor) for
+`status`, `journal`, `adopt` and the generic `create`, beside a module role for that module's commands:
 
-| Realm role | Display (`catalyst.name` attribute) | Grants composed in (after `roles provision`) | Reconciliation |
-| --- | --- | --- | --- |
-| `product-owner` | Product Owner | `cmd:create`, `cmd:status`, `cmd:adopt`, `cmd:journal` | `reconcile:propose` |
-| `scrum-master` | Scrum Master / Delivery Lead | `cmd:status`, `cmd:journal` | `reconcile:propose` |
-| `tech-lead` | Tech Lead / Architect | `cmd:create`, `status`, `adopt`, `journal`, `freeze`, `migrate-definition`, `run-analysis` | `reconcile:full` |
-| `developer` | Developer | `cmd:create`, `status`, `adopt`, `journal`, `run-analysis` | `reconcile:propose` |
-| `qa` | QA / Tester | `cmd:create`, `status`, `adopt`, `journal` | `reconcile:propose` |
-| `stakeholder` | Stakeholder | none (descriptive actions only) | none |
-| `release-manager` | Release Manager | `cmd:sync-framework`, `cmd:share` | `reconcile:full` |
-| `catalyst-admin` | Admin | `cmd:*` | `reconcile:full` |
-| `criterion-admin` | Criterion Admin | **none** (`"scope": "criterion"`) — rights come from `administers` | — |
+| Realm role | Display | Owner | Grants composed in (after `roles provision`) | Reconciliation |
+| --- | --- | --- | --- | --- |
+| `contributor` | Contributor | kernel | `cmd:create`, `status`, `adopt`, `journal`, `run-analysis` | `reconcile:propose` |
+| `rule-steward` | Rule Steward | kernel | `cmd:rule`, `freeze`, `migrate-definition`, `run-analysis`, `reconcile`, `create`, `status`, `adopt`, `journal` | `reconcile:full` |
+| `release-manager` | Release Manager | kernel | `cmd:sync-framework`, `share`, `reconcile`, `status`, `journal` | `reconcile:full` |
+| `observer` | Observer | kernel | none (descriptive actions only) | none |
+| `catalyst-admin` | Admin | kernel | `cmd:*` | `reconcile:full` |
+| `criterion-admin` | Criterion Admin | kernel | **none** (`"scope": "criterion"`) — rights come from `administers` | — |
+| `product-owner` | Product Owner | software-engineering | `cmd:create-req`, `create-requirement`, `create-feature`, `roadmap`, `show-backlog` | `reconcile:propose` |
+| `scrum-master` | Scrum Master / Delivery Lead | software-engineering | `cmd:roadmap`, `show-backlog` | `reconcile:propose` |
+| `tech-lead` | Tech Lead / Architect | software-engineering | `cmd:create-adr`, `create-req`, `create-requirement`, `create-step` | `reconcile:full` |
+| `developer` | Developer | software-engineering | `cmd:create-bug`, `create-req`, `create-requirement`, `create-step`, `create-test` | `reconcile:propose` |
+| `qa` | QA / Tester | software-engineering | `cmd:create-bug`, `create-test` | `reconcile:propose` |
+| `stakeholder` | Stakeholder | software-engineering | none (descriptive actions only) | none |
+| `knowledge-curator` | Knowledge Curator | knowledge-base | `cmd:kb-setup`, `kb-import`, `kb-classify`, `kb-build`, `kb-refresh`, `kb-audit` | `reconcile:propose` |
+
+The dev realm file declares the twelve realm roles above except `knowledge-curator` (the kernel's `contributor`,
+`rule-steward` and `observer` were added on 2026-12-04); `roles provision` adds what is missing. Before kernel 0.130.0
+the SE roles held the kernel's commands themselves (`cmd:create`, `status`, `adopt`, `journal`, …): a provider
+provisioned then keeps those grants until `roles provision --exact` takes them back (§3.7).
 
 Rule of translation (`provision.py: grants_of`): an `actions` entry starting with `/` grants `cmd:<first word>`; `*`
 grants `cmd:*`; the role named `Admin` always gets `cmd:*`; `reconciliation` `full|propose` adds
 `reconcile:<level>`; descriptive actions grant nothing. A realm role's ID is its `id`, else `provider_role`, else a
-slug of its name. **Grants are realm-wide**: a `developer` holds `cmd:create` in every criterion signing through this
-realm. Only `criterion-admin` is criterion-scoped (below).
+slug of its name. **Grants are realm-wide**: a `developer` holds `cmd:create-req` in every criterion signing through
+this realm. Only `criterion-admin` is criterion-scoped (below).
 
 #### Groups (nested; roles inherit downward)
 
@@ -239,6 +257,7 @@ realm. Only `criterion-admin` is criterion-scoped (below).
   /criteria/<name>               one per catalyst deployment (its project_name)
     /criteria/<name>/admins      [criterion-admin]   ← the criterion's admins
     /criteria/<name>/members     ← the criterion's members (0.7.0+)
+    /criteria/<name>/<role id>s  ← one per role of the roles document, holding it (roles provision --criterion, 0.12.0)
 ```
 
 `groups add /a/b/c` creates missing parents. A token's `groups` claim carries full paths. `administers` (the
@@ -468,7 +487,7 @@ Runnable example: `cantica-tech/catalyst-users:examples/api.py`.
 ## 3. catalyst-users CLI reference
 
 Source: `cantica-tech/catalyst-users:src/catalyst_users/cli.py`, verified against `catalyst-users --help` output of
-0.10.0; 0.11.0's changes are from its `CHANGELOG.md`.
+0.10.0; 0.11.0's to 0.12.0's changes are from its `CHANGELOG.md` and the 0.12.0 parser.
 
 ### 3.1 Invocation, global options, exit codes
 
@@ -479,7 +498,7 @@ catalyst-users [-h] [--version] [--pointer POINTER] [--server SERVER_URL] [--rea
 
 | Option | Meaning |
 | --- | --- |
-| `--version` | prints `catalyst-users 0.11.0` |
+| `--version` | prints `catalyst-users 0.12.0` |
 | `--pointer FILE` | pointer document (JSON) naming the provider and settings |
 | `--server URL` | Keycloak server URL (default `http://localhost:8080`); explicit → settings.json is ignored, **except** (since 0.11.0) when it names settings.json's own provider: its system account is kept |
 | `--realm NAME` | Keycloak realm (default `catalyst`); same caveat |
@@ -631,7 +650,9 @@ All run against the admin API **with your own token** (log in first).
 | `roles add` | `NAME [--description D]` | realm role |
 | `roles grant` | `USERNAME ROLE` | realm role directly on a user |
 | `roles holders` | `NAME` | groups granted it and users holding it, directly or through which groups (subgroup members included) (0.10.0) |
-| `roles provision` | `FILE [--catalyst-client C] [--login-client C]...` | writes a catalyst roles document: ensures client `catalyst` (default), the `catalyst grants` mapper on each login client (default only `catalyst-cli`; **pass `--login-client catalyst-cli --login-client catalyst-admin-cli`** so the system account's tokens carry grants), realm roles, client roles `cmd:*`/`reconcile:*`, composites. Adds, never deletes. Output `N created, M already there` |
+| `roles provision` | `FILE [--catalyst-client C] [--login-client C]... [--exact [--plan]] [--criterion NAME]` | writes a catalyst roles document (`keycloak/catalyst-roles.json`, or what `catalyst role document` prints): ensures client `catalyst` (default), the `catalyst grants` mapper on each login client (default only `catalyst-cli`; **pass `--login-client catalyst-cli --login-client catalyst-admin-cli`** so the system account's tokens carry grants), realm roles, client roles `cmd:*`/`reconcile:*`, composites. Without `--exact` it only adds. Output `N created, M already there` |
+| `roles provision --exact` | (0.12.0, `id-PROVIDER-000012`) | also takes each role the document gives an `owner` back to exactly the grants the document gives it; never deletes a realm role, client role, person, group or membership, never touches a role without `owner`. `--exact --plan` lists what it would remove and writes nothing; `--plan` alone is refused |
+| `roles provision --criterion NAME` | (0.12.0, `id-PROVIDER-000010`) | also creates the criterion's role groups `/criteria/NAME/<role id>s` (an id ending in `s` is not pluralised again), each holding its role; none for `catalyst-admin` or a criterion-scoped role. Only adds; the criterion must exist (`criteria add`) |
 
 ### 3.8 `criteria`
 
@@ -644,6 +665,18 @@ All run against the admin API **with your own token** (log in first).
 | `criteria appoint` | `NAME USERNAME` | catalyst-admin or NAME's admins | add to `/criteria/NAME/admins` |
 | `criteria dismiss` | `NAME USERNAME` | same | remove from it (never the person) |
 
+### 3.9 `deploy bundle` (0.12.0)
+
+`catalyst-users deploy bundle DIR --hostname https://… --admin U --admin-email E --admin-first-name F
+--admin-last-name L [--criterion NAME]... [--keycloak-version V]` (`id-PROVIDER-000011`) writes a server provider's
+deploy kit into `DIR` (created `0700`) **without reaching the host**: the provisioning image's build context and
+`deploy/`'s files, a `deploy/.env` from the answers (no secret in it; `--hostname` must be https, behind the reverse
+proxy), and the three secret files, `0600`, each kept if already there. It prints the steps to run on the host,
+reverse proxy and TLS included, never a secret; wrong answers are refused before anything is written. It runs from a
+catalyst-users checkout, which ships the kit. The kit's shape: `postgres:16` and Keycloak (`kc.sh start`, loopback
+ports for the proxy) plus a one-shot `provision` container (setup, sign-in, roles and grants, clients,
+`whoami --system`) (`cantica-tech/catalyst-users:deploy/README.md`).
+
 ---
 
 ## 4. How the catalyst kernel signs through catalyst-users
@@ -651,7 +684,7 @@ All run against the admin API **with your own token** (log in first).
 Sources: `cantica-tech/catalyst:scripts/catalyst/provider.py`, `scripts/catalyst/__main__.py` (`cmd_identity`,
 `_identity_doc`, `cmd_serve`), `scripts/catalyst/ids.py` (`resolve_signer`), `scripts/catalyst/permissions.py`,
 `docs/design/28-identity-providers.md`, `docs/design/29-users-outside-catalyst.md`,
-`docs/design/32-project-membership.md`, `CHANGELOG.md` 0.105.0–0.121.0.
+`docs/design/32-project-membership.md`, `CHANGELOG.md` 0.105.0–0.133.0, `framework/kernel/CLI.md`.
 
 ### 4.1 The pointer: `IAM/identity.json` in the criterion
 
@@ -804,8 +837,10 @@ flowchart LR
 | `catalyst identity login` | `[--issuer URL [--client C]] [--password [--username U] [--password-command CMD]] [--json]` | device flow, or since 0.120.0 `--password` (REQ-000107): a password login through the provider's password client (`catalyst-admin-cli`), the password from `--password-command`'s first line, else one line of stdin, else asked without echo — never an argument; then prints whoami; `--issuer` works outside a deployment (before `init`) |
 | `catalyst identity logout` | `[--issuer --client]` | revoke + delete kernel tokens + snapshot |
 | `catalyst identity whoami` | `[--issuer --client] [--json] [--as]` | verified now; shows `userid` (or "none yet: given at your first signature"), groups, roles, grants, reconciliation, administers |
-| `catalyst identity status` | `[--issuer --client] [--json]` | no network: provider, issuer, `logged_in` (a tokens file exists). Known gap: it can say logged in while signing falls back to the system account (a lapsed login); to be fixed |
+| `catalyst identity status` | `[--issuer --client] [--json]` | provider, issuer, `logged_in` (a tokens file exists) and, since 0.122.0, `session` (`active`, `refreshable`, `expired`, `none`, read from the tokens' expiry offline; "logged in, session expired — run catalyst identity login"); since 0.123.0 `verified` (`yes`, `no`, `unreachable`, `not_checked`: the provider asked whether it confirms the stored login, with the person's own session, never the system account) and `username` on `yes` |
 | `catalyst identity link USER` | `[--as]` | keep a retired user's userid |
+| `catalyst identity start` | `[--dir <checkout>] [--issuer URL] [--wait S] [--last]` | (0.127.0, fw-IDENTITY-000018) starts catalyst-users: `docker compose up -d` without a shell in the checkout (`--dir`, else the last logged one; refused without `compose.yaml` beside `keycloak/realm-catalyst.json`), waits up to `--wait` s (default 90) for the realm, logs each start in `$CATALYST_HOME/services/catalyst-users/logs/runs.log`; needs no deployment |
+| `catalyst identity single` / `multi` / `rebind` | `--mode`, `--as`, `--intent` / `--issuer`, `--provider`, `--client`, `--catalyst-client` / `--new-account` | (0.126.0, fw-IDENTITY-000016) single-user mode: one jōshi verified by the operating system, bound to a local account and machine, holding `cmd:*` and `reconcile:full`; `multi` moves the criterion to catalyst-users (the jōshi keeps their userid), `rebind` ties it to this account and machine. While single-user, `identity login`/`logout` have nothing to do, `configure`/`link` refuse; `init --mode duke\|duchess\|jōshi` installs one (refuses `--identity-issuer`) |
 
 Exit 1 with `catalyst: <message>` on any identity failure.
 
@@ -825,9 +860,10 @@ Exit 1 with `catalyst: <message>` on any identity failure.
 
 A change to identity code is made in catalyst-users first, released (tag), then in a catalyst checkout:
 `python3 scripts/vendor_identity.py <catalyst-users checkout> <tag>` (reads files at the tag, rewrites
-`catalyst_users` imports to `catalyst.identity`, writes `VERSION` with hashes). Currently vendored: **0.11.0** (kernel
-0.120.0, which brought in 0.8.0 `update_user`, 0.9.0 `login --password`, 0.10.0 `user_roles`/`role_holders` and 0.11.0's
-loopback issuers and `system_pointer`).
+`catalyst_users` imports to `catalyst.identity`, writes `VERSION` with hashes). Currently vendored: **0.12.0** (kernel
+0.131.0: `provision_roles` gains keyword-only `exact`, `plan` and `criterion`, which catalyst does not pass, so its
+behaviour is unchanged). Before: 0.11.0 in kernel 0.120.0 (0.8.0 `update_user`, 0.9.0 `login --password`, 0.10.0
+`user_roles`/`role_holders`, 0.11.0's loopback issuers and `system_pointer`), 0.11.1 in 0.122.0 (`split_command`).
 
 The vendoring path from a catalyst-users change to the kernel:
 
@@ -875,7 +911,7 @@ as a library. What it owns: the watchers, the authorization gate, its audit log,
 | `iam/catalyst_users.py` | `CatalystUsersDirectory`: async wrapper (worker threads) over catalyst-users' provider; maps `AdminError` 404/409 to `IamNotFoundError`/`IamConflictError` |
 | `iam/directory.py` | `IdentityDirectory` protocol, `Person`, `Registered`, `Role`, `Iam*Error` |
 | `criterion/service.py` | atomic create (validate → repo → `catalyst init` → keep rules → group → members) with undo |
-| `criterion/catalyst_cli.py` | subprocess runner: `init`, `journal append`, `members add`, `unrecorded --json`, `journal adopt --as`; exit 3 (assent) is a failure, never answered with `--yes` |
+| `criterion/catalyst_cli.py` | subprocess runner: `init --yes` (0.5.0: the authorized `create_criterion` is the assent), `journal append`, `members add`, `unrecorded --json`, `journal adopt --as`; any other exit 3 (assent) is a failure, never answered with `--yes` |
 | `criterion/schema.py` | criterion JSON Schema v0 (stub) and v1 |
 | `watch/manager.py`, `triggers.py`, `diff.py` | watches (watchfiles), git plumbing |
 | `templates/loader.py`, `templates/catalog/blank/1.0.0.json` | versioned templates |
@@ -960,8 +996,10 @@ Audit record (stderr, JSON): `{"event":"authz.decision","actor":{"iss","sub","us
    `catalyst.toml` → refused; `$CATALYST_HOME/projects/<name>` exists without pointer → "name taken on this
    machine"; group exists with another owner → refused; kept rules differ → refused.
 4. `git init -q -b main` at `<projects_root>/<name>` (create_criterion only). Undo: `rm -rf`.
-5. `catalyst init --name <name> --module <module> [--identity-issuer <catalyst-users issuer>] [--kernel] [--module-dir]
-   [--agent]` from the repo. Undo: delete `catalyst.toml`, the criterion dir, `.git/refs/catalyst/journal`.
+5. `catalyst init --yes --name <name> --module <module> [--identity-issuer <catalyst-users issuer>] [--kernel]
+   [--module-dir] [--agent]` from the repo. Since catalyst-mcp 0.5.0 `--yes` is passed: since kernel 0.132.0 `init`
+   prints its proposal and exits 3 until `--yes`, so catalyst-mcp 0.5.0 needs kernel 0.132.0 or later (an older one
+   rejects `--yes`). Undo: delete `catalyst.toml`, the criterion dir, `.git/refs/catalyst/journal`.
 6. Keep rules in `<criterion>/catalyst-mcp/criterion.json` (`$schema` + document) and journal it via
    `catalyst journal append --command catalyst-mcp --action create --artifact "criterion <id>" --tier chore
    --intent … --file .criterion/catalyst-mcp/criterion.json`.
@@ -986,7 +1024,7 @@ sequenceDiagram
   T->>S: create name, rules, owner, users
   S->>S: validate against schema v1, existing-state checks
   S->>FS: git init -b main (undo removes the directory)
-  S->>C: catalyst init --name --module (undo removes catalyst.toml, criterion, journal ref)
+  S->>C: catalyst init --yes --name --module (undo removes catalyst.toml, criterion, journal ref)
   S->>C: keep the rules in catalyst-mcp/criterion.json, catalyst journal append
   S->>D: add_criterion with the owner as admin (never undone)
   loop each user, served criteria only
@@ -1054,7 +1092,7 @@ covered in the kernel chapter.
 catalyst-mcp [-h] [--version] [--transport {stdio,streamable-http}] [--host HTTP_HOST] [--port HTTP_PORT]
 ```
 
-Flags override `CATALYST_MCP_*` env. `--version` → `catalyst-mcp 0.4.1`. stdio is the default; streamable HTTP
+Flags override `CATALYST_MCP_*` env. `--version` → `catalyst-mcp 0.5.0`. stdio is the default; streamable HTTP
 listens at `http://127.0.0.1:8765/mcp` by default. Logs on stderr. Exit 0 on normal stop; settings validation errors
 (e.g. bad `CATALYST_MCP_CATALYST_ROOT`) abort at start.
 
@@ -1315,6 +1353,12 @@ uv run catalyst-users roles provision keycloak/catalyst-roles.json \
 uv run catalyst-users --json whoami --system   # now: grants cmd:*, reconcile:full
 ```
 
+`keycloak/catalyst-roles.json` is the kernel's roles plus the SE and KBM roles, each with its `owner`. Once a
+deployment exists, its own composed document is the authority: `catalyst role document > roles.json` (the kernel's
+roles, then each installed module's), then `catalyst-users roles provision roles.json --login-client catalyst-cli
+--login-client catalyst-admin-cli`, adding `--exact` (first `--exact --plan`) on a provider provisioned before kernel
+0.130.0, so the module roles lose the kernel commands they used to hold.
+
 Creates: client `catalyst` (if missing), mapper `catalyst grants` on both login clients, realm roles, client roles
 `cmd:*`, `cmd:create`, …, `reconcile:full|propose`, composites. Safe to repeat. Tokens issued **before** this step
 lack the grants: log in again / let them refresh.
@@ -1326,9 +1370,9 @@ Options (pick one):
 1. From the checkout: `alias catalyst-users='uv run -q --project <catalyst-users checkout> catalyst-users'` (what the
    quickstart does; the VS Code extension's **IAM → Command** setting takes the same string).
 2. As a uv tool (standard uv, not documented in the repo): `uv tool install
-   git+https://github.com/cantica-tech/catalyst-users@0.11.0` → `catalyst-users` on `PATH`.
+   git+https://github.com/cantica-tech/catalyst-users@0.12.0` → `catalyst-users` on `PATH`.
 
-Verify: `catalyst-users --version` → `catalyst-users 0.11.0`; `catalyst-users providers`.
+Verify: `catalyst-users --version` → `catalyst-users 0.12.0`; `catalyst-users providers`.
 
 The kernel does **not** need this CLI to sign (it carries its own copy); you need it for setup and administration.
 
@@ -1377,7 +1421,8 @@ counts as a catalyst login since 0.120.0.
 
 ```sh
 catalyst-users users add alice --email alice@example.com --first-name Alice --last-name Example --temporary-password
-catalyst-users groups add-member /cantica-tech/catalyst/developers alice      # gives realm role developer
+catalyst-users groups add-member /cantica-tech/catalyst/developers alice      # gives realm role developer (SE commands)
+catalyst-users roles grant alice contributor                                   # the kernel's commands (status, journal, …)
 #   or appoint as criterion admin:  catalyst-users criteria appoint <name> alice
 ```
 
@@ -1388,7 +1433,7 @@ password on the web page), `catalyst identity whoami`. Her first signature appen
 
 ```sh
 git clone -b development git@github.com:cantica-tech/catalyst-mcp.git
-cd catalyst-mcp && uv sync                         # resolves catalyst-users @ git tag 0.8.0 over HTTPS
+cd catalyst-mcp && uv sync                         # resolves catalyst-users @ git tag 0.11.0 over HTTPS
 CATALYST_MCP_CATALYST_ROOT=<catalyst checkout with dist/catalyst.pyz> uv run catalyst-mcp --version
 catalyst-users login                               # the session catalyst-mcp acts as (stdio)
 ```
@@ -1616,7 +1661,8 @@ flowchart TD
 | `not allowed: your account lacks the realm-management rights` | directory command without realm-admin / outside your criterion | log in as catalyst-admin |
 | `refused: watch.start on criterion X: … needs an admin of criterion X` (MCP) | actor not in `/criteria/X/admins` (even a catalyst-admin) | `criteria appoint X <u>` |
 | `refused: … no verified actor: no one is logged in and the system account could not be verified` (MCP) | no `catalyst-users login`, system password command failing | log in; test `catalyst-users whoami --system` |
-| `catalyst init failed (exit 3)` from MCP | catalyst asked for assent; MCP never answers `--yes` | run that step by hand |
+| `catalyst init failed (exit 3)` from MCP | up to catalyst-mcp 0.4.2 against kernel ≥0.132.0: `init` proposes until `--yes`; other steps: catalyst asked for assent, MCP never answers `--yes` | catalyst-mcp 0.5.0 passes `init --yes`; otherwise run that step by hand |
+| `create_criterion` fails: `init` rejects `--yes` | catalyst-mcp 0.5.0 against a kernel older than 0.132.0 | upgrade the kernel |
 | `invalid_grant: Account is not fully set up` | missing email/first/last name, temporary password with password grant, required action pending | complete the profile; use device login once |
 | `unauthorized_client` / `invalid_client` on system sign-in | realm lacks `catalyst-admin-cli` with direct grants | `sync_clients.py` |
 | grants empty in `whoami --system` | `roles provision` without `--login-client catalyst-admin-cli` | re-run provision with both login clients |
@@ -1640,14 +1686,13 @@ flowchart TD
    fallback (`localhost` ≠ `127.0.0.1`).~~ Since catalyst-users 0.11.0 and kernel 0.120.0 the loopback spellings
    (`localhost`, `127.0.0.1`, `::1`) name one provider. Other spellings (another host name) still differ. The
    quickstart uses `127.0.0.1:8081`; compose setups use `localhost:8080`.
-5. **Version skew**: ~~kernel vendors 0.7.0, so no `catalyst identity login --password`~~ — the kernel vendors
-   **0.11.0** since 0.120.0 and has `--password`. Still: catalyst-mcp and catalyst-kb-engine pin **0.10.0**, the CLI is
-   **0.11.0**; their move to 0.11.0 is pending.
+5. **Version skew**: the CLI is **0.12.0** and the kernel vendors **0.12.0** (since 0.131.0); catalyst-mcp pins
+   **0.11.0** (0.4.2) and catalyst-kb-engine **0.11.1**. Neither consumer needs 0.12.0's provisioning options.
 6. **Explicit Keycloak flags/env disable settings.json**: setting `CATALYST_USERS_SERVER` (or catalyst-mcp's
    `CATALYST_MCP_KEYCLOAK_URL`/`REALM`/`CLIENT_ID`) makes catalyst-users skip `IAM/settings.json`. ~~and therefore lose
    the system account~~ Since 0.11.0 (BUG-000049) an override naming settings.json's own provider keeps its system
    account (`CATALYST_USERS_SERVER=http://127.0.0.1:8080 catalyst-users token --system` works); an override naming
-   another provider still has none. catalyst-mcp pins 0.10.0, so it does not have this fix yet.
+   another provider still has none. catalyst-mcp has the fix since 0.4.2 (catalyst-users 0.11.0).
 7. ~~**`setup` exits 0 when Keycloak is down**~~ Fixed in 0.11.0: it exits 1, still writing the settings unchecked.
 8. **compose `--import-realm` never updates an existing realm**: realm-file edits need `sync_clients.py` (clients and
    mappers only) or manual changes; roles/groups are not synced.
@@ -1672,18 +1717,23 @@ flowchart TD
     under your sources tree.
 19. ~~The `catalyst-tests` client (password grant) is in the dev realm file.~~ Since 0.11.0 it lives in
     `keycloak/realm-catalyst-tests.json`, added by the integration tests only to the realm they run against; never
-    add it to a non-dev realm. A Windows gap remains: catalyst-users' password command is split POSIX-style, so an
-    unquoted Windows interpreter path loses its backslashes (seen in a kernel test, fixed there; open in
-    catalyst-users).
+    add it to a non-dev realm. ~~A Windows gap remains: the password command is split POSIX-style.~~ Fixed in
+    0.11.1 (BUG-000051): `provider.split_command` splits by the platform's rules; settings.json's `password_command`
+    may be a JSON list.
 20. Restoring an older Keycloak backup or resetting the realm changes `sub`s → people re-enrol as new signers with new
     userids; the ledger never rewrites (L7), so the old line stays orphaned.
 21. ~~**Two pointer shapes, two kernel logins.**~~ Fixed in kernel 0.120.0 (BUG-000057): one shape, the issuer;
     tokens and snapshots are kept per canonical issuer, so a login carries across shapes and spellings, and
     `catalyst migrate --apply` rewrites a `url`+`realm` pointer. A token file kept under the old shape is no longer
     read: log in once more.
-22. **`identity status` and the signer can disagree** (seen 2026-10-31 and 2026-11-01): with a lapsed login,
-    `catalyst identity status` says logged in while signing (and `whoami`) falls back to the system account. Open in
-    the kernel; the longer SSO timeouts of the dev realm (12 h idle, 7 days) make it rarer.
+22. ~~**`identity status` and the signer can disagree**~~ Fixed in kernel 0.122.0 (BUG-000059: `session`, read from
+    the tokens' expiry; a writing verb says whose session lapsed) and 0.123.0 (`verified`: the provider confirms the
+    stored login).
+23. **Roles moved to their owner (kernel 0.130.0).** A module role no longer grants `status`, `journal`, `adopt` or the
+    generic `create`: give people a kernel role (Contributor, Rule Steward, …) as well. A provider provisioned
+    earlier keeps the old grants (provisioning only adds) until `roles provision --exact`; the dev realm's groups
+    still grant only `developer`, `tech-lead`, `release-manager`, `stakeholder`, `catalyst-admin`.
+24. **`roles provision --plan` alone is refused**: it shows what `--exact` would remove, so pass both.
 
 ---
 
@@ -1700,8 +1750,15 @@ flowchart TD
   forms.
 - **Stage two**: catalyst-users integrated into catalyst (done via vendoring; ~~kernel lags at 0.7.0~~ re-vendored
   at 0.11.0 in kernel 0.120.0, with the shared login).
-- **Pending**: catalyst-mcp and catalyst-kb-engine to catalyst-users 0.11.0; the Windows password command in
-  catalyst-users; `identity status` agreeing with `whoami` in the kernel.
+- ~~**Pending**: catalyst-mcp and catalyst-kb-engine to catalyst-users 0.11.0; the Windows password command;
+  `identity status` agreeing with `whoami`.~~ Done (catalyst-mcp 0.4.2, catalyst-kb-engine on 0.11.1, catalyst-users
+  0.11.1, kernel 0.122.0/0.123.0).
+- **A server provider**: `deploy bundle` and `deploy/` (0.12.0) give the production shape (Keycloak on Postgres,
+  https behind a reverse proxy); criteria stay shared through git, a `catalyst serve` server is not part of it.
+- **Replacing Keycloak** is under investigation in a separate, unpublished repository, `catalyst-user-management`
+  (not a catalyst deployment): a transparent Caddy compatibility gateway in front of the same Keycloak, tested in a
+  disposable sandbox only — "a tested development slice, not a production cutover"; its plans cover the feature
+  inventory, the wire contract to preserve, migration and security.
 - **User groups on the server** wait for user groups themselves (catalyst design 30; `docs/membership.md`).
 - **Changing provider** procedure exists on paper (adapter + recreate `/criteria/<name>/members` from the ledger +
   `catalyst serve members check`); no second provider implemented.
@@ -1726,6 +1783,8 @@ flowchart TD
   kernel CLI only offers `keycloak|static` to `identity configure`.
 - `list_templates` output field names beyond `name/versions/latest/description` were not read in full in
   `templates/loader.py`.
+- The 2026-12-10 refresh ran nothing: `roles provision --exact`/`--criterion`, `deploy bundle`, `catalyst identity
+  start` and catalyst-mcp 0.5.0's `create_criterion` are described from code, `CHANGELOG.md` and `CLI.md`.
 
 ---
 
@@ -1734,7 +1793,10 @@ flowchart TD
 | Topic | Source |
 | --- | --- |
 | catalyst-users overview, CLI table, config, security | `cantica-tech/catalyst-users:README.md` |
-| Versions and changes | `cantica-tech/catalyst-users:CHANGELOG.md` (0.1.0–0.11.0) |
+| Versions and changes | `cantica-tech/catalyst-users:CHANGELOG.md` (0.1.0–0.12.0) |
+| Server deploy kit | `cantica-tech/catalyst-users:deploy/README.md`, `src/catalyst_users/bundle.py` |
+| Local start and setup | `cantica-tech/catalyst-users:docs/start-and-setup.md` |
+| Roles under their owner | `cantica-tech/catalyst:CHANGELOG.md` 0.130.0, `framework/kernel/MODULE-SPECIFICATION.md` (`roles`) |
 | CLI parser | `cantica-tech/catalyst-users:src/catalyst_users/cli.py` |
 | Settings, home, pointer | `cantica-tech/catalyst-users:src/catalyst_users/config.py` |
 | Facade, registry, Whoami | `cantica-tech/catalyst-users:src/catalyst_users/provider.py` |
@@ -1747,7 +1809,7 @@ flowchart TD
 | Dev scripts | `cantica-tech/catalyst-users:keycloak/set_admin.py`, `keycloak/sync_clients.py` |
 | Greenfield onboarding | `cantica-tech/catalyst-users:docs/onboarding.md`, `tests/integration/onboarding/test_onboarding.py` |
 | Membership | `cantica-tech/catalyst-users:docs/membership.md` |
-| CI | `cantica-tech/catalyst-users:.github/workflows/ci.yml` and `standards.yml` (the shared lint with Pyright, since 0.11.0), `cantica-tech/catalyst-mcp:.github/workflows/ci.yml` |
+| CI | `cantica-tech/catalyst-users:.github/workflows/ci.yml` (with the `catalyst-gate` job since 0.12.0) and `standards.yml` (the shared lint with Pyright, since 0.11.0), `cantica-tech/catalyst-mcp:.github/workflows/ci.yml` |
 | Kernel signing | `cantica-tech/catalyst:scripts/catalyst/provider.py`, `scripts/catalyst/ids.py`, `scripts/catalyst/permissions.py` |
 | Kernel identity CLI | `cantica-tech/catalyst:scripts/catalyst/__main__.py` (`cmd_identity`, `_identity_doc`, serve args) |
 | Vendoring | `cantica-tech/catalyst:scripts/vendor_identity.py`, `scripts/catalyst/identity/VERSION` |

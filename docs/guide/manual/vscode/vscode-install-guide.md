@@ -10,10 +10,14 @@ baseline into VS Code (they come from the Copilot hooks), multi-root workspaces,
 The terminal agent has its own guide, [GitHub Copilot CLI](../Copilot/copilot-install-guide.md), and so do
 [Claude Code](../Claude/claude-install-guide.md) and [Mistral Vibe](../Mistral/mistral-install-guide.md). Catalyst Studio, catalyst's own VS Code
 extension (views, editor, Users panel), is a separate piece: see [70 — Catalyst Studio](../70-catalyst-ui.md). It works
-beside Copilot Chat and needs nothing from this guide.
+beside Copilot Chat and needs nothing from this guide. Its current release, 0.86.0, is on the VS Code Marketplace as
+`CanticaTech.catalyst-host-vscode` (`code --install-extension CanticaTech.catalyst-host-vscode`), and as a `.vsix` in
+`cantica-tech/cantica-tech:catalyst/vsix/v0.86.0/catalyst-host-vscode-v0.86.0.vsix`.
 
-Written against kernel **0.125.1**, from `cantica-tech/catalyst` (`scripts/catalyst/agents.py`,
-`scripts/catalyst/mcp.py`, `scripts/catalyst/check.py`, `framework/kernel/CLI.md`).
+Written against kernel **0.133.0**, from `cantica-tech/catalyst` (`scripts/catalyst/agents.py`,
+`scripts/catalyst/mcp.py`, `scripts/catalyst/check.py`, `framework/kernel/CLI.md`, `COPILOT.md`).
+`catalyst agent install vscode` was re-run on 0.133.0 in the sandbox of [20](../20-deploy-kernel.md), without a live
+VS Code.
 
 !!! warning "Support level"
     Only Claude Code is tested end to end by the owner. The VS Code wiring is shipped and unit-tested, but not
@@ -110,6 +114,11 @@ docker compose ps
 uv run catalyst-users whoami --system
 ```
 
+Since kernel 0.127.0, `catalyst identity start --dir <catalyst-users checkout>` runs the `docker compose up -d`
+for you and waits for the realm, once the launcher of Step 2 exists (later starts reuse the last checkout). A criterion only you will use can skip the
+provider altogether: `catalyst init --mode jōshi` (0.126.0) makes your local account its one person
+([20 §2](../20-deploy-kernel.md)).
+
 This development service binds to loopback only; never expose it or reuse its development credentials elsewhere. The
 first-time bootstrap (realm administrator, `catalyst-users setup`, role provisioning) is in
 [00 §3, step 2](../00-overview-and-runbook.md) and [50](../50-identity-users-mcp.md). With a hosted provider, skip
@@ -148,11 +157,14 @@ catalyst agent install copilot   # the hooks (and Copilot CLI's server) — reco
 catalyst agent status
 ```
 
-Expected output of the first:
+Expected output of the first (observed on 0.133.0, macOS):
 
 ```text
 /Users/you/Library/Application Support/Code/User/mcp.json: set servers.catalyst
 ```
+
+`catalyst agent install vscode` wires the MCP server only (`scripts/catalyst/agents.py` lists `vscode` among the
+MCP-only agents); the end-of-turn check and the session baseline come from the Copilot hooks (§12).
 
 ### 7.1 What it writes, exactly
 
@@ -210,7 +222,9 @@ catalyst init \
   --agent vscode
 ```
 
-If the project already has a `catalyst.toml`, do not run `init` again. All flags: [20 §7](../20-deploy-kernel.md);
+Since 0.132.0 this prints a proposal (providers and pull-request gates) and exits `3`; re-run it with `--yes` once you
+agree. For a one-person criterion without catalyst-users, use `--mode jōshi` instead of `--identity-issuer`
+([20 §2](../20-deploy-kernel.md)). If the project already has a `catalyst.toml`, do not run `init` again. All flags: [20 §7](../20-deploy-kernel.md);
 the judgment steps after it: [20 §8](../20-deploy-kernel.md).
 
 `--agent vscode` only records the agent. If you also want headless runs, record `copilot` instead (§13).
@@ -363,4 +377,4 @@ Reload the window afterwards. Backups (`*.before-catalyst`) stay. Projects and c
 | `no verified identity` | Provider down or login expired: §4, `catalyst identity login` |
 | Identity provider unreachable | In the catalyst-users checkout: `docker compose ps`, `docker compose logs keycloak`, the discovery URL of §4 |
 | A command is refused for lack of grants | `catalyst identity whoami`; ask a catalyst administrator, never bypass |
-| A command exits `3` | Assent gate: read the plan; `--yes` only after your yes |
+| A command exits `3` | Assent gate (`catalyst init` too, since 0.132.0): read the plan; `--yes` only after your yes |

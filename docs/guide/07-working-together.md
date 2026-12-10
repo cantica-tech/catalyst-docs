@@ -36,6 +36,17 @@ With git, the criterion repository's CI runs the same checks on every pull reque
 (or `share create --protect`) makes them required. Those are a shared criterion's real controls: who may merge, review,
 and the required check.
 
+The repository provider is chosen at install: GitHub, GitLab or Forgejo, a self-hosted server included, or plain git
+(`catalyst init --provider`, `--criterion-provider`, recorded in `catalyst.toml`; `catalyst setup --repository local`
+starts a Forgejo on this machine). `init` also proposes three **pull-request gates**, each on by default and each one
+that can be turned off:
+
+- **the criterion's own pull requests**: off, the criterion lands without them (`IAM/landing.json`);
+- **moves a merge proposes**: a merge on the product's main branch proposes, for each artifact its commits cite, the
+  move the module declares (a step `done`, a bug `Fixed`), for the artifact's owner to confirm or decline;
+- **merge checks**: `catalyst gate` fails a pull request whose commits break the block rules, such as a commit citing
+  nothing or citing work already finished. `catalyst gate --protect` makes it a required check on the main branch.
+
 ## When two versions diverge: reconciliation
 
 The agent never resolves a merge. When two people changed the same entity, or a change is disputed, the push stops

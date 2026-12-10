@@ -3,7 +3,7 @@ title: "90 — Next steps: the fleet's forward plan"
 classification: Public
 ---
 
-This chapter is the consolidated forward plan for the catalyst fleet, as of **2026-10-31** (kernel 0.119.2), refreshed on **2026-11-01** (kernel 0.121.0, SE 3.6.0, catalyst UI 0.73.0, catalyst-users 0.11.0): what the two fix rounds of those days finished is struck through (~~like this~~) with the release that did it, and what they left is added. It draws only on public sources:
+This chapter is the consolidated forward plan for the catalyst fleet, as of **2026-10-31** (kernel 0.119.2), refreshed on **2026-11-01** (kernel 0.121.0, SE 3.6.0, catalyst UI 0.73.0, catalyst-users 0.11.0) and on **2026-12-10** (kernel 0.133.0, SE 4.2.0, KBM 0.9.0, catalyst UI 0.86.0, catalyst-users 0.12.0, catalyst-mcp 0.5.0, catalyst-kb-engine 0.16.3): what was finished since is struck through (~~like this~~) with the release that did it, and what is left is added. The 2026-12-10 refresh re-checked each open item against the CHANGELOGs, the kernel roadmap and the code; the kernel's new features of 0.122.0–0.133.0 are in chapter [30](30-cli-catalyst.md). It draws only on public sources:
 
 - the open items in each repository's roadmap (`docs/roadmap.md`);
 - the decision records (`docs/decisions.md`) and design notes (`docs/design/`) that are decided but not fully built;
@@ -65,14 +65,14 @@ Each item gives its status, its horizon and a source. Sources use the same citat
 **Roadmap.** The kernel roadmap (`cantica-tech/catalyst:docs/roadmap.md`) runs from R0 to R7:
 
 - **R0 to R5 are done.**
-- **R6** (the engine's side of a UI) is mostly done; a handful of rows are still open.
+- **R6** (the engine's side of a UI) is done but one row: `--json` on the write verbs that still lack it.
 - **R7** (prove and release 1.0) is the remaining phase.
 
 Where the kernel roadmap stands:
 
 ```mermaid
 flowchart LR
-    R0["R0"] --> R1["R1"] --> R2["R2"] --> R3["R3"] --> R4["R4"] --> R5["R5"] --> R6["R6, a few rows open"] --> R7["R7, prove and release 1.0"]
+    R0["R0"] --> R1["R1"] --> R2["R2"] --> R3["R3"] --> R4["R4"] --> R5["R5"] --> R6["R6, one row open"] --> R7["R7, prove and release 1.0"]
     classDef done fill:#d4edda,stroke:#2e7d32,color:#1b5e20
     classDef part fill:#fff3cd,stroke:#b8860b,color:#5d4300
     classDef todo fill:#f8d7da,stroke:#b71c1c,color:#7f0000
@@ -84,7 +84,7 @@ flowchart LR
 The real work left is therefore:
 
 - **(a)** the human beta trial and the 1.0 declaration;
-- **(b)** a short list of engine features;
+- **(b)** `--json` on the write verbs that lack it;
 - **(c)** the visibility and editing designs that were decided on 2026-10-25 but are only partly built;
 - **(d)** release infrastructure: signing and feeds;
 - **(e)** a fair amount of documentation and CI hygiene.
@@ -102,7 +102,7 @@ The real work left is therefore:
 | **A newcomer's first traced change** (QUICKSTART steps 2–6) | Open | An outside human; a filled FEEDBACK.md | 1.0 | beta/QUICKSTART.md |
 | **Unrecorded-change detection flips from warning to error** | Built since 0.42.0. It flips when a deployment declares format 1.0. | Format 1.0 | 1.0 | docs/roadmap.md R7 |
 | **Legacy pointer and in-project criterion refused at format 1.0** | Built (0.94.0). | Format 1.0 | 1.0 | docs/roadmap.md R7 |
-| **First-class agents** (B2): `catalyst agent run` adapters for **Copilot** and **Gemini CLI**. `agent install` already wires all three. | Open | — | 1.0 | docs/decisions.md B2; docs/roadmap.md R5.5 |
+| ~~**First-class agents** (B2): `catalyst agent run` adapters for **Copilot** and **Gemini CLI**~~ | Done in 0.125.0 (REQ-000120): `agent run` reads both CLIs' JSON event streams; `agent install` wires all three (and, since 0.128.0, more agents) | — | — | CHANGELOG 0.125.0; docs/roadmap.md R7 |
 | **Signed releases from an org-owned feed**, and module signatures (R4.9 N4) | Open | Choosing the feed; key custody | 1.0 | docs/roadmap.md R7, R4.9 |
 | **Second module as a pilot**: KBM is the CI fixture. A real pilot is the R7 goal. | In progress | — | 1.0 | docs/roadmap.md R7 |
 | ~~Refresh the beta material for the post-R3 verbs (`share`, the home criterion)~~ | Done in 0.120.0 (`beta/TRIAL.md` on the current verbs) | — | — | CHANGELOG 0.120.0 |
@@ -121,23 +121,25 @@ flowchart TD
     newb --> tag
     flip1 --> tag["Tag 1.0"]
     flip2 --> tag
-    adapt["Copilot and Gemini CLI agent run adapters"] --> tag
+    adapt["Copilot and Gemini CLI agent run adapters, done in 0.125.0"] --> tag
     feed["Signed releases from an org-owned feed"] --> tag
     pilot["Second module as a real pilot"] --> tag
 ```
 
 ### 2.2 Engine items owed to a UI (R6)
 
-All of these are open (`docs/roadmap.md` §R6). They also unblock the Studio editor (§5.2).
+The kernel roadmap's R6 table (`docs/roadmap.md` §R6, re-checked 2026-12-10) marks all but one row done; the 2026-11-01
+edition of this chapter listed as open several rows that were already done. They also unblock the Studio editor
+(§5.2).
 
 | Item | Why it matters | Horizon |
 |---|---|---|
-| `check --json` names each finding's entity | The UI can then mark drift on the entity it belongs to. It is also a UI exit criterion: "Problems panel = `catalyst check`". | Next |
-| Coverage counts in `backlog` or `graph` (rules with targeting work, linked tests) | Studio coverage views | Next |
-| A run log kept by `agent run` (who, command, ok, usage, cost) | Run history and the cost meter | Next |
-| `analysis` and `module` verbs with `--json` | Host-run writes (decision W1) | Next |
-| A dry run of `module upgrade` | Safe upgrades from the UI | Next |
-| `--json` on every write verb that lacks it | W1 | Next |
+| ~~`check --json` names each finding's entity~~ | Done in 0.78.0 (REQ-000050) | — |
+| ~~Coverage counts in `backlog` or `graph`~~ | Done in 0.78.0 (REQ-000050): `backlog`'s `coverage` | — |
+| ~~A run log kept by `agent run`~~ | Done in 0.78.0 (REQ-000050): `agent runs` | — |
+| ~~`analysis` and `module` verbs with `--json`~~ | `module` verbs since 0.58.0–0.60.0; the analysis verbs that write, 0.125.0 (REQ-000121) | — |
+| ~~A dry run of `module upgrade`~~ | `module upgrade --plan --json` (0.58.0–0.60.0, R4.9) | — |
+| `--json` on every write verb that lacks it | W1: "the verbs exist; each needs `--json` output where it lacks one" | Next |
 | ~~*Stale row:* "a proposal path; rule typing field"~~ | Re-derived in 0.120.0. | — |
 
 How the open R6 items and the decided designs feed the Studio editor (§5.2):
@@ -145,9 +147,9 @@ How the open R6 items and the decided designs feed the Studio editor (§5.2):
 ```mermaid
 flowchart LR
     subgraph r6["R6 engine items"]
-        cj["check --json names the entity"]
-        wj["--json on write verbs, analysis, module"]
-        mu["module upgrade dry run"]
+        cj["check --json names the entity, done 0.78.0"]
+        wj["--json on the write verbs that lack it"]
+        mu["module upgrade --plan, done"]
     end
     subgraph des["Decided designs"]
         d31["31 later phases: workflowed edits, tags"]
@@ -175,7 +177,8 @@ flowchart LR
 | **19 Server** (decision A2: a multi-user server within about 6 months of 2026-10-07) | S1+S2 released (0.53.0, `catalyst serve`). Postgres is optional; the multi-user production story depends on 30/32/33. | Partly built | 1.0 or later | docs/design/19-server-design.md |
 | **Table rows as full entities** | Read a row's `Linked` column as links; `edit` and `history` for rows. | Open | Next | docs/results/2026-10-26-view-table-rows.md |
 | **R4.4 generated reference** | Phases after 0.101.0, including the ratchet on schema-less commands. | Mostly done | Later | docs/plans/r4-4-generated-reference.md |
-| **15 Agent adapters** | Thin user-level adapters for Copilot, Cursor, Codex and Gemini (MCP config plus hooks where supported). Claude Code is done. | Partly | 1.0 (Copilot, Gemini) | docs/design/15-agent-adapters-mcp.md |
+| **15 Agent adapters** | Thin user-level adapters for Copilot, Cursor, Codex and Gemini (MCP config plus hooks where supported). Claude Code is done; `agent run` reads Copilot CLI's and Gemini CLI's streams since 0.125.0, and `agent install` wires twelve more agents since 0.128.0. What is left of the design was not re-checked on 2026-12-10. | Partly | 1.0 | docs/design/15-agent-adapters-mcp.md; CHANGELOG 0.125.0, 0.128.0 |
+| **35 Providers, pull-request gates, criteria by part** (2026-11-22) | Repository providers and pull requests as gates built in 0.126.0 and 0.132.0 (REQ-000125: chosen at install, `catalyst setup`); how much of "criteria by part" is built was not checked | Partly built | Next | docs/design/35-providers-gates-parts.md; CHANGELOG 0.126.0, 0.132.0 |
 
 ### 2.4 Kernel features requested by other repositories
 
@@ -183,7 +186,7 @@ flowchart LR
 |---|---|---|---|---|
 | ~~`catalyst init` from an **installed runtime**, so no checkout is needed~~ | catalyst-mcp | Done in 0.120.0 (REQ-000106: every `catalyst.pyz` carries its kernel). catalyst-mcp still asks for `CATALYST_MCP_CATALYST_ROOT`; dropping it is catalyst-mcp's to do | — | CHANGELOG 0.120.0 |
 | **Signing for a verified HTTP caller**, which lifts catalyst-mcp's read-only-over-HTTP rule | catalyst-mcp | Open | Later | cantica-tech/catalyst-mcp:docs/design.md |
-| ~~A batch `view`~~ (several IDs in one process) | kb-engine | Done in 0.120.0 (REQ-000105); the engine's reader is to use it | Next (engine) | CHANGELOG 0.120.0 |
+| ~~A batch `view`~~ (several IDs in one process) | kb-engine | Done in 0.120.0 (REQ-000105); the engine's reader is to use it (at 0.16.3 it still runs one `view` per entity) | Next (engine) | CHANGELOG 0.120.0 |
 | A one-line brand footer in the CLI, product-agnostic | catalyst-ui | Open | Later | cantica-tech/catalyst-ui:docs/design/25-brand-spike.md §5 item 9 |
 
 Who asks the kernel for what:
@@ -191,7 +194,7 @@ Who asks the kernel for what:
 ```mermaid
 flowchart LR
     mcp["catalyst-mcp"] -->|"signing for a verified HTTP caller"| k["Kernel"]
-    eng["catalyst-kb-engine"] -->|"identity status agreeing with whoami"| k
+    eng["catalyst-kb-engine"] -->|"identity status agreeing with whoami, done 0.122.0"| k
     ui["catalyst-ui"] -->|"CLI footer"| k
     ui -->|"R6 json items"| k
 ```
@@ -210,11 +213,12 @@ All five were done in kernel 0.120.0:
 
 | Item | Status | Horizon | Source |
 |---|---|---|---|
-| One create command per entity type | Open | Next | the fix round of 2026-11-01 |
-| `identity status` agreeing with `whoami` (it can say logged in while the system account signs) | Open | Now | same; [80 §1.3.9](80-oddities.md) |
-| The release steps journal `SYNCHRONIZE.md` (missed in 0.120.0 and 0.121.0) | Open | Now | same |
-| Retire the `fw-PLUGINS` rules (the plugin system left in 0.72.0) | Open | Next | same |
-| The flaky journal-shards concurrency test on Windows | Open | Next | same; [80 §1.2.1](80-oddities.md) |
+| ~~One create command per entity type~~ | Done in 0.122.0 (REQ-000113: a module's `created_by`), 0.124.0 (`created_by_exclusive`) | — | CHANGELOG 0.122.0, 0.124.0 |
+| ~~`identity status` agreeing with `whoami`~~ | Done in 0.122.0 (BUG-000059: `session`) and 0.123.0 (`verified`, asked of the provider) | — | CHANGELOG 0.122.0, 0.123.0; [80 §1.3.9](80-oddities.md) |
+| ~~The release steps journal `SYNCHRONIZE.md`~~ | Done in 0.122.0 (BUG-000060) and 0.123.0 (`task release` writes the generated sections) | — | CHANGELOG 0.122.0, 0.123.0 |
+| ~~Retire the `fw-PLUGINS` rules~~ | Done in 0.122.0 (retired in place) | — | CHANGELOG 0.122.0 |
+| ~~The flaky journal-shards concurrency test on Windows~~ | Done in 0.122.0 (BUG-000061: stamped under the journal lock) | — | CHANGELOG 0.122.0; [80 §1.2.1](80-oddities.md) |
+| Bump the KBM fixture in `tests.yml` (0.6.1, while KBM is 0.9.0) | Open | Next | .github/workflows/tests.yml |
 | Optional template upgrades that `migrate` offers in each deployment | Offered, not taken | Later | same |
 | Verify live: the password and shared logins against a real Keycloak; `claude -p "/catalyst:<cmd>"` resolving the MCP prompt; `${CATALYST_HOME}` in the Claude Code plugin's arguments | Not verified | Now | the fix round of 2026-10-31 |
 
@@ -228,8 +232,8 @@ All five were done in kernel 0.120.0:
 | ~~Delete or gitignore the in-repo release copies under `catalyst/module(s)/`~~ | Done in 3.5.0 (34 zips removed; kernel 0.121.0 writes none) | — | commit `85beef4` |
 | ~~Drop the dead `Taskfile.module.yml`; name `REQ.Feature`'s back-reference `Requirement(s)`~~ | Done in 3.5.0 | — | commits `5865ab2`, `cc6872a` |
 | ~~A roadmap row Done when every linked feature and requirement is closed~~ | Done in 3.6.0 | — | commit `e43c912` |
-| Re-sync `.standards/` to v0.1.2 (the copy says v0.1.1) | Open | Now | .standards/VERSION |
-| Add tests or a scratch-deployment job to its own CI (today: lint only) | Idea | Later | .github/workflows |
+| Re-sync `.standards/` to v0.1.2 (the copy says v0.1.1, checked 2026-12-10) | Open | Now | .standards/VERSION |
+| Add tests or a scratch-deployment job to its own CI (today: lint and, since 4.0.0, the roles audit) | Idea | Later | .github/workflows |
 | Roadmap rows with dates and an assignee (B9), already in 3.4.0; the Studio's Gantt view consumes them | Done in module | — | cantica-tech/catalyst:docs/decisions.md B9 |
 
 ## 4. KBM — cantica-tech/catalyst-knowledge-base
@@ -241,6 +245,8 @@ All five were done in kernel 0.120.0:
 | ~~A development branch~~ | Done 2026-11-01: `development` is the default, `main` takes it by PR | — | branches |
 | ~~Remove the committed release zips~~ | Done 2026-11-01 (the old `cantica-knowledge-base` 0.1.0 too; `catalyst/` ignored) | — | commits `4013032`, `b16c780` |
 | Be a real pilot (R7) | In progress | 1.0 | cantica-tech/catalyst:docs/roadmap.md R7 |
+| ~~Declare the module's own role~~ | Done in 0.9.0 (Knowledge Curator, under kernel 0.130.0's role ownership; the install workflow runs `catalyst module audit`) | — | commit `f4078be` |
+| Say the kernel floor of 0.9.0 (0.130.0) in the README, which still says 0.107.0 | Open | Now | README.md; module.yaml |
 
 ## 5. catalyst-ui — cantica-tech/catalyst-ui
 
@@ -251,15 +257,17 @@ All five were done in kernel 0.120.0:
 | ~~Fix the stale README and desktop.md~~ | Done 2026-10-31 | README.md; docs/desktop.md |
 | ~~Align Node: `.nvmrc` says 20, CI runs 24~~ | Done in 0.70.0 (Node 24 everywhere) | .nvmrc |
 | ~~Release the desktop kernel bump with `task release:vsix:publish` as part of it~~ | Done: 0.70.0 (kernel 0.120.0), 0.71.0 (kernel 0.121.0), 0.72.0, 0.73.0, each `.vsix` in the distribution repository the same day; `task release:checklist` lists the steps | Taskfile.yml |
-| Re-sync `.standards/` to v0.1.2 (the copy says v0.1.1) | Open | .standards/VERSION |
-| The VS Code Marketplace stopped at 0.66.0 (0.69.0 was refused as "already exists"); publishing is the owner's call | Owner decision | Taskfile.yml |
+| Re-sync `.standards/` to v0.1.2 (the copy says v0.1.1, checked 2026-12-10) | Open | .standards/VERSION |
+| ~~The VS Code Marketplace stopped at 0.66.0~~ | Done: the listing carries 0.86.0 (2026-12-10), published by signing in with an Entra app (PATs retired 2026-12-01); a publish stays the owner's call | Taskfile.yml |
+| ~~Release the paired kernels 0.122.0–0.133.0 with the `.vsix` in the distribution repository~~ | Done: 0.74.0–0.86.0, each `.vsix` in the distribution repository | cantica-tech/cantica-tech:catalyst/vsix/ |
+| Refresh the extension's Marketplace README (it stops at 0.73.0's features) and design 27's status line ("not implemented", built in 0.82.0–0.83.0) | Open | packages/catalyst-host-vscode/README.md; docs/design/27-tree-context-menus.md |
 | Keep or rename the command `catalyst.configureCriterion`, titled "Set Criterion Repo…" since 0.72.0 | Owner decision | packages/catalyst-host-vscode/package.json |
 
 ### 5.2 Next
 
 | Item | Status | Gated on | Source |
 |---|---|---|---|
-| **Design 26, the Studio editor**: a form made from each type's definition, **New…**, **Retire**, **Request change** (a proposal routed by workflow, with a banner on the entity); batch editing for admins only. The host allow-list gains `new`, `propose`, field edits and `try`. | Decided 2026-10-25; not built (only the forewarning panel shipped, 0.65.x) | Kernel design 31's later phases, design 30's open points, and the R6 `--json` items (§2.2) | docs/design/26-studio-editing.md |
+| **Design 26, the Studio editor**: a form made from each type's definition, **New…**, **Retire**, **Request change** (a proposal routed by workflow, with a banner on the entity); batch editing for admins only. The host allow-list gains `new`, `propose`, field edits and `try`. | Decided 2026-10-25; the Studio's form editor not built (only the forewarning panel shipped, 0.65.x). In VS Code, the tree's context menus (0.82.0–0.83.0, design 27) create, edit, rename, link and move entities through the allow-list's `new`, `edit`, `rename`, `link`/`unlink` and `status-set`; `propose` is still not in it | Kernel design 31's later phases, design 30's open points, and the R6 `--json` items (§2.2) | docs/design/26-studio-editing.md |
 | **Signed desktop app** | Packaging done, signing not set up | An Apple Developer ID `.p12` plus notarization and an App Store Connect key; Azure Artifact Signing with identity validation and a federated credential on environment `release` | docs/desktop.md |
 | **Desktop auto-update**: Azure Blob vs GitHub Releases | Undecided | A choice of feed | docs/desktop.md |
 | `.deb` maintainer address | Open | — | docs/desktop.md |
@@ -302,7 +310,8 @@ flowchart LR
 | Item | Status | Horizon | Source |
 |---|---|---|---|
 | ~~Adopt the standards workflow, `.standards/` checks and pyright in CI~~ | Done in 0.11.0 (ruff pinned at 0.16.10) | — | .github/workflows/standards.yml |
-| The password command on Windows: a POSIX-style split loses an unquoted interpreter path's backslashes | Open (a bug to file and fix) | Now | the fix round of 2026-10-31 |
+| ~~The password command on Windows~~ | Done in 0.11.1 (BUG-000051: split by the platform's rules) | — | CHANGELOG 0.11.1 |
+| ~~Role provisioning by owner; a criterion's role groups; a server deploy bundle~~ | Done in 0.12.0 (REQ-000017: `roles provision --exact`, `--criterion`, `deploy bundle`) | — | CHANGELOG 0.12.0 |
 | Stage two: integrate the stdlib core into catalyst's single-file CLI | Done: vendored via `scripts/vendor_identity.py`, at 0.11.0 since kernel 0.120.0, with one login shared by both | — | README.md; cantica-tech/catalyst:CHANGELOG 0.120.0 |
 | Onboarding open points: where the onboarding JSON lives (proposed: nowhere persistent); provider forms beyond Keycloak's schema | Open | Next | docs/onboarding.md |
 | Branch protection for private criteria: on a paid plan or when a second writer joins | Waiting on the organisation's plan | Later | cantica-tech/catalyst:docs/results/2026-10-23-catalyst-users.md |
@@ -315,8 +324,9 @@ flowchart LR
 |---|---|---|---|
 | ~~Merge development to main~~ | Done 2026-10-31 (0.4.1) | — | git |
 | ~~Fix the stale lines in docs/design.md (steps 2 and 5)~~ | Done in 0.4.1 | — | docs/design.md |
-| Move to catalyst-users 0.11.0 (it pins 0.10.0 since 0.4.1) | Open | Now | pyproject.toml |
-| Remove the need for a catalyst checkout | The kernel side is done (0.120.0: `init` from the launcher); drop `CATALYST_MCP_CATALYST_ROOT` | Next | README.md |
+| ~~Move to catalyst-users 0.11.0~~ | Done in 0.4.2; 0.12.0 is out, not needed by any tool | — | CHANGELOG 0.4.2; pyproject.toml |
+| ~~`create_criterion` under kernel 0.132.0's proposing `init`~~ | Done in 0.5.0 (`init --yes`; needs catalyst ≥ 0.132.0) | — | CHANGELOG 0.5.0 |
+| Remove the need for a catalyst checkout | The kernel side is done (0.120.0: `init` from the launcher); `CATALYST_MCP_CATALYST_ROOT` is still required at 0.5.0 | Next | README.md |
 | Lift read-only over HTTP | Waits on kernel signing for HTTP callers | Later | docs/design.md |
 | Knowledge-base server ("to be detailed"): signed change entries carrying iss/sub, one server per realm with spaces and group-based access, a service reading served journals (`GET journal?since=`), optional JWS detached signatures | Design only | Later | docs/design.md |
 | Criterion schema beyond v1 (`naming.max_length`, `branches`) | Later | Later | docs/design.md |
@@ -328,8 +338,8 @@ flowchart LR
 | Merge development to main | Done 2026-10-31 (PR #16, release 0.16.1) | — | git |
 | **The 7 search misses** (recall 0.865@10): better rule titles in the words people ask with, or a synonym glossary; a larger expansion model is untried | Open; content work, not engine work | Next | cantica-tech/catalyst:docs/results/2026-10-30-search-query-expansion.md |
 | Live check of `serve` with the API client's secret: a realm token is answered and a foreign token refused | Open | Now | cantica-tech/catalyst:docs/results/2026-10-26-catalyst-docs-phase-6.md |
-| Speed up full reads (about 2.5 min) | The kernel's batch `view` exists (0.120.0); the engine is to use it | Next | docs/catalyst-docs-progress.md |
-| Move to catalyst-users 0.11.0 (it pins 0.10.0 since 0.16.1) | Open | Now | pyproject.toml |
+| Speed up full reads (about 2.5 min) | The kernel's batch `view` exists (0.120.0); the engine is to use it (not yet at 0.16.3) | Next | docs/catalyst-docs-progress.md |
+| ~~Move to catalyst-users 0.11.0~~ | Done in 0.16.2 (0.11.0), then 0.16.3 (0.11.1) | — | pyproject.toml |
 | The integration test needs `--identity-issuer` | Open | Next | the fix round of 2026-11-01 |
 | Align ruff with the standard | Done 2026-10-31: `ruff==0.16.10` pinned and run by CI (0.16.1) | — | pyproject.toml |
 | `serve` takes `localhost` and `127.0.0.1` as one loopback host | Done 2026-10-31 (0.16.1) | — | README |
@@ -373,7 +383,9 @@ What a switch costs:
 | ~~Bump `pages.yml` to engine 0.16.0; SHA-pin the actions~~ | Done 2026-10-31: engine 0.16.1 (site checked identical), every action by SHA, uv and MkDocs pinned | — | .github/workflows/pages.yml |
 | ~~Lint CI~~ | Done 2026-10-31: the standards workflow (Markdown, YAML, workflows) | — | .github/workflows/standards.yml |
 | ~~Re-verify guide pages 06–07~~ | Done 2026-10-31 | — | docs/guide/ |
-| ~~Refresh this manual for kernels 0.120.0–0.121.0, SE 3.6.0, catalyst UI 0.73.0~~ | Done 2026-11-01 (this edition) | — | docs/guide/manual/ |
+| ~~Refresh this manual for kernels 0.120.0–0.121.0, SE 3.6.0, catalyst UI 0.73.0~~ | Done 2026-11-01 | — | docs/guide/manual/ |
+| ~~Refresh this manual for kernel 0.133.0, SE 4.2.0, KBM 0.9.0, catalyst UI 0.86.0~~ | Done 2026-12-10 (this edition) | — | docs/guide/manual/ |
+| Move `pages.yml` to engine 0.16.3 (it pins 0.16.1; nothing the site build runs changed) and the deployment to kernel 0.133.0 (it is at 0.130.0) | Open, optional | Now | .github/workflows/pages.yml; catalyst.toml |
 | Reference fixtures: a source's import should name what it draws on, or repos opt fixtures out (the UI did, via `.catalystignore`) | Partly done | Later | cantica-tech/catalyst:docs/results/2026-10-26-catalyst-docs-phase-6.md |
 
 ## 10. Distribution repo and release infrastructure
@@ -383,7 +395,7 @@ What a switch costs:
 | ~~Make `task release:vsix:publish` part of every UI release~~ | Done: step 5 of `task release:checklist` (catalyst UI 0.71.0) | — | cantica-tech/catalyst-ui:Taskfile.yml |
 | ~~Module releases leave the module repositories~~ | Done in kernel 0.121.0: the distribution repository is their only home | — | cantica-tech/catalyst:CHANGELOG 0.121.0 |
 | Refresh `catalyst/example/` (tempconv) to the `catalyst.toml`-only model and current `init` flags | Stale | Later | cantica-tech/cantica-tech:catalyst/example |
-| Repo growth (`.git` about 106 MB): move binaries to release assets? | Open question | Later | repo |
+| Repo growth (`.git` about 106 MB on 2026-11-01, and more each release: 122 kernels, 64 `.vsix` at 2026-12-10): move binaries to release assets? | Open question | Later | repo |
 | Signed releases and an org-owned feed (shared with kernel R7) | Open | 1.0 | cantica-tech/catalyst:docs/roadmap.md R7 |
 | Whether catalyst-users, catalyst-mcp and catalyst-kb-engine are distributed here | Open question | Later | repo |
 
@@ -427,10 +439,10 @@ The phases and what each waits on:
 flowchart TD
     A1["A1 Merge chore-only branches (done)"] --> A2["A2 Fix drift (done, except UI and SE .standards)"]
     A2 --> B3["B3 UI releases with the vsix published (done, 0.70 to 0.73)"]
-    A2 --> A0["A0 Next kernel round: identity status, SYNCHRONIZE.md,<br/>fw-PLUGINS, flaky test, one create per type"]
-    A2 --> U0["U0 catalyst-users 0.11.0 in catalyst-mcp and kb-engine"]
-    A2 --> C4["C4 check --json, --json on writes, upgrade dry run"]
-    C4 --> C5["C5 agent run log, coverage counts"]
+    A2 --> A0["A0 Next kernel round (done, 0.122.0 and 0.123.0)"]
+    A2 --> U0["U0 catalyst-users 0.11.x in catalyst-mcp and kb-engine (done)"]
+    A2 --> C4["C4 --json on the write verbs that lack it"]
+    C4 --> C5["C5 agent run log, coverage counts (done, 0.78.0)"]
     C4 --> C7["C7 Table rows as entities"]
     C7 --> D8["D8 Designs 31, 30, 32 phase 5"]
     D8 --> D9["D9 Design 33 phases 3 and 4, a real landing"]
@@ -439,7 +451,7 @@ flowchart TD
     D9 --> D10
     A2 --> E11["E11 Refresh beta, trial, newcomer test"]
     E11 --> E14["E14 Declare format 1.0, tag 1.0"]
-    E12["E12 Copilot and Gemini adapters"] --> E14
+    E12["E12 Copilot and Gemini adapters (done, 0.125.0)"] --> E14
     E13["E13 Release feed and signing"] --> E14
 ```
 
@@ -447,17 +459,18 @@ flowchart TD
 
 1. ~~Merge the chore-only development branches into main (catalyst-mcp, kb-engine, catalyst-docs).~~ Done.
 2. ~~Fix the drift~~ — done: `.standards` v0.1.2 in catalyst, Node 24, ruff pins, `docs/adr` statuses, PARKING.md, the R6 row, the UI README and desktop.md, the catalyst-mcp design steps, KBM's §6. Left: `.standards` in catalyst-ui and SE.
-3. **The next kernel round** (§2.6): `identity status` agreeing with `whoami`, `SYNCHRONIZE.md` journaled by the release steps, the `fw-PLUGINS` rules retired, the flaky test, one create command per type.
-4. **catalyst-users 0.11.0** in catalyst-mcp and catalyst-kb-engine; the Windows password command in catalyst-users.
+3. ~~**The next kernel round** (§2.6): `identity status` agreeing with `whoami`, `SYNCHRONIZE.md` journaled by the release steps, the `fw-PLUGINS` rules retired, the flaky test, one create command per type.~~ Done in 0.122.0–0.124.0. Left: the KBM fixture at 0.6.1.
+4. ~~**catalyst-users 0.11.0** in catalyst-mcp and catalyst-kb-engine; the Windows password command in catalyst-users.~~ Done: catalyst-mcp 0.4.2, catalyst-kb-engine 0.16.2/0.16.3, catalyst-users 0.11.1.
+5. Left from hygiene: `.standards` v0.1.2 in catalyst-ui and SE; KBM's README kernel floor; design 27's status line and the extension's README; catalyst-docs' `pages.yml` engine pin and deployment kernel.
 
 **Phase B — the next UI release.**
 
-- ~~Release the next UI version with `release:vsix:publish` as part of the release.~~ Done four times (0.70.0–0.73.0); `task release:checklist` keeps it so.
+- ~~Release the next UI version with `release:vsix:publish` as part of the release.~~ Done for every release, 0.70.0–0.86.0; `task release:checklist` keeps it so.
 
 **Phase C — engine items owed to the UI.** One kernel release each.
 
-- **4.** `check --json` with the entity, then `--json` on the write verbs and on `analysis`/`module`, then a `module upgrade` dry run.
-- **5.** A run log kept by `agent run`; coverage counts.
+- **4.** ~~`check --json` with the entity~~ (0.78.0), then `--json` on the write verbs that lack it (~~`analysis`~~ 0.125.0, ~~`module`~~ and ~~a `module upgrade` dry run~~ since 0.58.0–0.60.0).
+- ~~**5.** A run log kept by `agent run`; coverage counts.~~ Done in 0.78.0 (REQ-000050).
 - ~~**6.** `init` from an installed runtime, which unblocks catalyst-mcp.~~ Done in 0.120.0.
 - **7.** Table rows: links from `Linked`, then `edit` and `history` on rows.
 
@@ -470,7 +483,7 @@ flowchart TD
 **Phase E — 1.0 readiness.** In parallel; gated on people and keys.
 
 - **11.** ~~Refresh `beta/` for the post-R3 verbs~~ (done in 0.120.0). Start the **multi-user trial**: the owner plus at least one human, 4 weeks. Measure the newcomer's first traced change with an outside newcomer.
-- **12.** Copilot and Gemini CLI `agent run` adapters (B2).
+- ~~**12.** Copilot and Gemini CLI `agent run` adapters (B2).~~ Done in 0.125.0 (REQ-000120).
 - **13.** The release feed plus signing: kernel and modules (R7, R4.9 N4), desktop signing and auto-update.
 - **14.** After a clean trial: **declare format 1.0**. That flips the manual-change detection and legacy pointers to errors. Then tag 1.0.
 
@@ -481,4 +494,4 @@ flowchart TD
 - ~~CI for KBM and catalyst-docs~~ (done);
 - the brand chain, once counsel is chosen;
 - ~~the SE repo cleanup~~ (done in 3.5.0);
-- the Marketplace, if the owner decides to publish (it stopped at 0.66.0).
+- ~~the Marketplace, if the owner decides to publish (it stopped at 0.66.0)~~ (0.86.0 published, 2026-12-10).

@@ -18,7 +18,10 @@ A knowledge base lives in a criterion as three types:
 - **`KBUILD-`, a build**: its version, its target, its ceiling, its embedding model, where it is kept, and how it was
   verified.
 
-KBM runs alone in a criterion (catalyst-docs does) or beside any other module.
+KBM runs alone in a criterion (catalyst-docs does) or beside any other module. Since KBM 0.9.0 it declares its own
+role, the **Knowledge Curator**, who decides what goes into a knowledge base and at what classification, and runs its
+commands (`/kb-setup`, `/kb-import`, `/kb-classify`, `/kb-build`, `/kb-refresh`, `/kb-audit`). A knowledge base is
+created only through `/kb-setup`, and a build only through `/kb-build`.
 
 ## Onboarding: four decisions
 

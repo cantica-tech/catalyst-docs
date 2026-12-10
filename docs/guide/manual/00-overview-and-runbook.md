@@ -5,15 +5,31 @@ classification: Public
 
 This manual is the technical companion of the guide. The guide explains what catalyst is; this manual is for the
 engineer who installs, operates and releases every part of it from nothing. It describes the fleet as it stands on
-2026-11-01: kernel **0.121.0**, software-engineering module **3.6.0**, knowledge-base module **0.6.1**, catalyst-users
-**0.11.0**, catalyst-mcp **0.4.1**, catalyst-kb-engine **0.16.1**, Catalyst Studio (catalyst-ui) **0.73.0**.
+2026-12-10: kernel **0.133.0**, software-engineering module **4.2.0**, knowledge-base module **0.9.0**, catalyst-users
+**0.12.0**, catalyst-mcp **0.5.0**, catalyst-kb-engine **0.16.3**, catalyst-kb-container **0.16.3**, Catalyst Studio
+(catalyst-ui: VS Code extension and desktop app) **0.86.0**.
 
-What changed since the 2026-10-31 edition, in one place: kernel 0.120.0 re-vendors the identity core from
-catalyst-users 0.11.0 (`identity login --password`, one `identity.json` shape, one login shared with catalyst-users)
-and fixes ten CLI defects (BUG-000047…056); kernel 0.121.0 gives "no deployment" its own exit code **4**, adds
-`id next --peek` and publishes module releases only to the distribution repository; SE 3.5.0 and 3.6.0 drop the
-module's Taskfile and committed zips and derive a roadmap row's Done; KBM moved to `development` → `main`; Catalyst
-Studio 0.70.0–0.73.0 runs on Node 24 and gained the Users panel's log-in button, Search Items and Close/Reopen Bug.
+What changed since the 2026-11-01 edition, in one place (kernel 0.122.0 to 0.133.0, `cantica-tech/catalyst:CHANGELOG.md`):
+
+- **Hand-made source changes** (0.126.0): the commit hook writes catalyst's signals into each source commit's message
+  as trailers (`Catalyst-Note`, `-Warning`, `-Break`) and needs no ID or `chore:` any more; `catalyst monitor
+  --branch <b>` onboards those commits into the journal; `catalyst signal` settles what they carry; a rule grant
+  (`/rule`) decides rules.
+- **Single-user mode** (0.126.0): `init --mode` makes a criterion whose one person, the jōshi, is verified by the
+  operating system, with no catalyst-users.
+- **Repository providers and pull-request gates** (0.126.0 to 0.132.0): GitHub, GitLab and Forgejo behind one
+  interface, `catalyst gate`, and `catalyst setup` (a local Forgejo in Docker on request). Since 0.132.0 `catalyst
+  init` **proposes before it installs**: without `--yes` it prints the providers and the three gates and exits `3`.
+- **Roles belong to their owner** (0.130.0): the kernel keeps six overarching roles, each module declares its own;
+  `catalyst role document` prints what to provision.
+- **Module guides** (0.129.0), **`catalyst identity start`** (0.127.0), `.criterion/` paths rewritten to the
+  criterion's place by `catalyst migrate` (0.128.0), **seventeen more agents** wired by `catalyst agent install`
+  (0.128.0), and workflow guards gaining `subsections_have` and a ` since <YYYY-MM-DD>` suffix (0.133.0).
+- SE 3.7.0 to 4.2.0 follow these (one creating command per type, default pull-request gates, the
+  `instruction-files` guide, its own six roles, tests per functional requirement); KBM 0.7.0 to 0.9.0 makes creating a
+  knowledge base or a build the Knowledge Curator's. catalyst-users 0.12.0 adds `roles provision --exact` and
+  `--criterion`; catalyst-mcp 0.5.0 passes `init --yes` and so needs kernel 0.132.0 or later.
+
 Each chapter says where.
 
 Every chapter cites its sources as `cantica-tech/<repository>:<path>`, so a statement can be checked against the code.
@@ -32,16 +48,17 @@ Where a chapter says "not verified", the behaviour was read from the code but no
 
 | Repository | What it is | Language | Branches and tags | Governed by catalyst |
 |---|---|---|---|---|
-| `cantica-tech/catalyst` | The kernel: the `catalyst` CLI (`dist/catalyst.pyz`), the framework texts (`framework/kernel/`), the agent adapters (`agents/`), the MCP server (`catalyst mcp`) | Python ≥ 3.11 | `development` → `main` → `release`; tags `X.Y.Z` (older ones `vX.Y.Z`) | yes, module SE |
-| `cantica-tech/catalyst-software-engineering` | Process module **SE**: requirements, steps, bugs, features, tests, decisions, roadmap | Markdown + YAML (+ UI `.tsx`) | `development` → `main`; tags on `main` | no |
-| `cantica-tech/catalyst-knowledge-base` | Process module **KBM**: knowledge bases, sources, builds, classification | Markdown + YAML | `development` (default) → `main`; tags on `main` | yes, module SE |
-| `cantica-tech/catalyst-users` | CLI facade to an identity provider (Keycloak built in), the system account, roles and groups; the local Keycloak (`compose.yaml`) | Python | `development` → `main`; tags | yes, SE + KBM |
-| `cantica-tech/catalyst-mcp` | MCP server over the catalyst CLI and catalyst-users; deny-by-default, one group per criterion | Python | `development` → `main` | yes, SE |
+| `cantica-tech/catalyst` | The kernel: the `catalyst` CLI (`dist/catalyst.pyz`), the framework texts (`framework/kernel/`), the agent entries and plugin (`agents/`), the MCP server (`catalyst mcp`) | Python ≥ 3.11 | `development` → `main` → `release`; tags `X.Y.Z` (older ones `vX.Y.Z`) | yes, module SE |
+| `cantica-tech/catalyst-software-engineering` | Process module **SE**: requirements, steps, bugs, features, tests, decisions, roadmap; its six roles and the `instruction-files` guide | Markdown + YAML (+ UI `.tsx`) | `development` → `main`; tags on `main` | no |
+| `cantica-tech/catalyst-knowledge-base` | Process module **KBM**: knowledge bases, sources, builds, classification; the Knowledge Curator role | Markdown + YAML | `development` → `main`; tags on `main` | yes, module SE |
+| `cantica-tech/catalyst-users` | CLI facade to an identity provider (Keycloak built in), the system account, roles and groups; the local Keycloak (`compose.yaml`); a server deploy kit (`deploy bundle`, 0.12.0) | Python | `development` → `main`; tags | yes, SE + KBM |
+| `cantica-tech/catalyst-mcp` | MCP server over the catalyst CLI and catalyst-users; deny-by-default, one group per criterion | Python | `development` → `main`; tags | yes, SE |
 | `cantica-tech/catalyst-kb-engine` | The knowledge-base build engine (Pydantic AI): reads sources, builds folders and vector builds (`kbm-build/1`), search, MCP search, site generation | Python | `development` → `main`; tags | yes, SE |
+| `cantica-tech/catalyst-kb-container` | A bundle to build a knowledge base and vector database from several git repositories on Linux, embeddings and search through GitHub Copilot (no Ollama), on the host or in a container; it carries catalyst-kb-engine 0.16.3 offline, and catalyst kernel 0.122.0 with KBM 0.7.0 | Python, shell | — (not checked) | yes, SE |
 | `cantica-tech/catalyst-docs` | catalyst's documentation as a knowledge base: the guide, this manual, the public site on GitHub Pages and its vector database | Markdown, MkDocs | `development` → `main` | yes, KBM |
 | `cantica-tech/catalyst-ui` | **Catalyst Studio**: VS Code extension, desktop app (Electron), the Studio SPA, the core runtime | TypeScript, Node ≥ 24 | `development` → `main` → `release`; tags `X.Y.Z` | yes, SE |
 | `cantica-tech/standards` | Shared code standards and the shared lint workflow (pinned ruff, eslint) | — | tags | — |
-| `cantica-tech/cantica-tech` | The distribution repository: released kernel zips and `catalyst.pyz` (`catalyst/kernel/v<ver>/`), module zips (`catalyst/modules/`, the only place a module release lives since kernel 0.121.0), VS Code `.vsix` (`catalyst/vsix/`) | — | `main` | — |
+| `cantica-tech/cantica-tech` | The distribution repository: released kernel zips and `catalyst.pyz` (`catalyst/kernel/v<ver>/`, up to v0.133.0), module zips (`catalyst/modules/`, the only place a module release lives since kernel 0.121.0; SE up to v4.2.0, KBM up to v0.9.0), VS Code `.vsix` (`catalyst/vsix/`, up to v0.86.0) | — | `main` | — |
 
 Each governed project's **criterion** — its rules, artifacts and journal — lives outside the project, at
 `$HOME/.catalyst/projects/<name>/criterion`, and is shared through its own private git repository, on the branch
@@ -77,18 +94,19 @@ flowchart TB
   end
 
   subgraph Kernel["catalyst kernel"]
-    CLI["catalyst.pyz<br/>identity core vendored from catalyst-users 0.11.0"]
+    CLI["catalyst.pyz<br/>identity core vendored from catalyst-users 0.12.0"]
   end
 
   MCPS["catalyst-mcp<br/>tools, gate by role and group"]
 
   subgraph Modules["Modules composed into each criterion"]
-    SE["SE module 3.6.0"]
-    KBM["KBM module 0.6.1"]
+    SE["SE module 4.2.0"]
+    KBM["KBM module 0.9.0"]
   end
 
   subgraph KBStack["Knowledge-base stack"]
     Engine["catalyst-kb-engine"]
+    Container["catalyst-kb-container<br/>Copilot embeddings, Linux"]
     Ollama["Ollama<br/>nomic-embed-text"]
     Docs["catalyst-docs<br/>GitHub Pages"]
   end
@@ -96,6 +114,7 @@ flowchart TB
   subgraph Clients["Clients"]
     Studio["Catalyst Studio<br/>VS Code, desktop"]
     Claude["Claude Code<br/>MCP server, Stop and SessionStart hooks"]
+    Others["17 other agents<br/>catalyst agent install"]
   end
 
   KC -- "OIDC: every signature is a verified identity" --> Users
@@ -109,6 +128,8 @@ flowchart TB
   Engine -- "site, vectors" --> Docs
   CLI --> Studio
   CLI --> Claude
+  CLI --> Others
+  Container -- "bundles, offline" --> Engine
   Users -- "Users panel" --> Studio
 ```
 
@@ -117,8 +138,11 @@ Hard dependencies, in the order they bite:
 1. **Every write needs a verified identity.** `catalyst init` and every command that journals refuse to run without
    either a logged-in person or the machine's system account, both verified against the identity provider. So
    Keycloak (or another provider) comes before any deployment. If it is down, writes fail; there is no offline
-   signing. See [50 §4](50-identity-users-mcp.md) and [10 §12](10-architecture-kernel.md).
-2. **A module is required at install** (or `--no-module`, adding one later). SE needs kernel ≥ 0.83.0, KBM ≥ 0.107.0.
+   signing. The one exception, since kernel 0.126.0, is a single-user criterion (`init --mode`), whose jōshi is
+   verified by the operating system and needs no provider. See [50 §4](50-identity-users-mcp.md) and
+   [10 §12](10-architecture-kernel.md).
+2. **A module is required at install** (or `--no-module`, adding one later). SE 4.2.0 needs kernel ≥ 0.133.0, KBM
+   0.9.0 needs ≥ 0.130.0 (`kernel_version` in each `module.yaml`); catalyst-mcp 0.5.0 needs kernel ≥ 0.132.0.
 3. **The Studio needs a kernel** ≥ 0.54.0 (≥ 0.64.0 for the Studio views), the criterion readied with `catalyst open`,
    and catalyst-users ≥ 0.9.0 for the Users panel and the password login.
 4. **catalyst-kb-engine needs** the catalyst CLI for anything it records, KBM in the knowledge base's criterion, and
@@ -130,9 +154,10 @@ The same five dependencies, with the minimum versions, as a graph (an arrow read
 
 ```mermaid
 flowchart LR
-  IdP["Identity provider<br/>(Keycloak)"] -- "1. every write" --> Writes["init and every journaling command"]
-  K83["kernel ≥ 0.83.0"] -- "2." --> SEm["SE module"]
-  K107["kernel ≥ 0.107.0"] -- "2." --> KBMm["KBM module"]
+  IdP["Identity provider<br/>(Keycloak)"] -- "1. every write<br/>(not single-user)" --> Writes["init and every journaling command"]
+  K83["kernel ≥ 0.133.0"] -- "2." --> SEm["SE module 4.2.0"]
+  K107["kernel ≥ 0.130.0"] -- "2." --> KBMm["KBM module 0.9.0"]
+  K132["kernel ≥ 0.132.0"] -- "2." --> MCPm["catalyst-mcp 0.5.0"]
   K64["kernel ≥ 0.54.0<br/>(≥ 0.64.0 for the views)"] -- "3." --> Studio["Catalyst Studio"]
   Open["catalyst open"] -- "3." --> Studio
   U09["catalyst-users ≥ 0.9.0"] -- "3. Users panel, password login" --> Studio
@@ -192,12 +217,12 @@ flowchart TD
 | Python | ≥ 3.11 (3.12 or 3.13 fine) | the kernel, catalyst-users, catalyst-mcp, catalyst-kb-engine |
 | uv | recent | per-criterion runtimes (`<criterion>/.venv`), the Python projects |
 | go-task (`task`) | 3.x | the repositories' `Taskfile.yml` |
-| gh | logged in, `cantica-tech` access | private criterion repositories, pull requests, branch protection |
-| Docker or Podman | with compose | the local Keycloak |
+| gh | logged in, `cantica-tech` access | private criterion repositories, pull requests, branch protection (since kernel 0.126.0 a GitLab criterion or product uses a token or `glab`, a Forgejo one a token, `FORGEJO_TOKEN` or `GITEA_TOKEN`) |
+| Docker or Podman | with compose | the local Keycloak; the local Forgejo of `catalyst setup --repository local` (optional) |
 | Node.js | ≥ 24 (`.nvmrc`, `engines`, CI) | catalyst-ui |
 | VS Code | ≥ 1.85, `code` on PATH | the extension |
 | Ollama | with `nomic-embed-text` | vector builds and search |
-| Claude Code | `claude` on PATH | the agent catalyst wires itself into |
+| Claude Code | `claude` on PATH | the reference agent catalyst wires itself into (or one of the seventeen others `catalyst agent install` knows) |
 | An SSH key | registered on GitHub | cloning and pushing criteria |
 
 Achieves: every later command can run. Verify with `git --version`, `python3 --version`, `uv --version`,
@@ -206,14 +231,23 @@ Achieves: every later command can run. Verify with `git --version`, `python3 --v
 ### Step 2 — The identity provider ([50 §7](50-identity-users-mcp.md))
 
 1. Clone `cantica-tech/catalyst-users`; `docker compose up -d` starts Keycloak 26.4.0 on `127.0.0.1:8080` and imports
-   the realm `catalyst` (clients, roles, groups) from `keycloak/`. Its data lands in `.keycloack/data` (sic).
+   the realm `catalyst` (clients, roles, groups) from `keycloak/`. Its data lands in `.keycloack/data` (sic). Since
+   kernel 0.127.0, `catalyst identity start [--dir <checkout>]` runs the same, waits for the realm and logs each start
+   in `$HOME/.catalyst/services/catalyst-users/logs/runs.log`.
 2. Create the realm's first administrator (`keycloak/set_admin.py` on macOS, `kcadm.sh` elsewhere). Since
    catalyst-users 0.11.0 `set_admin.py` keeps the other members of `/catalyst-admins`; `--sole-admin` removes them.
 3. `catalyst-users setup --criterion <project>` writes `$HOME/.catalyst/users/IAM/settings.json`, which defines the
    machine's **system account** — the identity unattended work signs as. Since 0.11.0, `setup` exits `1` when the
    provider is unreachable (the settings are still written, unchecked); run `setup --force` once it is up.
 4. `catalyst-users login`, then `catalyst-users roles provision keycloak/catalyst-roles.json --login-client catalyst-cli
-   --login-client catalyst-admin-cli` creates the roles that grant catalyst commands.
+   --login-client catalyst-admin-cli` creates the roles that grant catalyst commands. Once a criterion exists, its
+   roles come from `catalyst role document > roles.json` (kernel 0.130.0: the kernel's six roles, then each module's
+   own), provisioned with `catalyst-users roles provision roles.json`; catalyst-users 0.12.0 adds `--exact` (owned
+   roles taken back to exactly the document's grants) and `--criterion <name>` (the criterion's role groups).
+
+A single person on one machine can skip this step: `catalyst init --mode jōshi` (or `duke`, `duchess`) makes a
+single-user criterion, verified by the operating system, with no catalyst-users (kernel 0.126.0,
+[30 §6.6](30-cli-catalyst.md)).
 
 The four sub-steps, between the operator, catalyst-users and Keycloak:
 
@@ -243,7 +277,7 @@ provider, and `localhost`, `127.0.0.1` and `::1` name one provider.
 
 ### Step 3 — The kernel ([20 §3–§5](20-deploy-kernel.md))
 
-Either take a release from `cantica-tech/cantica-tech` (`catalyst/kernel/v0.121.0/`: `kernel-v0.121.0.zip` and
+Either take a release from `cantica-tech/cantica-tech` (`catalyst/kernel/v0.133.0/`: `kernel-v0.133.0.zip` and
 `catalyst.pyz`), or clone `cantica-tech/catalyst` at the tag and `task build:cli` to make `dist/catalyst.pyz`.
 The first `init` (or `catalyst runtime install`) creates the launcher `$HOME/.catalyst/bin/catalyst`, which runs each
 project's own criterion runtime; put `$HOME/.catalyst/bin` on PATH. Since 0.120.0 every `catalyst.pyz` carries its
@@ -254,7 +288,7 @@ The two ways to obtain the kernel converge on the same launcher:
 
 ```mermaid
 flowchart LR
-  Rel["release from cantica-tech/cantica-tech<br/>catalyst/kernel/v0.121.0/"] --> Pyz["catalyst.pyz"]
+  Rel["release from cantica-tech/cantica-tech<br/>catalyst/kernel/v0.133.0/"] --> Pyz["catalyst.pyz"]
   Src["clone cantica-tech/catalyst at the tag"] -- "task build:cli" --> Dist["dist/catalyst.pyz"]
   Pyz --> First["first init or catalyst runtime install"]
   Dist --> First
@@ -269,7 +303,9 @@ Achieves: one `catalyst` command that always runs the kernel version each projec
 `catalyst agent install claude-code` registers, at user level, the `catalyst mcp` server (the §4 commands as prompts
 `/catalyst:<name>`, and the `catalyst` and `command` tools), the Stop hook (`catalyst hook stop`) and the silent
 session-start hook (`catalyst hook start --quiet`). Nothing goes into any project. Verify: `claude mcp list` shows
-`catalyst`.
+`catalyst`. The same command wires seventeen other agents (`copilot`, `vscode`, `cursor`, `codex`, `gemini`, and since
+kernel 0.128.0 `vibe`, `qwen`, `junie`, `grok`, `devin`, `kimi` with hooks, `kiro`, `antigravity`, `amp`, `cline`,
+`augment`, `zed` with the MCP server only); `catalyst agent uninstall <agent>` leaves the machine as it was (0.129.0).
 
 What the one command registers, all at user level:
 
@@ -283,8 +319,9 @@ flowchart LR
 
 ### Step 5 — Modules ([40 §5](40-modules.md))
 
-Get SE and, if wanted, KBM: a sibling checkout named `catalyst-<id>` at its tag, a release zip from
-`cantica-tech/cantica-tech:catalyst/modules/`, or a git URL with `@tag`.
+Get SE (4.2.0, kernel ≥ 0.133.0) and, if wanted, KBM (0.9.0, kernel ≥ 0.130.0): a sibling checkout named
+`catalyst-<id>` at its tag, a release zip from `cantica-tech/cantica-tech:catalyst/modules/`, or a git URL with `@tag`.
+Each module now brings its own roles (provision them as in step 2) and, for SE, the `instruction-files` guide.
 
 ### Step 6 — Put a project under catalyst ([20 §7–§9](20-deploy-kernel.md), [30 §3](30-cli-catalyst.md))
 
@@ -297,9 +334,19 @@ catalyst init --kernel <kernel zip or framework/kernel> --name <name> --module s
   --git-username <u> --rule-doc <file>:<prefix> --agent claude-code
 ```
 
+Since kernel 0.132.0 `init` first prints its **proposal** — the project, the module, the installer, the repository
+providers of the product and of the criterion, and the three pull-request gates (criterion changes through pull
+requests, moves proposed by merged pull requests, merge checks), each with where its value came from — and exits `3`.
+Show it to the owner and re-run with `--yes` once they agree. `--provider`/`--criterion-provider` (`github`, `gitlab`,
+`forgejo`, `git`, with `--provider-api`/`--criterion-provider-api` for a self-hosted server) and
+`--gate-criterion-prs|--gate-merge-moves|--gate-merge-checks off` change the proposal; the default provider is
+`origin`'s public host, else the machine's choice from `catalyst setup --repository hosted|local|git`, else plain
+git. A script or CI that runs `init` adds `--yes`.
+
 Achieves: the criterion at `$HOME/.catalyst/projects/<name>/criterion` with the composed documents
-(`CODE-OF-CONDUCT.md`, `rules/Rules-of-Rules.md`, `ACCESS-CONTROL.md`, `Taskfile.common.yml`), the deployment ledger,
-the journal, its `.venv`, and `catalyst.toml` in the project. Then the judgment steps of `BOOTSTRAP.md` §2: domains and
+(`CODE-OF-CONDUCT.md`, `rules/Rules-of-Rules.md`, `ACCESS-CONTROL.md`, `Taskfile.common.yml`), the modules' guides
+(`guides/`), the deployment ledger, the journal, its `.venv`, and `catalyst.toml` in the project (with the providers
+it settled on). Then the judgment steps of `BOOTSTRAP.md` §2: domains and
 rules, roles, the README, first artifacts, `catalyst check`. Commit `catalyst.toml` only on the owner's yes.
 
 The install runs between the operator, the CLI and the identity provider; the project gains one file:
@@ -312,6 +359,8 @@ sequenceDiagram
   participant Crit as criterion in $HOME/.catalyst
   participant Proj as project root
   Op->>CLI: init --kernel --name --module --rule-doc --agent
+  CLI-->>Op: the proposal (providers, gates), exit 3
+  Op->>CLI: the same command with --yes, on the owner's agreement
   CLI->>IdP: verify the logged-in person or the system account
   IdP-->>CLI: verified identity
   CLI->>Crit: composed documents, ledger, journal, .venv
@@ -326,8 +375,14 @@ sequenceDiagram
 Create an empty **private** repository (by convention `<project>-criterion`), then
 `catalyst share create <url> --protect`: it prints its plan and exits **3** (asking); re-run with `--yes` once the owner
 agrees. Since 0.120.0 the entries it writes are signed by the verified identity, and `criterion protect` and
-`hook install` ask the same way. It pushes the branch `criterion`, protects it where the plan allows, and stages `repoed`, the URL and the branch
-in `catalyst.toml` — commit that too.
+`hook install` ask the same way. It pushes the branch `criterion`, protects it where the plan allows, and stages
+`repoed`, the URL and the branch in `catalyst.toml` — commit that too.
+
+On the product side, since kernel 0.126.0: `catalyst hook install --yes` installs the commit hook that writes
+catalyst's signals into each source commit; a CI job running `catalyst gate "$BASE_SHA..$HEAD_SHA"` plus `catalyst gate
+--protect --yes` make the `catalyst-gate` check required on the main branch (an up-to-date branch is required only
+with `--up-to-date`, since 0.131.0); and a Criterion Admin, an Admin or the jōshi runs `catalyst monitor --branch <b>`
+to onboard hand-made commits ([30 §5.9–§5.10](30-cli-catalyst.md)).
 
 The exit-3 assent gate decides whether anything leaves the machine:
 
@@ -370,8 +425,10 @@ sequenceDiagram
 
 Install the `.vsix` from `cantica-tech/cantica-tech:catalyst/vsix/` or the Marketplace, or build it:
 `npm ci`, `npm run typecheck`, `npm run build -w catalyst-studio`, `task build:vscode-extension`,
-`task install:vscode-extension`. Set `catalyst.iam.command` to the catalyst-users command for the Users panel. The
-Marketplace stopped at 0.66.0; current versions (0.73.0) are in the distribution repository.
+`task install:vscode-extension`. Set `catalyst.iam.command` to the catalyst-users command for the Users panel. Every
+release (0.86.0 today) is in the distribution repository. The Marketplace is published only when the owner asks
+(`task publish:vscode-extension:release`), signing in with Microsoft Entra ID since Azure DevOps retired the
+Marketplace's personal access tokens on 2026-12-01; which version it serves was not verified for this edition.
 
 The three ways to get the extension:
 
@@ -387,7 +444,8 @@ flowchart LR
 
 `uv sync` in `cantica-tech/catalyst-mcp`, `catalyst-users login`, then register it in the MCP client
 (`claude mcp add-json -s user …` with `CATALYST_MCP_CATALYST_ROOT`). Writes are allowed only over stdio and only to
-callers whose roles and criterion groups grant them.
+callers whose roles and criterion groups grant them. catalyst-mcp 0.5.0's `create_criterion` runs `catalyst init
+--yes`, so it needs kernel 0.132.0 or later.
 
 catalyst-mcp's decision on each call:
 
@@ -405,16 +463,18 @@ flowchart TD
 ### Step 11 — The knowledge-base stack ([60 §7](60-knowledge-base-stack.md))
 
 `ollama pull nomic-embed-text`; install the engine from its tag
-(`uv tool install "catalyst-kb-engine[vectors,openai,search,mcp,serve] @ git+https://github.com/cantica-tech/catalyst-kb-engine@0.16.1"`
+(`uv tool install "catalyst-kb-engine[vectors,openai,search,mcp,serve] @ git+https://github.com/cantica-tech/catalyst-kb-engine@0.16.3"`
 — it is not on PyPI); onboard a knowledge base with KBM's `/kb-setup`; `read-sources`, `build-folders`,
 `build-vectors`, `search`. For catalyst-docs: Pages deploys from GitHub Actions on each push to `main` and daily; then
-`catalyst-kb-engine record-site https://cantica-tech.github.io/catalyst-docs/` records what it serves.
+`catalyst-kb-engine record-site https://cantica-tech.github.io/catalyst-docs/` records what it serves (its Pages
+workflow still pins the engine at 0.16.1, seen 2026-12-10). On Linux with GitHub Copilot and no Ollama,
+`cantica-tech/catalyst-kb-container` bundles the engine 0.16.3 offline instead.
 
 The knowledge-base pipeline, from onboarding to the published site:
 
 ```mermaid
 flowchart LR
-  Pull["ollama pull nomic-embed-text"] --> Inst["uv tool install catalyst-kb-engine@0.16.1"]
+  Pull["ollama pull nomic-embed-text"] --> Inst["uv tool install catalyst-kb-engine@0.16.3"]
   Inst --> Setup["KBM /kb-setup"]
   Setup --> Read["read-sources"]
   Read --> Folders["build-folders"]
@@ -429,7 +489,8 @@ flowchart LR
 ### Step 12 — Verify the whole
 
 In every project: `catalyst where`, `catalyst open`, `catalyst check`, `catalyst journal verify`,
-`catalyst unrecorded`, `catalyst module verify`. Outside a project the commands that need a deployment exit **4**
+`catalyst unrecorded`, `catalyst module verify`, and where gates are on, `catalyst gate --rules` and `catalyst signal
+list`. Outside a project the commands that need a deployment exit **4**
 since 0.121.0 (`check` and the hooks still exit `0`); `2` is a usage error only. In the Studio: the Instances view lists each project. For the
 knowledge base: `catalyst-kb-engine search --build <dir> "<question>"` answers with cited passages.
 
@@ -473,6 +534,10 @@ gitGraph
    the tag (the publish script refuses any other checkout) to `cantica-tech/cantica-tech:catalyst/kernel/v<ver>/`.
    Before pushing: ruff check and format `--check`, repo-wide, `--no-cache`, at CI's pinned version; the kernel purity
    scan (`scripts/check_kernel_purity.py`), which also reads `CHANGELOG.md` — name no module and no product there.
+   `task release` first runs `task check:journaled` (`gen_docs.py --check`, `catalyst unrecorded --strict`) and
+   refuses a release with an unjournaled commit (kernel 0.122.0); CI's `journal` and `catalyst-gate` jobs need the
+   `CRITERION_DEPLOY_KEY` secret. A new or changed CLI command is named in catalyst-docs' cheat sheet
+   ([31](31-cli-cheat-sheet.md)) in the same change (`scripts/check_cheat_sheet.py`).
 2. **Modules**: tag on `main`; the kernel's `scripts/package_release.py --publish-dir <cantica-tech checkout> --push`
    (`--module <id>`, `--no-kernel` for a module alone) packages a module only from a checkout at its version's tag
    (else `--unreleased`) and writes only into the distribution repository: no zip is committed to a module
@@ -481,9 +546,10 @@ gitGraph
 3. **Deployments**: in each governed project, `catalyst sync plan`, `catalyst sync apply --kernel <new zip>`,
    `catalyst migrate`, then `catalyst check`, `journal verify`; share through a PR on the criterion. On a shared
    criterion the kernel goes in before a module that needs it.
-4. **Catalyst Studio**: sync `packages/catalyst-core/spec` to the new kernel (`npm run spec:sync -w catalyst-core --
-   <catalyst checkout> <ver>`; a test fails while the two disagree), a **clean** build (remove `dist/` and
-   `*.tsbuildinfo` — local checks can pass on stale build info), PRs to `main` and `release`, a GitHub release tagged
+4. **Catalyst Studio**: pair it with a released kernel (set `packages/catalyst-host-electron/catalyst-version.txt`,
+   sync `packages/catalyst-core/spec` with `npm run spec:sync -w catalyst-core -- <catalyst checkout> <tag>`, raise
+   `VERIFIED_KERNEL_VERSION` in `packages/catalyst-core/src/kernel-version.ts`; tests fail while they disagree), a
+   **clean** build (remove `dist/` and `*.tsbuildinfo` — local checks can pass on stale build info), PRs to `main` and `release`, a GitHub release tagged
    `X.Y.Z` (the Desktop workflow attaches the installers), `task release:vsix:publish PUBLISH_DIR=<cantica-tech
    checkout>`; the Marketplace only when the owner asks. `task release:checklist` prints these steps in order.
 5. **catalyst-docs**: bump the engine pin in `.github/workflows/pages.yml` when the engine changes; `record-site` after
@@ -494,7 +560,7 @@ The release order as a flow, with the checks that gate each stage:
 ```mermaid
 flowchart TD
   subgraph K["1. Kernel"]
-    KChecks["ruff check and format --check, repo-wide, --no-cache<br/>check_kernel_purity.py (reads CHANGELOG.md)"]
+    KChecks["ruff check and format --check, repo-wide, --no-cache<br/>check_kernel_purity.py (reads CHANGELOG.md)<br/>check:journaled (unrecorded --strict)"]
     KPR["PR development to main, then main to release"]
     KTag["tag X.Y.Z on release"]
     KPub["publish from a worktree at the tag<br/>to cantica-tech/cantica-tech:catalyst/kernel/vVER/"]
@@ -512,7 +578,7 @@ flowchart TD
     DSync --> DCheck --> DPR
   end
   subgraph S["4. Catalyst Studio"]
-    SSpec["spec:sync to the new kernel"]
+    SSpec["pair the kernel: catalyst-version.txt,<br/>spec:sync, VERIFIED_KERNEL_VERSION"]
     SClean["clean build: remove dist/ and *.tsbuildinfo"]
     SPR["PRs to main and release"]
     SRel["GitHub release X.Y.Z<br/>Desktop workflow attaches installers"]
@@ -539,6 +605,13 @@ flowchart TD
 | Understand why a command exited 2, 3 or 4 | [30 §2.3](30-cli-catalyst.md) |
 | Remove runtimes no criterion uses | [30 §3.4](30-cli-catalyst.md) (`runtime prune`) |
 | Log in without a browser | [50 §4.4](50-identity-users-mcp.md) (`identity login --password`) |
+| Start catalyst-users from catalyst | [30 §6.4](30-cli-catalyst.md) (`identity start`) |
+| Run catalyst alone, with no identity provider | [30 §6.6](30-cli-catalyst.md) (single-user, `init --mode`) |
+| Choose the repository provider and the pull-request gates | [30 §3.1](30-cli-catalyst.md), [30 §3.8](30-cli-catalyst.md) (`init --provider`, `--gate-*`, `catalyst setup`) |
+| Gate the product's pull requests | [30 §5.9](30-cli-catalyst.md) (`catalyst gate`, `--protect`) |
+| Onboard commits made by hand, settle their warnings and breaks | [30 §5.10](30-cli-catalyst.md) (`monitor`, `signal`) |
+| Provision the roles of the kernel and the modules | [50](50-identity-users-mcp.md) (`catalyst role document`, `roles provision`) |
+| Look up a command by need or by role | [31](31-cli-cheat-sheet.md) |
 | Run a feature end to end (FEAT → REQ → STEP → close) | [40 §3](40-modules.md) |
 | Add a person, grant a role on a criterion | [50 §10](50-identity-users-mcp.md) |
 | Recover when Keycloak is down | [50 §11](50-identity-users-mcp.md) |
@@ -553,12 +626,14 @@ flowchart TD
 
 | Chapter | Contents |
 |---|---|
-| [10 — Kernel architecture](10-architecture-kernel.md) | Concepts, laws and their enforcement, package map, on-disk layouts, journal, ledgers, sharing, runtimes, agents, composition, migrations, release pipeline |
+| [10 — Kernel architecture](10-architecture-kernel.md) | Concepts, laws and their enforcement, package map, on-disk layouts, identity and single-user mode, journal and commit signals, ledgers, sharing and pull-request gates, runtimes, agents, composition, migrations, release pipeline |
 | [20 — Deploying the kernel](20-deploy-kernel.md) | Every step from a bare machine to a shared, verified deployment; second machine; upgrades; rollback |
 | [30 — The `catalyst` CLI](30-cli-catalyst.md) | Every command, subcommand and option; exit codes; files touched; the §4 slash commands; the repository's own tooling |
+| [31 — The CLI cheat sheet](31-cli-cheat-sheet.md) | Every command by need, by domain and by role |
 | [40 — Modules](40-modules.md) | The module contract; SE and KBM in full; install, upgrade, release |
 | [50 — Identity and catalyst-mcp](50-identity-users-mcp.md) | catalyst-users, Keycloak, signing, catalyst-mcp |
 | [60 — The knowledge-base stack](60-knowledge-base-stack.md) | catalyst-kb-engine, catalyst-docs |
+| [65 — Generating KB vectors](65-kb-vector-generation.md) | Every library, tool and service a vector build uses |
 | [70 — Catalyst Studio](70-catalyst-ui.md) | catalyst-ui's packages, tasks, build, release |
 | [80 — Oddities](80-oddities.md) | Every sharp edge, by component |
 | [90 — Next steps](90-next-steps.md) | The forward plan, by component |
