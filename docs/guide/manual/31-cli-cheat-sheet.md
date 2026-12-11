@@ -110,7 +110,7 @@ Since kernel 0.126.0 (fw-IDENTITY-000016).
 | see which runtimes are installed | `catalyst runtime status` |
 | free disk space from unused runtimes | `catalyst runtime prune` (lists), then `catalyst runtime prune --yes` |
 | wire catalyst into my agent (MCP server and hooks), once per machine | `catalyst agent install claude-code` (or `copilot`, `vscode`, `cursor`, `codex`, `gemini`, `vibe`, `qwen`, `junie`, `grok`, `devin`, `kimi`, `kiro`, `antigravity`, `amp`, `cline`, `augment`, `zed`) |
-| see which agents have catalyst | `catalyst agent status` |
+| see which agents have catalyst, and which run headless | `catalyst agent status` |
 | unwire an agent | `catalyst agent uninstall <agent>` |
 | install the git commit-msg hook | `catalyst hook install` (preview), then `catalyst hook install --yes` |
 | create a VS Code workspace's shared criterion | `catalyst workspace init <name>.code-workspace` |
@@ -465,7 +465,7 @@ see, read-only.
 |---|---|
 | `agent install <agent>` | Wires catalyst at **user level**, never in a project. The agents: `claude-code` (MCP server, plus the Stop and SessionStart hooks), `copilot` (`~/.copilot/mcp-config.json`, `~/.copilot/hooks/catalyst.json`), `vscode` (the profile's `mcp.json`; hooks come from Copilot's), `cursor`, `codex`, `gemini`, `vibe` (Mistral Vibe's TOML `config.toml` and `hooks.toml`), `qwen`, `junie`, `grok`, `devin`, `kimi` (MCP server and both hooks); `kiro`, `antigravity`, `amp`, `cline`, `augment`, `zed` (MCP server only: their hooks cannot block or are not documented). A file that holds something of yours is backed up once as `<file>.before-catalyst`; one catalyst created never is (since 0.129.0). |
 | `agent uninstall <agent>` | Removes only catalyst's entries, the objects they leave empty, and a file catalyst created (with the directories it leaves empty) once nothing of yours is left in it (since 0.129.0). |
-| `agent status [--json]` | Which agents have catalyst, entry by entry. |
+| `agent status [--json]` | Which agents have catalyst, entry by entry, and which `agent run` can drive here (`runnable`). |
 | `agent run <command> [<args>…] [--agent <id>] [--json]` | Dispatches one slash command of `CODE-OF-CONDUCT.md` §4 to the project's agent, non-interactively, under the user's own permissions (nothing is widened). The output is normalized to events (`start`, `session`, `text`, `tool`, `tool_result`, `end`), with tokens, cost, duration and denied tools. Exit `0` when the agent reports success. |
 | `agent runs [--limit <n>] [--json]` | This user's logged runs for the project (`~/.catalyst/projects/<name>/runs.jsonl`), with the cost of each and the total. |
 
