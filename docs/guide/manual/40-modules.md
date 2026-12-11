@@ -34,7 +34,7 @@ classification: Public
   - [3.9 Migrations](#39-migrations)
   - [3.10 UI package](#310-ui-package)
   - [3.11 Roles](#311-roles)
-  - [3.12 Worked example: a feature, FEAT → REQ → STEP → TEST → close](#312-worked-example-a-feature-feat--req--step--test--close)
+  - [3.12 Worked example: a feature, FEAT → REQ → FR → STEP → TEST → close](#312-worked-example-a-feature-feat--req--fr--step--test--close)
   - [3.13 Worked example: a fix (BUG)](#313-worked-example-a-fix-bug)
   - [3.14 Worked example: a chore, a decision, a roadmap, an adoption](#314-worked-example-a-chore-a-decision-a-roadmap-an-adoption)
 - [4. Module knowledge-base (KBM)](#4-module-knowledge-base-kbm)
@@ -401,7 +401,7 @@ and the KBM repository itself).
 | `module.yaml` (≈31 KB) | format 3: tiers, namespace `SE`, aliases, `pull_requests`, `guides`, the 8 types, 9 commands, templates, definitions, required paths, `roles`, contributions |
 | `version.txt` | `4.2.0` |
 | `code-of-conduct.module.md` | §3 type table, §4 commands and their procedures |
-| `rules-of-rules.module.md` | the tier table and `rr-SE-001`..`rr-SE-006` |
+| `rules-of-rules.module.md` | the tier table and `rr-SE-001`..`rr-SE-007` |
 | `INVARIANTS.module.md` | law SE-L1 and the invariants |
 | `templates/` | `backlog.template.md`, `roadmap.template.md` (a named roadmap file), `requirements.template.md` and `features.template.md` (index skeletons) |
 | `definitions/backlog/DEFINITION-BACKLOG-v1.md`, `-v2.md` | the backlog's definition (the 8 types' definitions are generated) |
@@ -448,16 +448,17 @@ Common to all: `ID`, `Name`, `Filename`, `Status`, `Opened`, `Signed-off-by` are
 optional, module 3.4.0) is a **registered** user, given only when the user says (`--field Assignee=<user>`);
 `catalyst check` warns on an unknown name. Since module 3.7.0 (kernel 0.122.0) `BUG`, `REQ`, `TEST`, `STEP`, `FEAT`
 and `ADR` each declare `created_by` (`/create-bug`, `/create-req`, `/create-test`, `/create-step`, `/create-feature`,
-`/create-adr`): `catalyst new` refuses them without that `--command`. `HK` keeps the generic create.
+`/create-adr`), and since module 5.0.0 `FR` (`/create-fr`): `catalyst new` refuses them without that `--command`. `HK` keeps the generic create.
 
 #### Overview
 
 | Prefix | Name | Folder (in criterion) | Grounding | States (initial → … ; **closed**) | Guards |
 |---|---|---|---|---|---|
 | `BUG-` | Bug | `development/bugs/` | required, `Targets` → rule | `Open` → `Under Review` → `Fixed` → **`Closed`**, **`WontFix`** | `Fixed`, `Closed`: `children_closed: Steps` |
-| `REQ-` | Requirement | `requirements/` | required, `Targets` → rule | `Draft` → `Proposed` → `Vetted` → `Active` → **`Completed`**, **`Abandoned`** | `Completed`: `nonempty: Steps`, `children_closed: Steps`, `subsections_have: "Functional requirements / Tests since 2026-12-10"` (4.2.0); `Steps` `required_when_closed` |
+| `REQ-` | Requirement | `requirements/` | required, `Targets` → rule | `Draft` → `Proposed` → `Vetted` → `Active` → **`Completed`**, **`Abandoned`** | `Completed`: `nonempty: Steps`, `children_closed: Steps`, `children_closed: Functional requirements since 2026-12-10` (5.0.0); `Steps` `required_when_closed` |
+| `FR-` | Functional requirement | `functional-requirements/` | inherited via `Requirement` | `Draft` → `Specified` → **`Verified`**, **`Not testable`**, **`Dropped`** | `Verified`: `nonempty: Tests`, `children_closed: Tests` (since 2026-12-10); `Not testable`: `section_written: Why no test` |
 | `HK-` | House-keeping | `development/house-keeping/` | required, `Targets` → rule (may say "none" explicitly) | `Open` → **`Completed`** | — |
-| `TEST-` | Test | `tests/` | required, `Targets` → rule | `Draft`, `Active`, **`Passing`**, `Failing`, `Disabled` | `Passing`: `nonempty: Last passed since 2026-12-10` (4.2.0) |
+| `TEST-` | Test | `tests/` | required, `Targets` → rule; shown under its first `Functional requirements` (`parent_field`) | `Draft`, `Active`, **`Passing`**, `Failing`, `Disabled` | `Passing`: `nonempty: Last passed since 2026-12-10` (4.2.0) |
 | `STEP-` | Step | `steps/` | inherited via `Parent` | `planned` → `in-progress` → **`done`**, **`abandoned`** (lowercase) | `done`: `section_written: Verification` |
 | `FEAT-` | Feature | `features/` | none | `Draft` → `Triaged` → `Active` → **`Completed`**, **`Abandoned`** | — |
 | `ADR-` | Decision | `decisions/` | none | `Proposed` → **`Accepted`**, **`Rejected`**, **`Superseded`** | — |
@@ -507,18 +508,20 @@ Concrete, application-bound requirement derived from the rule documents, or open
 | Domain | ref → domain | yes | |
 | Feature | ref → FEAT | | declared `backref: Requirements`; the procedure says it is cited back in the feature's `Requirement(s)` (see §9.20) |
 | Steps | ref-list → STEP | when closed | `required_when_closed` → `closed-incomplete` error |
-| Tests | ref-list → TEST | | derived from tests' `Requirements` |
+| Functional requirements | ref-list → FR | | derived from its functional requirements' `Requirement` (5.0.0); never hand-edited |
+
+Module 5.0.0 retired the requirement's `Tests` field: tests name functional requirements, not requirements.
 
 Sections: Vetted against existing rules, New domain proposed, New rules proposed, Source rules, Summary, Functional
-requirements (each with source rules, application area, description, acceptance criteria), UI requirements, Business
-rules, Non-functional requirements, Design / implementation plan, Test plan, Open questions, Related. Index
-`requirements/requirements.md` (shipped skeleton).
+requirements (one line per `FR-`: `` - `FR-NNNNNN` — <title> ``), UI requirements, Business rules, Non-functional
+requirements, Design / implementation plan, Test plan, Open questions, Related. Index `requirements/requirements.md`
+(shipped skeleton).
 
-Since module **4.2.0** (`rr-SE-006`) each functional requirement's `### Requirement n` ends with a
-`- **Tests**:` item: once the steps are done, it links the tests that answer its acceptance criteria by their place
-in the code (file › test name) and says when they last passed. `catalyst status set … Completed` refuses while one
-`###` subsection of `## Functional requirements` links none; `catalyst check` spares a requirement completed before
-2026-12-10, or whose journal never records its completion (migration `0.133.0`).
+Since module **5.0.0** (`rr-SE-006`) each functional requirement is an `FR-` of its own (below), created with
+`/create-fr` when the requirement is written, each with at least one planned test. `catalyst status set … Completed`
+refuses while one of its functional requirements is open; `catalyst check` spares a requirement completed before
+2026-12-10. (Module 4.2.0 had each `### Requirement n` subsection end with a `- **Tests**:` item, checked by
+`subsections_have`; migration `0.134.0` turns those into `FR-` entities, below.)
 
 The usual path through the states (neither module declares transitions, so only the guards are enforced, §9.10):
 
@@ -533,8 +536,46 @@ stateDiagram-v2
   Active --> Abandoned
   Completed --> [*]
   Abandoned --> [*]
-  note right of Completed : guard - Steps non-empty, every step closed, each functional requirement links its tests
+  note right of Completed : guard - Steps non-empty, every step closed, every functional requirement closed
 ```
+
+#### `FR-` — Functional requirement
+
+Since module **5.0.0** (catalyst REQ-000136, `rr-SE-006`, `rr-SE-007`): one functional requirement of exactly one
+requirement. It inherits its requirement's rule targets and domain, so `/create-fr` never asks for them.
+
+| Field | Kind | Req. | Notes |
+|---|---|---|---|
+| Requirement | ref → REQ | yes | exactly one; backref the requirement's `Functional requirements` |
+| Tests | ref-list → TEST | | derived from tests' `Functional requirements`; never hand-edited |
+
+Sections: Source rules (rule IDs and application area), Description (what must be true, where), Acceptance criteria,
+Why no test (only when no test can be written or defined: why, and how it is checked instead). Index
+`functional-requirements/functional-requirements.md`.
+
+`/create fr <REQ-id> <title>` runs `catalyst new FR --title "<t>" --field Requirement=<REQ-id> --command /create-fr`,
+writes its sections, then plans its first test: `catalyst new TEST … --field "Functional requirements=<FR-id>"
+--command /create-test`, its procedure and expected outcome drawn from the acceptance criteria. A functional
+requirement is `Verified` once it has tests and they are all `Passing`. One no test can verify writes `## Why no test`
+and closes `Not testable`, never `Verified`; one no longer wanted closes `Dropped`.
+
+```mermaid
+stateDiagram-v2
+  [*] --> Draft
+  Draft --> Specified
+  Specified --> Verified
+  Specified --> NotTestable
+  Draft --> Dropped
+  Specified --> Dropped
+  state "Not testable" as NotTestable
+  Verified --> [*]
+  NotTestable --> [*]
+  Dropped --> [*]
+  note right of Verified : guard - Tests non-empty, every test Passing
+```
+
+In the UI (catalyst-ui 0.87.0 on), a requirement shows a "functional requirements" group, each functional
+requirement with its tests under it, and a "steps" group.
 
 #### `HK-` — House-keeping
 
@@ -555,8 +596,10 @@ stateDiagram-v2
 
 #### `TEST-` — Test
 
-A rule-grounded development artifact (INV-SE-5): Assignee, Targets (required), Domain (required), Requirements
-(ref-list → REQ, backref `Tests`), Steps (ref-list → STEP, backref `Tests`) — both optional, many-to-many — and, since
+A rule-grounded development artifact (INV-SE-5): Assignee, Targets (required), Domain (required), Functional
+requirements (ref-list → FR, backref `Tests`; module 5.0.0, which retired `Requirements`), Steps (ref-list → STEP,
+backref `Tests`) — both optional, many-to-many; the test is shown under its first functional requirement
+(`parent_field`) — and, since
 module **4.2.0**, Location (text: where the test lives in the code, its file and test name, as a link when it can be)
 and Last passed (text: the date of its last successful run and the command that ran it, e.g.
 `2026-12-09 — pytest tests/test_x.py -k test_y`). Sections: Description, Procedure, Expected outcome, Actual outcome.
@@ -704,13 +747,14 @@ From `cantica-tech/catalyst-software-engineering:rules-of-rules.module.md`, appe
 | `rr-SE-001` (`rr-META-009`) | Features are ideas; requirements are work | A `FEAT-` is never implemented or done; work on it opens a `REQ-` (never a `BUG-`); the feature records its requirements. |
 | `rr-SE-002` (`rr-META-010`) | Roadmap items decompose into requirements | An `RM-` row becomes a `FEAT-` via `/create-feature` when worth tracking; a large item becomes several REQs; Status/Linked derived by `/show-backlog`; a roadmap with linked rows is retired, never deleted. |
 | `rr-SE-003` (`rr-META-021`) | Steps record the work as it happens | One step → one parent; opened at start, closed at end, never in advance or backfilled; a parent doesn't close while a step is open; `done` needs Verification; `abandoned` needs a reason there. |
-| `rr-SE-004` (`rr-META-022`) | Tests are grounded like requirements | Targets its rules; optional REQ/STEP links with maintained back-references; not `Passing` without an actual run. |
+| `rr-SE-004` (`rr-META-022`) | Tests are grounded like requirements | Targets its rules; names the `FR-`s it verifies, never a whole requirement (5.0.0), and may name steps, with maintained back-references; not `Passing` without an actual run. |
 | `rr-SE-005` | Decisions are recorded, and superseded, never rewritten | ADR content; decided by a person; supersession instead of edits; not work. |
-| `rr-SE-006` (4.2.0) | A requirement's tests answer its functional requirements one by one | Once the steps are done, tests answering each functional requirement's acceptance criteria are written and run; `- **Tests**:` under each links them by place in the code and last pass; no `Completed` while one links none (from 2026-12-10); a `TEST-` records `Location` and `Last passed`, not `Passing` without the latter. |
+| `rr-SE-006` (4.2.0, 5.0.0) | A requirement's functional requirements are entities, each with its tests | Each functional requirement is an `FR-` named by its `Requirement` and listed in the requirement's section, with at least one planned `TEST-` naming it; once the steps are done its tests are written and run, answering its acceptance criteria; it is `Verified` once they all pass; no `Completed` while one is open (from 2026-12-10); a `TEST-` records `Location` and `Last passed`, not `Passing` without the latter. |
+| `rr-SE-007` (5.0.0) | No test: say why | A functional requirement no test can verify says why and how it is checked instead in `## Why no test`, and closes `Not testable`, never `Verified`; one no longer wanted closes `Dropped`. |
 
 Closing work beyond what `validate` checks is judgment: a REQ is `Completed` once its acceptance criteria and rule
-targets are in the implementation and the linked tests pass (the guard checks only that each functional requirement
-links a test); a BUG is `Closed` once its Test plan names the covering test.
+targets are in the implementation (the guard checks that each functional requirement is closed, and a functional
+requirement's that its tests all pass); a BUG is `Closed` once its Test plan names the covering test.
 
 ### 3.6 Invariants
 
@@ -746,7 +790,8 @@ run `catalyst task create -- req "<title>"`. (The module's own `Taskfile.module.
 |---|---|---|---|---|
 | `/create req <title>` (`/create-req`, `/create-requirement`) | `[<rule-id>]` | `catalyst new REQ --title "<t>" --field Targets=<rule IDs> --field Domain=<CODE> [--field Feature=<FEAT-id>] --command /create-req --tier feature --as <signer>` | `Draft`; cites itself in the feature's `Requirement(s)` | vet against every rule document; prompt for domain and target rule if not inferable; propose new rules (`catalyst id next-rule`) before implementation; write sections |
 | `/create bug <title>` (`/create-bug`) | `[<rule-id>]` | `catalyst new BUG --title "<t>" --field Targets=… --field Domain=… --field Severity=<…> --command /create-bug --tier fix --as <signer>` | `Open` | domain/rule prompt; severity; sections |
-| `/create test <title>` (`/create-test`) | `[<rule-id>]` | `catalyst new TEST … --field Targets=… --field Domain=… [--field Requirements=<REQ-ids>] [--field Steps=<STEP-ids>] --command /create-test --tier feature` | `Draft`; refuses unknown IDs; back-fills `Tests` on each REQ/STEP | not exempt from the rule gate; fill `Location` once the test exists in the code and `Last passed` (date and command) once it has run successfully — no `Passing` without it (4.2.0) |
+| `/create fr <REQ-id> <title>` (`/create-fr`) | `<REQ-id>` | `catalyst new FR --title "<t>" --field Requirement=<REQ-id> --command /create-fr --tier feature --as <signer>` | `Draft`; refuses an unknown requirement; cites it back in the requirement's `Functional requirements` | never prompts for domain/rule (inherited); writes Source rules, Description, Acceptance criteria, then plans its first test (`/create-test` with `Functional requirements=<FR-id>`); when none can be written, `## Why no test` and, once the steps are done, `Not testable` (5.0.0) |
+| `/create test <title>` (`/create-test`) | `[<rule-id>]` | `catalyst new TEST … --field Targets=… --field Domain=… [--field "Functional requirements=<FR-ids>"] [--field Steps=<STEP-ids>] --command /create-test --tier feature` | `Draft`; refuses unknown IDs; back-fills `Tests` on each FR/STEP | not exempt from the rule gate; fill `Location` once the test exists in the code and `Last passed` (date and command) once it has run successfully — no `Passing` without it (4.2.0) |
 | `/create feature <title>` (`/create-feature`) | — | `catalyst new FEAT --title "<t>" [--field Roadmap=<RM-id>] --command /create-feature --as <signer>` | `Draft` | never prompts for domain/rule; if from a roadmap row: set the row `Triaged`, `Linked` = the FEAT (hand edit, `catalyst journal append --action update`, no `--target`); later REQs are **appended** to `Linked` |
 | <code>/create step &lt;REQ-id\&#124;BUG-id&gt; &lt;title&gt;</code> (`/create-step`) | `<parent-id>` | `catalyst new STEP --title "<t>" --field Parent=<id> [--field Status=in-progress] --command /create-step --tier feature` (`--tier fix` for a BUG parent) | `planned` (or `in-progress` if work is underway); refuses an unknown parent; appends to the parent's `Steps` | no domain/rule prompt |
 | `/create adr <title>` (`/create-adr`) | `[<rule-id>...]` | `catalyst new ADR --title "<t>" [--field Rules=…] [--field Supersedes=<ADR-ids>] --command /create-adr --as <signer>` | `Proposed`; cites back in superseded ADRs' `Superseded by` | write Context/Decision/Alternatives/Consequences from what the user said; set `Accepted`/`Rejected` (`catalyst status set`) with `Decided`/`Decided by` **only when the person says so**; superseded ones → `Superseded` in the same turn |
@@ -795,13 +840,15 @@ flowchart TD
 - **Shipped**: `templates/roadmap.template.md` (for `RM`: the named roadmap file, copied by `/roadmap add`, and seed
   of `development/roadmaps/roadmaps.md`), `templates/requirements.template.md` and `templates/features.template.md`
   (index skeletons), `templates/backlog.template.md` (seed of `development/BACKLOG.md`).
-- **Template versions**: module 4.2.0 changes the generated requirement template (each functional requirement ends
-  with `- **Tests**:`) and adds `Location`/`Last passed` to the test template; the kernel writes them as each type's
-  next template version, existing artifacts keep their text.
+- **Template versions**: module 4.2.0 changed the generated requirement template (each functional requirement ended
+  with `- **Tests**:`) and added `Location`/`Last passed` to the test template; module 5.0.0 changes them again (the
+  requirement lists its `FR-`s and drops `Tests`; the test names `Functional requirements` instead of `Requirements`)
+  and adds the FR template. The kernel writes them as each type's next template version, existing artifacts keep
+  their text: `catalyst migrate --apply --template REQ --template TEST`.
 - **Guide**: `instruction-files` v1, rendered once into the criterion's `guides/instruction-files.md` and served by
   `catalyst guide for <path>` only for the files its `applies_to` globs match (4.1.0 widened the globs without a new
   version, so a deployed guide is not re-rendered).
-- **Definitions**: generated for the 8 types; shipped `definitions/backlog/DEFINITION-BACKLOG-v2.md` ("every open
+- **Definitions**: generated for the 9 types (8 before 5.0.0); shipped `definitions/backlog/DEFINITION-BACKLOG-v2.md` ("every open
   requirement", corrected from v1's "in-progress requirements").
 - **Required paths**: `development/BACKLOG.md` (INV-SE-2, seeded from the backlog template) and
   `development/roadmaps/roadmaps.md` (INV-SE-3, seeded from the roadmap template).
@@ -811,6 +858,7 @@ Deployed layout:
 ```text
 <criterion>/
   requirements/  requirements.md  templates/TEMPLATE-REQUIREMENT-vN.md
+  functional-requirements/  functional-requirements.md  templates/TEMPLATE-FUNCTIONAL-REQUIREMENT-vN.md
   steps/         steps.md         templates/TEMPLATE-STEP-vN.md
   tests/         tests.md         templates/TEMPLATE-TEST-vN.md
   features/      features.md      templates/TEMPLATE-FEATURE-vN.md
@@ -849,6 +897,7 @@ Deployed layout:
 | `0.130.0` | 0.129.0 → 0.130.0 | 4.0.0 | the module declares and owns its six roles, each granting only SE commands; provision the roles again, then give people the kernel role for what they do |
 | `0.130.0` | 0.130.0 → 0.130.0 | 4.1.0 | the guide also applies to `**/CLAUDE.md`, `**/GEMINI.md`, `**/QWEN.md` (version stays 1) |
 | `0.133.0` | 0.132.0 → 0.133.0 | 4.2.0 | `rr-SE-006`; REQ `Completed` guard `subsections_have: "Functional requirements / Tests since 2026-12-10"`; requirement template ends each functional requirement with `- **Tests**:`; TEST `Location` and `Last passed`, the latter required to be `Passing`; open requirements get their `Tests` items once their steps are done, nothing backfilled |
+| `0.134.0` | 0.133.0 → 0.134.0 | 5.0.0 (5.0.1, 5.0.2 fix its script) | functional requirements become `FR-` entities (`rr-SE-006`, `rr-SE-007`); TEST `Requirements` becomes `Functional requirements`, REQ `Tests` retired; templates: `catalyst migrate --apply --template REQ --template TEST`; then, from the project's root, `python3 <criterion>/modules/software-engineering/migrations/0.134.0/extract_functional_requirements.py` previews and `--apply` creates one `FR-` per functional requirement, links the tests each one named and plans a `Draft` test for the others; a run that stops half-way is finished by running it again (5.0.2) |
 
 Module 3.0.0 (kernel 0.57.0) folded `schemas/`, item templates and type definitions into `module.yaml` (format 3); 3.1.1
 and 3.2.0 merged roadmap commands into `/roadmap` and adopted `/create <type>` parts (ADR-020/021); 3.4.1 is a wording
@@ -889,7 +938,7 @@ Grants are `cmd:<command>`; since kernel 0.93.0 every writing verb checks them. 
 kernel's roles and the module's for the provider (`catalyst-users roles provision`); the module's `Roles` CI
 workflow audits that it names no role but its own (migration `0.130.0`).
 
-### 3.12 Worked example: a feature, FEAT → REQ → STEP → TEST → close
+### 3.12 Worked example: a feature, FEAT → REQ → FR → STEP → TEST → close
 
 Project `invoicing`, rule document `billing-rules.md` prefix `br`, signer `ada` (userid `Ab3xR9pQ`). IDs below are
 illustrative; real ones come from `catalyst new`. In practice the agent runs the slash commands; the CLI calls are shown
@@ -913,13 +962,15 @@ sequenceDiagram
   U-->>A: yes
   A->>C: catalyst id next-rule br BILLING
   A->>C: catalyst new REQ, Targets = rule, Feature = FEAT
+  A->>C: catalyst new FR per functional requirement, each with a Draft TEST
   A->>C: catalyst status set REQ Active through Proposed, Vetted
   A->>C: catalyst new STEP, Parent = REQ, in-progress
   Note over A,K: Actions performed is written as the code is edited
-  A->>C: catalyst new TEST, Requirements = REQ, Steps = STEP
+  A->>C: catalyst edit TEST, Steps = STEP, Location written
   A->>C: catalyst status set TEST Passing after a real run
+  A->>C: catalyst status set FR Verified, its tests all passing
   A->>C: catalyst status set STEP done, Verification written
-  A->>C: catalyst status set REQ Completed, every step closed
+  A->>C: catalyst status set REQ Completed, every step and FR closed
   A->>U: commit feat(REQ-...) is ready, push?
   U-->>A: yes
   A->>C: /show-backlog, the RM row becomes Done
@@ -939,8 +990,13 @@ sequenceDiagram
 4. **Open the requirement** — `/create req Export invoices as CSV`:
    `catalyst new REQ --title "Export invoices as CSV" --field Targets=br-BILLING-000007-Ab3xR9pQ --field Domain=BILLING --field Feature=FEAT-000004-Ab3xR9pQ --command /create-req --tier feature --as ada`
    → `REQ-000031-Ab3xR9pQ` (`Draft`), cited back in the feature's `Requirement(s)`. Agent appends the REQ to the RM row's
-   `Linked`. Writes "Vetted against existing rules", "New rules proposed", Functional requirements with acceptance
-   criteria, Test plan.
+   `Linked`. Writes "Vetted against existing rules", "New rules proposed" and the Test plan. Each functional
+   requirement becomes an `FR-` (5.0.0): `/create fr REQ-000031-Ab3xR9pQ Invoices export as one CSV per month`:
+   `catalyst new FR --title "Invoices export as one CSV per month" --field Requirement=REQ-000031-Ab3xR9pQ --command /create-fr --tier feature --as ada`
+   → `FR-000044-Ab3xR9pQ`, listed in the requirement's `## Functional requirements`; the agent writes its Source
+   rules, Description and Acceptance criteria, then plans its test:
+   `catalyst new TEST --title "CSV export round-trip" --field Targets=br-BILLING-000007-Ab3xR9pQ --field Domain=BILLING --field "Functional requirements=FR-000044-Ab3xR9pQ" --command /create-test --tier feature --as ada`
+   → `TEST-000019-Ab3xR9pQ` (`Draft`), back-filled in the FR's `Tests`.
 5. **Move it forward** — `catalyst status set REQ-000031-Ab3xR9pQ Active --through Proposed,Vetted --as ada` (or one
    state at a time; no declared transitions, so any move is allowed; `--through` records the walk as one journal entry).
    Set the FEAT `Active` when its first REQ is.
@@ -948,20 +1004,20 @@ sequenceDiagram
    `catalyst new STEP --title "CSV writer and endpoint" --field Parent=REQ-000031-Ab3xR9pQ --field Status=in-progress --command /create-step --tier feature --as ada`
    → `STEP-000058-Ab3xR9pQ`, appended to the REQ's `Steps`. The agent fills **Actions performed** as it edits code
    (files, commands, decisions in order) — never afterwards.
-7. **Test** — `/create test CSV export round-trip`:
-   `catalyst new TEST --title "CSV export round-trip" --field Targets=br-BILLING-000007-Ab3xR9pQ --field Domain=BILLING --field Requirements=REQ-000031-Ab3xR9pQ --field Steps=STEP-000058-Ab3xR9pQ --command /create-test --tier feature --as ada`
-   → `TEST-000019-Ab3xR9pQ`, back-filled in the REQ's and step's `Tests`. Once the test exists in the code, set
+7. **Test** — the planned `TEST-000019-Ab3xR9pQ` is written in the code with the step:
+   `catalyst link TEST-000019-Ab3xR9pQ Steps STEP-000058-Ab3xR9pQ --as ada` back-fills the step's `Tests`. Once the test exists in the code, set
    `Location` (e.g. `[tests/test_export.py › test_csv_round_trip](tests/test_export.py)`); after a real run, write
    Actual outcome and `Last passed` (date and command), then `catalyst status set TEST-000019-Ab3xR9pQ Passing` (its
    guard needs `Last passed`).
 8. **Close the step** — write Verification (test run output), then `catalyst status set STEP-000058-Ab3xR9pQ done`
    (guard: `section_written: Verification`; set `Closed` to the date). Update the rule's marker ✅ in
    `billing-rules.md` (journaled).
-9. **Close the requirement** — under each `### Requirement n` of Functional requirements, write `- **Tests**:` linking
-   the tests that answer it and when they last passed (`rr-SE-006`), then
+9. **Close the requirement** — first each functional requirement: `catalyst status set FR-000044-Ab3xR9pQ Verified
+   --through Specified --as ada` (guard: it has tests and they are all `Passing`, `rr-SE-006`); one no test can verify
+   gets its `## Why no test` and closes `Not testable` (`rr-SE-007`). Then
    `catalyst status set REQ-000031-Ab3xR9pQ Completed`. Guards: `Steps` non-empty, every step closed, and every
-   functional requirement links a test (`subsections_have`); `validate` would otherwise report `closed-incomplete`.
-   Judgment: acceptance criteria met, rules implemented, the linked tests pass.
+   functional requirement closed; `validate` would otherwise report `closed-incomplete`. Judgment: acceptance criteria
+   met, rules implemented.
 10. **Commit** the product change: `feat(REQ-000031-Ab3xR9pQ): CSV export of invoices`. The commit-msg hook /
     `catalyst trace` requires the artifact ID. Push only with the user's yes (L3).
 11. **Backlog** — `/show-backlog`: BACKLOG.md rewritten; RM row recomputed to `Done` (its only linked REQ is

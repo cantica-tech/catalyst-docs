@@ -60,8 +60,10 @@ version. Each such release ships a **migration**, a short document saying what c
   and `catalyst migrate --decline <type>` records that you do not want a module type's new template.
 
 A migration is never run twice. Each module keeps its own in `migrations/migrations.md`, with the kernel versions it
-moves between; one that names its module release (software-engineering 4.2.0's, for example, which asks each
-functional requirement to link its tests) is due whenever the module moves past that release. Some judgment steps
+moves between; one that names its module release (software-engineering 5.0.0's, for example, which turns each
+requirement's functional requirements into `FR-` entities and plans a test for each) is due whenever the module moves
+past that release. That one carries a script: `extract_functional_requirements.py` previews what it would create, and
+`--apply` creates it; a run that stops half-way is finished by running it again. Some judgment steps
 are about people: after kernel 0.130.0, for example, the roles are provisioned again and each person is given a
 kernel role.
 

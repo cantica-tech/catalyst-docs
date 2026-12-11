@@ -52,11 +52,14 @@ and the journal follow the work in the smallest practical units. They are never 
 unless the batching was announced before the work started.
 
 **Move statuses with the CLI**: `catalyst status set BUG-000012-Ab3xR9pQ Fixed --intent "…"`. A type's workflow says
-which moves are allowed and what each needs, its **guards**. In the software-engineering module (4.2.0), a
-requirement cannot be `Completed` without a step, nor while one of its functional requirements links no test: once
-the steps are done, the tests that answer each functional requirement are written, run, and linked under it in a
-`- **Tests**:` item. A test (`TEST-`) records where it lives in the code (`Location`) and when it last passed
-(`Last passed`), and is not `Passing` without the latter. A guard may apply only `since` a date, so work closed
+which moves are allowed and what each needs, its **guards**. In the software-engineering module (5.0), each
+functional requirement of a requirement is an entity of its own (`FR-`), created with `/create-fr` and listed in the
+requirement's `## Functional requirements` section. Each one gets at least one test (`TEST-`) when it is created, a
+`Draft` that names it in its `Functional requirements`. Once the steps are done, those tests are written, run, and
+moved to `Passing`. A functional requirement is `Verified` only once it has tests and they all pass; one no test can
+verify closes `Not testable`, saying why in its `## Why no test` section. A requirement cannot be `Completed`
+without a step, nor while one of its functional requirements is open. A test records where it lives in the code
+(`Location`) and when it last passed (`Last passed`), and is not `Passing` without the latter. A guard may apply only `since` a date, so work closed
 before it existed is not flagged. `catalyst view` shows what blocks each next state.
 
 ## Committing

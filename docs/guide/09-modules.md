@@ -43,15 +43,16 @@ adds another later. Two laws keep that safe:
 
 ## The software-engineering module
 
-The module for building software, `catalyst-software-engineering`, at 4.2.0 (it needs kernel 0.133.0 or later). Its
+The module for building software, `catalyst-software-engineering`, at 5.0.2 (it needs kernel 0.134.0 or later). Its
 namespace is `SE`, and its artifacts ground in the kernel's rules.
 
 | Type | ID | What it is | Grounds in a rule |
 | --- | --- | --- | --- |
 | Requirement | `REQ-` | a concrete requirement derived from the rules, or opened to introduce new ones | directly |
+| Functional requirement | `FR-` | one functional requirement of a requirement: what must be true, where, and its acceptance criteria | through its requirement |
 | Step | `STEP-` | one unit of implementation work toward one requirement or bug | through its parent |
 | Bug | `BUG-` | a documented rule that does not hold in the running application | directly |
-| Test | `TEST-` | a check that a targeted rule actually holds, with where it lives in the code and when it last passed | directly |
+| Test | `TEST-` | a check that a targeted rule actually holds, naming the functional requirements it verifies, with where it lives in the code and when it last passed | directly |
 | House-keeping | `HK-` | tools, scripts or process supporting the development itself | directly |
 | Feature | `FEAT-` | an idea or roadmap item, before work on it starts | no |
 | Decision | `ADR-` | one decision: its context, what was decided, the alternatives, its consequences | no |
@@ -59,12 +60,14 @@ namespace is `SE`, and its artifacts ground in the kernel's rules.
 
 Its tiers: a **chore** needs no artifact, a **fix** a bug, a **feature** a requirement. Its law, SE-L1: the tier
 decides the artifact, a requirement's steps are opened as the work happens, and a roadmap feature becomes a
-requirement when work on it starts, never a bug. Its meta-rule `rr-SE-006` adds that, once a requirement's steps
-are done, its tests answer its functional requirements one by one: each functional requirement links its tests under
-`- **Tests**:`, and the requirement is not `Completed` while one links none (for requirements completed from
-2026-12-10 on).
+requirement when work on it starts, never a bug. Its meta-rule `rr-SE-006` adds that each functional requirement of a
+requirement is an `FR-` with at least one test, and that once the requirement's steps are done its tests are written
+and run: the functional requirement is `Verified` once they all pass. `rr-SE-007`: a functional requirement no test
+can verify says why and closes `Not testable`. A requirement is not `Completed` while one of its functional
+requirements is open (for requirements completed from 2026-12-10 on). In the UI, a requirement shows its functional
+requirements, each with its tests under it, and its steps in a group of their own.
 
-Its commands include `/create req`, `/create bug`, `/create step`, `/create test`, `/create feature`, `/create adr`,
+Its commands include `/create req`, `/create fr`, `/create bug`, `/create step`, `/create test`, `/create feature`, `/create adr`,
 `/roadmap` (named roadmaps, their rows' dates and links) and `/show-backlog` (open work, blockers and missing links,
 refreshed into `development/BACKLOG.md`), and `/write-instructions` (an agent instruction file such as `AGENTS.md` or
 `CLAUDE.md`, written by the module's `instruction-files` guide). Its roles are Product Owner, Scrum Master / Delivery

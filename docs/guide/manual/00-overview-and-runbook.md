@@ -49,7 +49,7 @@ Where a chapter says "not verified", the behaviour was read from the code but no
 | Repository | What it is | Language | Branches and tags | Governed by catalyst |
 |---|---|---|---|---|
 | `cantica-tech/catalyst` | The kernel: the `catalyst` CLI (`dist/catalyst.pyz`), the framework texts (`framework/kernel/`), the agent entries and plugin (`agents/`), the MCP server (`catalyst mcp`) | Python ≥ 3.11 | `development` → `main` → `release`; tags `X.Y.Z` (older ones `vX.Y.Z`) | yes, module SE |
-| `cantica-tech/catalyst-software-engineering` | Process module **SE**: requirements, steps, bugs, features, tests, decisions, roadmap; its six roles and the `instruction-files` guide | Markdown + YAML (+ UI `.tsx`) | `development` → `main`; tags on `main` | no |
+| `cantica-tech/catalyst-software-engineering` | Process module **SE**: requirements, functional requirements, steps, bugs, features, tests, decisions, roadmap; its six roles and the `instruction-files` guide | Markdown + YAML (+ UI `.tsx`) | `development` → `main`; tags on `main` | no |
 | `cantica-tech/catalyst-knowledge-base` | Process module **KBM**: knowledge bases, sources, builds, classification; the Knowledge Curator role | Markdown + YAML | `development` → `main`; tags on `main` | yes, module SE |
 | `cantica-tech/catalyst-users` | CLI facade to an identity provider (Keycloak built in), the system account, roles and groups; the local Keycloak (`compose.yaml`); a server deploy kit (`deploy bundle`, 0.12.0) | Python | `development` → `main`; tags | yes, SE + KBM |
 | `cantica-tech/catalyst-mcp` | MCP server over the catalyst CLI and catalyst-users; deny-by-default, one group per criterion | Python | `development` → `main`; tags | yes, SE |
@@ -612,7 +612,7 @@ flowchart TD
 | Onboard commits made by hand, settle their warnings and breaks | [30 §5.10](30-cli-catalyst.md) (`monitor`, `signal`) |
 | Provision the roles of the kernel and the modules | [50](50-identity-users-mcp.md) (`catalyst role document`, `roles provision`) |
 | Look up a command by need or by role | [31](31-cli-cheat-sheet.md) |
-| Run a feature end to end (FEAT → REQ → STEP → close) | [40 §3](40-modules.md) |
+| Run a feature end to end (FEAT → REQ → FR → STEP → TEST → close) | [40 §3.12](40-modules.md#312-worked-example-a-feature-feat--req--fr--step--test--close) |
 | Add a person, grant a role on a criterion | [50 §10](50-identity-users-mcp.md) |
 | Recover when Keycloak is down | [50 §11](50-identity-users-mcp.md) |
 | Back up and restore Keycloak | [50 §9](50-identity-users-mcp.md) |
