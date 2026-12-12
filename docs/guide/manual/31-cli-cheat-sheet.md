@@ -127,6 +127,8 @@ Since kernel 0.126.0 (fw-IDENTITY-000016).
 | start catalyst-users on this machine, and log the start (since 0.127.0) | `catalyst identity start --dir <catalyst-users checkout>` (later: `catalyst identity start`) |
 | stop catalyst-users on this machine, and log the stop (since 0.135.0) | `catalyst identity stop` (or `--dir <catalyst-users checkout>`) |
 | see the latest command that started or stopped catalyst-users | `catalyst identity start --last` |
+| see or change how this machine rotates catalyst's command logs and journal shards (since 0.136.0) | `catalyst settings show`, `catalyst settings set rotation.logs.period weekly`, `catalyst settings reset rotation.logs.period` |
+| find what catalyst ran, and how it ended (since 0.136.0) | `~/.catalyst/logs/<part>/commands.log` (`catalyst-core`, `catalyst-ui`, `catalyst-<module>`): one JSON line per run |
 | know whether I am logged in, and whether the provider confirms it | `catalyst identity status` |
 | see my userid, groups, roles and grants | `catalyst identity whoami` |
 | log out | `catalyst identity logout` |
@@ -517,6 +519,14 @@ People, roles and groups live in catalyst-users; the criterion only points at th
 | `identity multi [--issuer <url>]` | Moves a single-user criterion to catalyst-users (or back to the provider it had before): the jōshi, logged in there, keeps their userid. |
 | `identity rebind [--new-account]` | Ties the jōshi to the account and machine running catalyst now; journaled with both. |
 | `identity link <user>` 🗑 | Keep a retired user's userid as yours, once: the bridge of migration 0.106.0. `--as` 🧪. |
+
+This machine's settings live in `$CATALYST_HOME/settings.toml` (since 0.136.0, fw-STRUCTURE-000040).
+
+| Subcommand | What it does |
+|---|---|
+| `settings show` | Each setting, its value and its default: `rotation.logs.period`, `rotation.logs.max_mib`, `rotation.logs.keep`, `rotation.journal.period`, `rotation.journal.max_mib`. `--json`. Needs no deployment. |
+| `settings set <key> <value>` | Stores one setting: a period (`daily`, `weekly`, `monthly`, `none`) or a whole number ≥ 0 (`max_mib` 0: no size limit; `keep` 0: keep all). Exit 2 for an unknown key or value. The VS Code extension and the Electron app write through it. `--json`. |
+| `settings reset <key>` | Removes one setting, so it reads as its default (daily, 10 MiB, keep 30). `--json`. |
 
 #### `catalyst user` 🗑
 
@@ -1232,6 +1242,7 @@ These only read or only touch the user's own machine:
 - `where`, `open`, `runtime`, `agent`, `mcp`, `task`, `hook`;
 - `identity login`, `identity logout`, `identity status`, `identity whoami`, `identity start` (since 0.127.0) and
   `identity stop` (since 0.135.0), no deployment needed;
+- `settings show`, `settings set`, `settings reset` (since 0.136.0): this machine's own settings, no deployment needed;
 - `role document`, `share info`, `share status`, `share pull`, `share join`, `share login`;
 - `review`, `signal list` (since 0.126.0);
 - `criterion status`, `criterion sync`, `criterion join`, `criterion integrity`, and `criterion protect` (the
