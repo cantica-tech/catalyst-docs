@@ -399,7 +399,7 @@ printed and exits `3` until `--yes`; nothing to do prints `✓ repository …` a
 | Option | What it does |
 |---|---|
 | `--repository hosted` | The provider is read from each remote's URL. |
-| `--repository local` | Forgejo 17.0.2 in Docker on this machine (`catalyst-forgejo`, http://localhost:3000, data in `~/.catalyst/services/forgejo/data`): created when missing, started when stopped, left running otherwise. |
+| `--repository local` | Forgejo 17.0.2 in Docker on this machine (`catalyst-forgejo`, `http://localhost:3000`, data in `~/.catalyst/services/forgejo/data`): created when missing, started when stopped, left running otherwise. |
 | `--repository git` | Plain git: a bare repository on disk or over SSH. |
 | `--yes` | Apply what is missing. |
 
