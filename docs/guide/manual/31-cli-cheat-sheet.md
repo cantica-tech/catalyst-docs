@@ -270,9 +270,9 @@ commit hook writes catalyst's signals into the message (`Catalyst-Note: -1` alwa
 
 | I need to … | Run |
 |---|---|
-| see what a kernel upgrade would change | `catalyst sync plan --kernel <checkout>/framework/kernel` (or a `kernel-vX.Y.Z.zip`) |
+| see what a kernel upgrade would change | `catalyst sync plan --kernel <checkout>/framework/kernel` (or a `kernel-vX.Y.Z.zip`, or a version `X.Y.Z` fetched from the distribution) |
 | apply it (the mechanical half of `/sync-framework`) | `catalyst sync apply --kernel <…>` |
-| upgrade the kernel and a module together | `catalyst sync apply --kernel <…> --module <dir, zip or git-url@ref>` |
+| upgrade the kernel and a module together | `catalyst sync apply --kernel <…> --module <dir, zip, git-url@ref or id@X.Y.Z>` |
 | see a module's newer releases | `catalyst module available software-engineering` |
 | upgrade one module | `catalyst module upgrade software-engineering --plan`, then without `--plan` |
 | check that the module trees are untouched | `catalyst module verify` |
