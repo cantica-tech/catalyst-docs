@@ -128,7 +128,7 @@ Since kernel 0.126.0 (fw-IDENTITY-000016).
 | stop catalyst-users on this machine, and log the stop (since 0.135.0) | `catalyst identity stop` (or `--dir <catalyst-users checkout>`) |
 | see the latest command that started or stopped catalyst-users | `catalyst identity start --last` |
 | see or change how this machine rotates catalyst's command logs and journal shards (since 0.136.0) | `catalyst settings show`, `catalyst settings set rotation.logs.period weekly`, `catalyst settings reset rotation.logs.period` |
-| find what catalyst ran, and how it ended (since 0.136.0) | `~/.catalyst/logs/<part>/commands.log` (`catalyst-core`, `catalyst-ui`, `catalyst-<module>`): one JSON line per run |
+| find what catalyst ran, and how it ended (since 0.136.0) | `~/.catalyst/projects/<part>/logs/commands.log` (`catalyst-core`, `catalyst-ui`, `catalyst-<module>`): one JSON line per run; `~/.catalyst/logs/<part>/` before 0.137.0 |
 | know whether I am logged in, and whether the provider confirms it | `catalyst identity status` |
 | see my userid, groups, roles and grants | `catalyst identity whoami` |
 | log out | `catalyst identity logout` |
