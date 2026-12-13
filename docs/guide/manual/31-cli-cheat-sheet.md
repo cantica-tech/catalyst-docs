@@ -115,6 +115,7 @@ Since kernel 0.126.0 (fw-IDENTITY-000016).
 | install the git commit-msg hook | `catalyst hook install` (preview), then `catalyst hook install --yes` |
 | create a VS Code workspace's shared criterion | `catalyst workspace init <name>.code-workspace` |
 | see which folders of a workspace are members | `catalyst workspace status <name>.code-workspace` |
+| fetch a member criterion's workspace criterion (CI) | `catalyst workspace fetch --criterion <dir>` |
 
 ### Sign in
 
@@ -458,6 +459,7 @@ see, read-only.
 |---|---|
 | `workspace init <file>` | Creates `~/.catalyst/workspaces/<name>/criterion` (rules, domains, the catalyst-users pointer, signers, journal; no module) and writes `workspace = "<name>"` into each folder with a `catalyst.toml`. Options: `--user`, `--git-username`, `--identity-issuer`, `--identity-client`, `--catalyst-client`, `--kernel`. |
 | `workspace status <file> [--json]` | The workspace's criterion and which folders are members. |
+| `workspace fetch [--criterion <dir>]` | Clones the workspace criterion a member criterion's `workspace.json` names into `~/.catalyst/workspaces/<name>/criterion`, with the read token in `$CATALYST_WORKSPACE_TOKEN`. Never fails: what it cannot fetch, `check` reports `unverified`. The criterion CI runs it before `check`. |
 
 ### 2. Agents
 
