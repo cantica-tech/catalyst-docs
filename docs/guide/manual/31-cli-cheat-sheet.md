@@ -113,7 +113,7 @@ Since kernel 0.126.0 (fw-IDENTITY-000016).
 | see which agents have catalyst, and which run headless | `catalyst agent status` |
 | unwire an agent | `catalyst agent uninstall <agent>` |
 | install the git commit-msg hook | `catalyst hook install` (preview), then `catalyst hook install --yes` |
-| stop another agent session's unjournaled work from blocking mine (Claude Code; since 0.137.8) | `catalyst agent install claude-code` again: it wires `catalyst hook edit` |
+| stop another agent session's unjournaled work from blocking mine (Claude Code; since 0.138.0) | `catalyst agent install claude-code` again: it wires `catalyst hook edit` |
 | create a VS Code workspace's shared criterion | `catalyst workspace init <name>.code-workspace` |
 | see which folders of a workspace are members | `catalyst workspace status <name>.code-workspace` |
 | bring a workspace criterion's kernel version up to the installed catalyst (since 0.137.6) | `catalyst workspace upgrade <name>.code-workspace` |
@@ -502,8 +502,8 @@ Called by agents and git, not by people.
 | Subcommand | What it does |
 |---|---|
 | `hook start [--format text\|json\|cursor\|vibe] [--quiet]` | Session start: prints where the project stands and the laws. With the agent's session id, records what `check` already fails on (the session's baseline). Always exits `0`. `--quiet` records the baseline only. |
-| `hook stop [--strict] [--format exit2\|json\|gemini\|cursor]` | End of turn: the same pass as `check`. It blocks the stop on failures the session introduced, not on those already there (ADR-002). `--format` picks each agent's blocking protocol. Since 0.137.8 it leaves to another session a new unjournaled file that session's edit hook recorded writing and this one's did not (BUG-000098). |
-| `hook edit` | After an agent's edit tool writes a file (Claude Code's `PostToolUse` for `Edit`, `Write`, `MultiEdit`, `NotebookEdit`): records it for the session's `hook stop`. Prints nothing, always exits `0` (since 0.137.8). |
+| `hook stop [--strict] [--format exit2\|json\|gemini\|cursor]` | End of turn: the same pass as `check`. It blocks the stop on failures the session introduced, not on those already there (ADR-002). `--format` picks each agent's blocking protocol. Since 0.138.0 it leaves to another session a new unjournaled file that session's edit hook recorded writing and this one's did not (BUG-000098). |
+| `hook edit` | After an agent's edit tool writes a file (Claude Code's `PostToolUse` for `Edit`, `Write`, `MultiEdit`, `NotebookEdit`): records it for the session's `hook stop`. Prints nothing, always exits `0` (since 0.138.0). |
 | `hook commit-msg <message-file> [--route]` | Git `commit-msg`: since 0.126.0 it writes catalyst's signals into the message (a commit-note for any source change, its warnings and breaks) and needs no ID; a break stops only a holder of the rule grant, unless the message has `Catalyst-Ack:`. Before 0.126.0: the message must cite an artifact or rule ID that resolves, or start with `chore:`. It warns (or refuses, under strict journal) about staged files the journal does not record. `--route` hands each staged file to the deployment that owns it. |
 | `hook install [--yes]` | Writes that hook into `.git/hooks/commit-msg`. Without `--yes`, prints it and exits `3`. It refuses to overwrite a hook catalyst didn't write. |
 
