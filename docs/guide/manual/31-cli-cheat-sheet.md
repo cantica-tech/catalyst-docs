@@ -115,6 +115,7 @@ Since kernel 0.126.0 (fw-IDENTITY-000016).
 | install the git commit-msg hook | `catalyst hook install` (preview), then `catalyst hook install --yes` |
 | create a VS Code workspace's shared criterion | `catalyst workspace init <name>.code-workspace` |
 | see which folders of a workspace are members | `catalyst workspace status <name>.code-workspace` |
+| bring a workspace criterion's kernel version up to the installed catalyst (since 0.137.6) | `catalyst workspace upgrade <name>.code-workspace` |
 | fetch a member criterion's workspace criterion (CI) | `catalyst workspace fetch --criterion <dir>` |
 
 ### Sign in
@@ -459,6 +460,7 @@ see, read-only.
 |---|---|
 | `workspace init <file>` | Creates `~/.catalyst/workspaces/<name>/criterion` (rules, domains, the catalyst-users pointer, signers, journal; no module) and writes `workspace = "<name>"` into each folder with a `catalyst.toml`. Options: `--user`, `--git-username`, `--identity-issuer`, `--identity-client`, `--catalyst-client`, `--kernel`. |
 | `workspace status <file> [--json]` | The workspace's criterion and which folders are members. |
+| `workspace upgrade <file> [--as <you>]` | Records the installed catalyst's release in the workspace criterion's `version.txt`, journaled and signed by the verified identity, not committed (publish with `criterion push`); `sync` refuses a workspace criterion. Does nothing when it is current; refuses one that records a newer kernel. `check` warns (`version:`) while it lags (since 0.137.6). |
 | `workspace fetch [--criterion <dir>]` | Clones the workspace criterion a member criterion's `workspace.json` names into `~/.catalyst/workspaces/<name>/criterion`, with the read token in `$CATALYST_WORKSPACE_TOKEN`. Never fails: what it cannot fetch, `check` reports `unverified`. The criterion CI runs it before `check`. |
 
 ### 2. Agents
@@ -1271,7 +1273,7 @@ These only read or only touch the user's own machine:
 | `definition migrate` | `migrate-definition` | — | ✓ | — | — | ✓ | ✓ | — |
 | `guide migrate` | `migrate-definition` | — | ✓ | — | — | ✓ | ✓ | — |
 | `analysis start\|record\|diff\|reconcile\|decide\|close\|abandon` | `run-analysis` | ✓ | ✓ | — | — | ✓ | ✓ | — |
-| `sync plan\|apply`, `module install\|upgrade`, `migrate --apply` | `sync-framework` | — | — | ✓ | — | ✓ | ✓ | — |
+| `sync plan\|apply`, `module install\|upgrade`, `migrate --apply`, `workspace upgrade` | `sync-framework` | — | — | ✓ | — | ✓ | ✓ | — |
 | `share push\|create`, `criterion push\|create` | `share` | — | — | ✓ | — | ✓ | ✓⁴ | — |
 | `landing init` | `share`, and an admin | — | — | — | — | ✓ | ✓ | — |
 | `gate --decline` | no grant (not a §4 command); only the artifact's owner (Assignee, else signer) | owner | owner | owner | owner | owner | ✓ | owner |
