@@ -161,6 +161,7 @@ Since kernel 0.126.0 (fw-IDENTITY-000016).
 | list everything | `catalyst list all` |
 | read one artifact or rule, its links both ways and its history | `catalyst view REQ-000030` (a short ID works when unambiguous) |
 | read several at once | `catalyst view REQ-000030 STEP-000041 br-AUTH-000003` |
+| see what went wrong in a file before changing it | `catalyst brief <file>` (`--all`; `--type BUG --order Severity` until a module declares its types) |
 | see what an entity rests on and what rests on it | `catalyst impact REQ-000030` (`--up`, `--down`, `--depth 2`) |
 | get the whole chain as data (rules, domains, artifacts, types) | `catalyst graph --json` |
 | understand a law, an invariant, a meta-rule or an ID | `catalyst why L3` · `catalyst why INV-17` · `catalyst why rr-META-012` · `catalyst why REQ-000030` |
@@ -341,7 +342,7 @@ Domains, in the order a project meets them:
 3. [Identity and people](#3-identity-and-people): `identity`, `user`, `role`, `userid`
 4. [Checks, reports and CI gates](#4-checks-reports-and-ci-gates): `check`, `validate`, `unrecorded`, `trace`,
    `gate`, `report`, `audit`, `badge`
-5. [Reading](#5-reading): `list`, `view`, `backlog`, `graph`, `impact`, `inbox`, `why`, `spec`
+5. [Reading](#5-reading): `list`, `view`, `backlog`, `graph`, `impact`, `brief`, `inbox`, `why`, `spec`
 6. [Writing entities](#6-writing-entities): `new`, `rename`, `edit`, `status`, `link`, `unlink`, `restore`,
    `repair`, `index`, `id`
 7. [The journal](#7-the-journal): `journal`
@@ -728,6 +729,18 @@ with its depth and the field that links it. Prose mentions are listed apart and 
 | `--up` | Only what it rests on. |
 | `--down` | Only what rests on it. |
 | `--depth <n>` | Stop after `n` links. |
+
+#### `catalyst brief <file>` ✅
+
+What went wrong in a file before, for whoever is about to change it: up to three past failures, the most serious
+then the most recent first, found through the journal and the commits that changed the file. A file with none prints
+nothing.
+
+| Option | What it does |
+|---|---|
+| `--all` | Every one, not only the first three. |
+| `--type <TYPE>` | The type that records a failure, when no installed module declares one (`in_brief`). |
+| `--order <field>` | With `--type`: its enum field to rank by, the first value the most serious. |
 
 #### `catalyst inbox` ✅
 
@@ -1156,7 +1169,7 @@ Everything else is marked ✅ above: one clear job, nobody else doing it. That c
 - setup: `init`, `setup`, `open`, `where`, `runtime`, `workspace`, `agent`;
 - identity: `identity` (minus `link`);
 - checks and reports: `check`, `unrecorded`, `gate`, `monitor`, `review`, `signal`, `report`, `audit`, `badge`;
-- reading: `list`, `view`, `backlog`, `graph`, `impact`, `inbox`, `why`;
+- reading: `list`, `view`, `backlog`, `graph`, `impact`, `brief`, `inbox`, `why`;
 - writing: `new`, `rename`, `edit`, `link`, `unlink`, `restore`, and the journal's `append`, `adopt`,
   `verify`, `show` and `redact`;
 - review: `propose`, `reconcile`, `approve`, `approvals`;
@@ -1238,7 +1251,7 @@ role adds only its own commands (the module column below says which).
 
 These only read or only touch the user's own machine:
 
-- `list`, `view`, `backlog`, `graph`, `impact`, `inbox`, `why`, `spec`;
+- `list`, `view`, `backlog`, `graph`, `impact`, `brief`, `inbox`, `why`, `spec`;
 - `check`, `validate`, `report`, `audit`, `badge`, `unrecorded`, `trace`, `approvals`, `landing show`;
 - `journal show`, `journal verify`, `journal restore` (the side-directory snapshot), `index regen`;
 - `gate` (without `--decline` or `--protect`), `analysis status`, `analysis list`;
