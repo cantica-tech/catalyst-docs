@@ -5,3 +5,4 @@ _build/
 
 # The criteria knowledge base: private builds of every catalyst criterion, for review; never committed.
 docs/kb/
+.DS_Store
