@@ -960,11 +960,13 @@ What the deployment is behind on. Without `--apply` it writes nothing and lists:
 - `template`: templates the kernel or module ships that the deployment doesn't hold;
 - `reference` (since 0.128.0): living documents that still name a path under `.criterion/`, to rewrite to
   `$HOME/.catalyst/projects/<name>/criterion/`; history, rule documents and deployed definitions are never rewritten;
-- `judgment`: the steps the migrations leave to a person.
+- `judgment`: the steps the migrations leave to a person. One whose outcome catalyst can read (a definition's
+  version, `IAM/landing.json`, a document naming the criterion's old place) drops once it is done; the others are
+  marked `not checkable` and stay listed until the next sync (`checkable` in `--json`; after 0.138.2).
 
 | Option | What it does |
 |---|---|
-| `--kernel <dir\|zip>` | The kernel to compare with (without it, templates and migrations aren't compared). |
+| `--kernel <dir\|zip>` | The kernel to compare with. Without it: a catalyst checkout's, else the one the running `catalyst.pyz` carries (after 0.138.2; before, templates and migrations weren't compared). |
 | `--apply` | Take the layout move, the kernel's templates and the `.criterion/` path rewrites, journaled as one entry. |
 | `--template <prefix\|name\|all>` | With `--apply`: also add this module type's new template. Repeatable. |
 | `--decline <prefix\|name\|all>` | Record that you don't want that module template; it is no longer offered until the module ships a different one. |
@@ -988,7 +990,7 @@ What the deployment is behind on. Without `--apply` it writes nothing and lists:
 | Subcommand | What it does |
 |---|---|
 | `definition list [--json]` | Each deployed entity definition: slug, version, description. |
-| `definition migrate <entity> <version>` | Overwrites `definitions/<type>.md` with that version from the kernel's or module's `definitions/<type>/`. It refuses a version that doesn't exist (INV-23). `--kernel`, `--as`, `--intent`, `--json`. |
+| `definition migrate <entity> <version>` | Overwrites `definitions/<type>.md` with that version from the kernel's or module's `definitions/<type>/`. It refuses a version that doesn't exist (INV-23). `--kernel` (default: a catalyst checkout's, else the one the running `catalyst.pyz` carries, after 0.138.2), `--as`, `--intent`, `--json`. |
 
 #### `catalyst guide` ✅
 
