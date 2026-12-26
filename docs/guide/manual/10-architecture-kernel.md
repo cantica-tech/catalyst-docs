@@ -1065,7 +1065,7 @@ flowchart TD
 
 | Agent | What `install` writes |
 |---|---|
-| `claude-code` | `claude mcp add --scope user catalyst -- $CATALYST_HOME/bin/catalyst mcp` (into `~/.claude.json`); `~/.claude/settings.json` `hooks.Stop` = `catalyst hook stop`, `hooks.SessionStart` = `catalyst hook start --quiet` |
+| `claude-code` | `claude mcp add --scope user catalyst -- $CATALYST_HOME/bin/catalyst mcp` (into `~/.claude.json`); `~/.claude/settings.json` `hooks.Stop` = `catalyst hook stop`, `hooks.SessionStart` = `catalyst hook start --quiet`, `hooks.PostToolUse` = `catalyst hook edit` (0.138.0) |
 | `copilot` | `~/.copilot/mcp-config.json`, `~/.copilot/hooks/catalyst.json` (also read by VS Code's agent) |
 | `vscode` | user-profile `mcp.json` |
 | `cursor` | `~/.cursor/mcp.json`, `hooks.json` |
@@ -1077,7 +1077,7 @@ flowchart TD
 
 Only catalyst's entries change (they are recognised by the launcher path, in JSON and TOML files alike). A file that holds something of the user's is backed up once as `<file>.before-catalyst`; one catalyst created never is, and `uninstall` removes it and the directories it leaves empty, so install then uninstall leaves a machine as it was (since 0.129.0, BUG-000068). A non-JSON file is left alone and the snippet is printed. If `claude` is not on PATH, the MCP command to run by hand is printed. Observed: `install` then `status` shows `claude-code installed hooks.Stop yes, hooks.SessionStart yes, mcp (user scope) yes`, and `uninstall` cleared both.
 
-`agents/claude-code/plugin` is the same wiring as a Claude Code plugin (`plugin.json` with `mcpServers.catalyst` and the two hooks); since 0.120.0 it runs the launcher in `$CATALYST_HOME/bin` (default `~/.catalyst/bin`). The `${CATALYST_HOME}` expansion in the plugin's arguments was not verified live.
+`agents/claude-code/plugin` is the same wiring as a Claude Code plugin (`plugin.json` with `mcpServers.catalyst` and the three hooks); since 0.120.0 it runs the launcher in `$CATALYST_HOME/bin` (default `~/.catalyst/bin`). The `${CATALYST_HOME}` expansion in the plugin's arguments was not verified live.
 
 **`catalyst hook start`** (session start):
 

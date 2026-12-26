@@ -17,9 +17,9 @@ Two laws shape the whole install:
 - **L8, installed only when asked:** catalyst installs, syncs and shares only when you ask. Reading catalyst never
   installs it.
 
-!!! note "Current releases (2026-12-10)"
-    kernel and CLI **0.133.0** · software-engineering module **4.2.0** · knowledge-base module **0.9.0** ·
-    catalyst UI (VS Code extension) **0.86.0**
+!!! note "Current releases (2026-12-26)"
+    kernel and CLI **0.139.0** · software-engineering module **5.2.0** · knowledge-base module **0.11.0** ·
+    catalyst UI (VS Code extension) **0.96.0**
 
 ## What you need
 
@@ -44,21 +44,21 @@ Released builds live in the public distribution repository `cantica-tech/cantica
 
 | What | Path in `cantica-tech/cantica-tech` |
 |---|---|
-| CLI (bundles the kernel) | `catalyst/kernel/v0.133.0/catalyst.pyz` |
-| Kernel archive | `catalyst/kernel/v0.133.0/kernel-v0.133.0.zip` |
-| software-engineering module | `catalyst/modules/software-engineering/v4.2.0/software-engineering-v4.2.0.zip` |
-| knowledge-base module | `catalyst/modules/knowledge-base/v0.9.0/knowledge-base-v0.9.0.zip` |
-| VS Code extension | `catalyst/vsix/v0.86.0/catalyst-host-vscode-v0.86.0.vsix` |
+| CLI (bundles the kernel) | `catalyst/kernel/v0.139.0/catalyst.pyz` |
+| Kernel archive | `catalyst/kernel/v0.139.0/kernel-v0.139.0.zip` |
+| software-engineering module | `catalyst/modules/software-engineering/v5.2.0/software-engineering-v5.2.0.zip` |
+| knowledge-base module | `catalyst/modules/knowledge-base/v0.11.0/knowledge-base-v0.11.0.zip` |
+| VS Code extension | `catalyst/vsix/v0.96.0/catalyst-host-vscode-v0.96.0.vsix` |
 
 ```sh
 base=https://github.com/cantica-tech/cantica-tech/raw/main/catalyst
-curl -LO "$base/kernel/v0.133.0/catalyst.pyz"
-curl -LO "$base/modules/software-engineering/v4.2.0/software-engineering-v4.2.0.zip"
-unzip -d catalyst-software-engineering software-engineering-v4.2.0.zip
+curl -LO "$base/kernel/v0.139.0/catalyst.pyz"
+curl -LO "$base/modules/software-engineering/v5.2.0/software-engineering-v5.2.0.zip"
+unzip -d catalyst-software-engineering software-engineering-v5.2.0.zip
 
 python3 catalyst.pyz runtime install        # the runtime, and the launcher ~/.catalyst/bin/catalyst
 export PATH="$HOME/.catalyst/bin:$PATH"     # add this to your shell profile
-catalyst --version                          # catalyst 0.133.0
+catalyst --version                          # catalyst 0.139.0
 ```
 
 !!! tip "From source instead"
@@ -113,8 +113,8 @@ catalyst agent install claude-code
 ```
 
 - **MCP server:** registered through `claude mcp add --scope user catalyst -- ~/.catalyst/bin/catalyst mcp`.
-- **Hooks:** `SessionStart` (`catalyst hook start --quiet`) and `Stop` (`catalyst hook stop`), both in
-  `~/.claude/settings.json`.
+- **Hooks:** `SessionStart` (`catalyst hook start --quiet`), `PostToolUse` after a file edit (`catalyst hook edit`)
+  and `Stop` (`catalyst hook stop`), all in `~/.claude/settings.json`.
 - **Commands:** the project's commands are MCP prompts, for example `/catalyst:check-rules`.
 - **Alternative:** the `agents/claude-code/plugin` directory of `cantica-tech/catalyst` does the same wiring as a
   Claude Code plugin.
@@ -144,10 +144,10 @@ code --install-extension CanticaTech.catalyst-host-vscode
   `%APPDATA%\Code\User\` on Windows. Nothing goes into the workspace's `.vscode/`.
 - **Commands:** in agent mode, type `/` and pick `/mcp.catalyst.check-rules`. VS Code may show it as
   `/catalyst.check-rules`.
-- **The extension:** *Catalyst Studio* 0.86.0 (`CanticaTech.catalyst-host-vscode` on the Visual Studio Marketplace)
+- **The extension:** *Catalyst Studio* 0.96.0 (`CanticaTech.catalyst-host-vscode` on the Visual Studio Marketplace)
   adds a sidebar of your projects' rules and artifacts, the Studio dashboard, health diagnostics and an agent console.
   It needs catalyst 0.54.0 or later. Any write goes through catalyst, after you confirm it. The `.vsix` is also
-  published in `cantica-tech/cantica-tech` under `catalyst/vsix/v0.86.0/`.
+  published in `cantica-tech/cantica-tech` under `catalyst/vsix/v0.96.0/`.
 
 ### OpenAI Codex
 
@@ -167,14 +167,14 @@ catalyst agent install codex
 
 !!! tip "Five checks"
     ```sh
-    catalyst --version             # catalyst 0.133.0
+    catalyst --version             # catalyst 0.139.0
     catalyst agent status          # your agent shows "installed"
     catalyst identity whoami       # who signs: you, or the system account
     catalyst where                 # from the project root: catalyst.toml and its criterion
     catalyst check                 # the project's rules check; exit 0 when it passes
     ```
     Then, in your agent, run **check-rules** (`/catalyst:check-rules` in Claude Code). In Claude Code,
-    `claude mcp list` should also show `catalyst` as connected.
+    `claude mcp list` should also show `catalyst` as connected, once you have run `claude` in the folder and trusted it.
 
 If an agent runs no catalyst hooks, run `catalyst hook start` at the start of a session and `catalyst check` before
 you report work as done.
