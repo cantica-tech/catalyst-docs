@@ -222,6 +222,7 @@ Since kernel 0.126.0 (fw-IDENTITY-000016).
 | set how changes land (pull requests, review, merge) | `catalyst landing init --policy standard` |
 | see the landing policy in force | `catalyst landing show` |
 | see which role decides each part of an entity | `catalyst merge table REQ` |
+| see what that would have decided where two people's work met | `catalyst merge report --since 2027-01-01` |
 
 ### Share the criterion with others
 
@@ -943,6 +944,7 @@ criterion replaces one in `IAM/merge.json`. The table is declared and checked; i
 | Subcommand | What it does |
 |---|---|
 | `merge table [<TYPE>] [--json]` | Read-only: which role decides and writes each part, where each line is from, and which roles cannot edit by themselves. Without a type: every type that has lines. |
+| `merge report [--since <date>] [--json]` | Read-only: what the merge table would have decided for each file two sides changed at once, part by part, and where a person decided otherwise. |
 
 ### 9. Upgrades and the framework
 
