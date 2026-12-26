@@ -120,9 +120,9 @@ flowchart TD
 | Tool | Version | Why | Verify |
 |---|---|---|---|
 | OS | macOS or Linux are tested by the owner; Windows is a 1.0 target and the CLI runs in Windows CI (`tests.yml`) | — | — |
-| `python3` | **≥ 3.13** (CI tests 3.13 and 3.15) | The CLI is a stdlib zipapp. `pyproject.toml` says `requires-python >=3.13`. | `python3 --version` |
+| `python3` | **≥ 3.13** (everything runs on 3.13; 3.15 is optional) | The CLI is a stdlib zipapp. `pyproject.toml` says `requires-python >=3.13`. | `python3 --version` |
 | `git` | any recent | The criterion is a git repository; the journal hashes blobs with `git hash-object -w` | `git --version`; also `git config --global user.name` / `user.email` must be set |
-| `uv` | observed 0.11.26 | Runtimes are built with `uv venv --relocatable --python ">=3.13"`; without uv, `python -m venv` is used | `uv --version` |
+| `uv` | observed 0.11.26 | Runtimes are built with `uv venv --relocatable --python 3.13`; without uv, `python -m venv` is used | `uv --version` |
 | `go-task` (`task`) | 3.x (observed 3.54.0) | `catalyst task <name>` runs the criterion's `Taskfile.common.yml`; the catalyst repo's own `Taskfile.yml` | `task --version` |
 | `gh` | authenticated | `share push` opens pull requests; `share create --protect` / `criterion protect` sets branch protection | `gh auth status` |
 | SSH key | registered on GitHub | criterion repositories are reached over `git@github.com:…`; a private criterion needs read (and for contributors, write) access | `ssh -T git@github.com` |

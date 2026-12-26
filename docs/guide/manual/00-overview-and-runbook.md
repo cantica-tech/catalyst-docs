@@ -214,7 +214,7 @@ flowchart TD
 | Tool | Version | Why |
 |---|---|---|
 | git | any recent | criteria are git repositories; the journal pins blobs in git |
-| Python | ≥ 3.13 (CI tests 3.13 and 3.15) | the kernel, catalyst-users, catalyst-mcp, catalyst-kb-engine |
+| Python | ≥ 3.13 (everything runs on 3.13; 3.15 is optional) | the kernel, catalyst-users, catalyst-mcp, catalyst-kb-engine |
 | uv | recent | per-criterion runtimes (`<criterion>/.venv`), the Python projects |
 | go-task (`task`) | 3.x | the repositories' `Taskfile.yml` |
 | gh | logged in, `cantica-tech` access | private criterion repositories, pull requests, branch protection (since kernel 0.126.0 a GitLab criterion or product uses a token or `glab`, a Forgejo one a token, `FORGEJO_TOKEN` or `GITEA_TOKEN`) |

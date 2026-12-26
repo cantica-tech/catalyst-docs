@@ -990,7 +990,7 @@ flowchart TD
   S7 --> S8["open a PR with gh"]
 ```
 
-  A PR therefore cannot change its own gate. It needs Python 3.15 on the runner and nothing else.
+  A PR therefore cannot change its own gate. It needs Python 3.13 on the runner and nothing else.
 
 - **The merge table** (since 0.139.0, ADR-000053, `merge_table.py`): which role decides each part of an entity (its title, a field, a section) and which may write it. Three sources, the later replacing a line of the earlier:
   1. the kernel: the Rule Steward decides rules and domains, an admin `IAM/` and every part no line covers, a type's workflow its `Status`;
@@ -1026,7 +1026,7 @@ flowchart TD
 
 (`runtime.py`, ADR-010 §6, decision "uv venv per criterion".)
 
-- **Runtime**: `$CATALYST_HOME/runtimes/<version>/`, one per CLI build. It is created with `uv venv --relocatable --python ">=3.13"` when `uv` is on PATH, else `python -m venv`. Its `site-packages/` holds `catalyst.pyz` and `catalyst.pth`, so `python -m catalyst` runs the zipapp. Nothing is pip-installed or activated.
+- **Runtime**: `$CATALYST_HOME/runtimes/<version>/`, one per CLI build. It is created with `uv venv --relocatable --python 3.13` when `uv` is on PATH, else `python -m venv`. Its `site-packages/` holds `catalyst.pyz` and `catalyst.pth`, so `python -m catalyst` runs the zipapp. Nothing is pip-installed or activated.
 - **Criterion `.venv`**: a copy of the matching runtime inside the criterion (git-ignored), with a `catalyst-version` marker. Several criteria pinned to different versions run side by side.
 - **Launcher** `$CATALYST_HOME/bin/catalyst` (stdlib script, any Python 3):
   - it walks up from `$PWD` to a `catalyst.toml` (or legacy `*.catalyst`) and execs `<criterion>/.venv/bin/python -m catalyst …`;
@@ -1416,8 +1416,8 @@ flowchart LR
 
 | Workflow | Jobs |
 |---|---|
-| `deployment-rules.yml` | Python 3.15. Clones every catalogued module. For each one, installs a **scratch deployment** (`python3 -m catalyst init …` into a scratch `CATALYST_HOME`, one per module, with `CATALYST_ALLOW_STATIC_IDENTITY=1`; the legacy `--at` is gone since 0.120.0), then runs `check_deployment.py --require`, `check_command_parity.py --require` and `catalyst check`. Then runs `check_kernel_purity.py` (modules dir from `CATALYST_MODULES_DIR`) and `catalyst trace --pattern-only <range>` (every commit cites an ID or is `chore:`). Job `journal` (since 0.123.0): clones the private criterion with the read-only deploy key `CRITERION_DEPLOY_KEY` and runs `catalyst unrecorded --strict` and a full `catalyst trace` over the pushed or pull-request range (`scripts/ci_range.py`); it fails a pull request into `main` or `release`, warns elsewhere, and without the secret prints a notice and checks nothing. Job `catalyst-gate` (since 0.131.0, pull requests only): clones the criterion the same way and runs `catalyst gate --rules` and `catalyst gate "$BASE_SHA..$HEAD_SHA"`; without the secret it fails rather than skipping. |
-| `tests.yml` | pytest on ubuntu/macos/windows × Python 3.13/3.15, with `cantica-tech/catalyst-knowledge-base@0.6.1` checked out as the second-module fixture (`CATALYST_KB_MODULE`, `CATALYST_REQUIRE_FIXTURES=1`). |
+| `deployment-rules.yml` | Python 3.13. Clones every catalogued module. For each one, installs a **scratch deployment** (`python3 -m catalyst init …` into a scratch `CATALYST_HOME`, one per module, with `CATALYST_ALLOW_STATIC_IDENTITY=1`; the legacy `--at` is gone since 0.120.0), then runs `check_deployment.py --require`, `check_command_parity.py --require` and `catalyst check`. Then runs `check_kernel_purity.py` (modules dir from `CATALYST_MODULES_DIR`) and `catalyst trace --pattern-only <range>` (every commit cites an ID or is `chore:`). Job `journal` (since 0.123.0): clones the private criterion with the read-only deploy key `CRITERION_DEPLOY_KEY` and runs `catalyst unrecorded --strict` and a full `catalyst trace` over the pushed or pull-request range (`scripts/ci_range.py`); it fails a pull request into `main` or `release`, warns elsewhere, and without the secret prints a notice and checks nothing. Job `catalyst-gate` (since 0.131.0, pull requests only): clones the criterion the same way and runs `catalyst gate --rules` and `catalyst gate "$BASE_SHA..$HEAD_SHA"`; without the secret it fails rather than skipping. |
+| `tests.yml` | pytest on ubuntu/macos/windows × Python 3.13 (3.15 in `tests-optional.yml`, on pushes to `development` only, never blocking and never retried), with `cantica-tech/catalyst-knowledge-base@0.6.1` checked out as the second-module fixture (`CATALYST_KB_MODULE`, `CATALYST_REQUIRE_FIXTURES=1`). |
 | `standards.yml` | `cantica-tech/standards/.github/workflows/lint.yml@v0.1.2` (ruff lint/format, typecheck). |
 | `retry-stalled.yml` | On a completed `Tests` run that did not succeed: reruns its failed jobs once when `scripts/retry_stalled.py` finds a macOS job that stalled (never got a runner); never checks out the run's code. |
 
@@ -1434,7 +1434,7 @@ flowchart LR
   DR --> DR4["catalyst trace --pattern-only range"]
   DR --> DR5["journal job: unrecorded --strict, full trace<br/>criterion cloned with CRITERION_DEPLOY_KEY"]
   DR --> DR6["catalyst-gate job, pull requests:<br/>catalyst gate base..head"]
-  T --> T1["pytest on ubuntu, macos, windows<br/>Python 3.13 and 3.15<br/>KBM 0.6.1 as the second-module fixture"]
+  T --> T1["pytest on ubuntu, macos, windows<br/>Python 3.13<br/>KBM 0.6.1 as the second-module fixture"]
   St --> S1["standards lint.yml@v0.1.2<br/>ruff lint and format, typecheck"]
 ```
 

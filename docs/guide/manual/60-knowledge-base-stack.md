@@ -221,9 +221,9 @@ flowchart TD
 
 Tests are in `tests/` (offline unit tests, plus `tests/integration/test_record_catalyst.py`). CI is
 `cantica-tech/catalyst-kb-engine:.github/workflows/ci.yml`. It runs on pushes to `development` and on PRs, with a
-Python 3.13 and 3.15 matrix and `uv==0.11.26`, actions pinned by SHA. The steps are `uv sync --locked`,
+Python 3.13 and (never blocking) 3.15 matrix and `uv==0.11.26`, actions pinned by SHA. The steps are `uv sync --locked`,
 `ruff check --no-cache`, `ruff format --check --no-cache` (ruff pinned at **0.16.10** in the dev group since 0.16.1,
-the cantica-tech standards' version), `uvx pyright`, `pytest -q`. The local `.python-version` is `3.15`. Since 0.16.1
+the cantica-tech standards' version), `uvx pyright`, `pytest -q`. The local `.python-version` is `3.13`. Since 0.16.1
 the tests run on `httpx2`. The integration test sets up on kernel ≥ 0.120.0 with `CATALYST_ALLOW_STATIC_IDENTITY=1`
 and a kernel release directory (`CATALYST_RELEASE`) or a checkout.
 
