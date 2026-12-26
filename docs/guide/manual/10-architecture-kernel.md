@@ -576,7 +576,7 @@ Every entity folder has this shape (INV-20):
 
 ## 8. `catalyst.toml`, the project file
 
-It has one section per subject and never holds a path (`FORMAT.md` §1). After 0.139.0, `init` writes:
+It has one section per subject and never holds a path (`FORMAT.md` §1). Since 0.140.0, `init` writes:
 
 ```toml
 # catalyst project file: names this project's criterion ($HOME/.catalyst/projects/<name>/criterion). Never a path.
@@ -597,7 +597,7 @@ agent = "claude-code"
 since = "<product HEAD sha at install>"
 ```
 
-A project made earlier has a flat file, the same values as `key = value` lines (`project_name = "shop"`). Both layouts read the same since 0.139.0, and a command keeps the one the file has. `catalyst migrate --apply --sections` converts a flat file, only when asked: a catalyst before 0.139.0, or a tool that reads only the flat keys, finds no project in a sectioned one. The table names each key by its flat name; `FORMAT.md` §1 gives its place in sections.
+A project made earlier has a flat file, the same values as `key = value` lines (`project_name = "shop"`). Both layouts read the same since 0.139.0 (in Catalyst Studio, since 0.97.0), and a command keeps the one the file has. `catalyst migrate --apply --sections` converts a flat file, only when asked: a catalyst before 0.139.0, or a tool that reads only the flat keys, finds no project in a sectioned one. The table names each key by its flat name; `FORMAT.md` §1 gives its place in sections.
 
 A shared deployment's file adds `[criterion]` `url` (the project's private criterion repository) and `branch = "criterion"`. Since 0.132.0 `init` also records the repository providers it settled on (`product_provider`, `criterion_provider` and their `_api` roots), unless the provider is left to be read from `origin`'s URL; this was read from `init.py` and `FORMAT.md` §1, not observed.
 

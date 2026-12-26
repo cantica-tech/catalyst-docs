@@ -7,10 +7,10 @@ This guide takes a machine from nothing to a Claude Code session working inside 
 covers every file catalyst writes, how to check each step, how the hooks behave, how to run catalyst commands
 headless, and how to remove it all again.
 
-It is written against kernel **0.139.0** (with module `software-engineering` 5.2.0). Claude Code is the one agent the
+It is written against kernel **0.140.0** (with module `software-engineering` 5.2.0). Claude Code is the one agent the
 owner tests end to end: everything below was read from `cantica-tech/catalyst` (`scripts/catalyst/agents.py`,
 `scripts/catalyst/mcp.py`, `scripts/catalyst/check.py`, `framework/kernel/CLI.md`, `CLAUDE.md`). The install, the
-wiring, the hook tests of §9 and the uninstall were re-run on 0.139.0 in the sandbox of
+wiring, the hook tests of §9 and the uninstall were re-run on 0.140.0 in the sandbox of
 [20 — Deploying the kernel](../20-deploy-kernel.md); a live Claude Code session was not.
 
 The other agents have their own guides: [GitHub Copilot CLI](../Copilot/copilot-install-guide.md),
@@ -152,7 +152,7 @@ Check it:
 
 ```sh
 which catalyst            # ~/.catalyst/bin/catalyst
-catalyst --version        # e.g. 0.139.0+gff9466ffc995
+catalyst --version        # e.g. 0.140.0+g125fdede55df
 catalyst runtime status   # runtimes, launcher_installed True
 ```
 
@@ -180,7 +180,7 @@ catalyst agent install claude-code
 catalyst agent status
 ```
 
-Expected output (observed on 0.139.0):
+Expected output (observed on 0.140.0):
 
 ```text
 <HOME>/.claude/settings.json: set hooks.Stop, hooks.SessionStart, hooks.PostToolUse
@@ -312,7 +312,7 @@ echo "{\"cwd\":\"$PWD\",\"session_id\":\"manual-test\"}" | catalyst hook start -
 echo "{\"cwd\":\"$PWD\",\"session_id\":\"manual-test\"}" | catalyst hook stop;           echo "exit $?"
 ```
 
-Both should exit `0` on a healthy deployment (observed on 0.139.0); `hook stop` exits `2` only when this "session"
+Both should exit `0` on a healthy deployment (observed on 0.140.0); `hook stop` exits `2` only when this "session"
 introduced a failure (observed too, after an unjournaled change to `catalyst.toml`).
 
 Finally, in Claude Code, opened in the project:
@@ -437,7 +437,7 @@ catalyst agent uninstall claude-code   # removes catalyst's hooks and the user-s
 catalyst agent status
 ```
 
-Observed on 0.139.0:
+Observed on 0.140.0:
 
 ```text
 <HOME>/.claude/settings.json: removed hooks.Stop, hooks.SessionStart, hooks.PostToolUse

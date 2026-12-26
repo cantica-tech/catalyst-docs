@@ -286,7 +286,7 @@ commit hook writes catalyst's signals into the message (`Catalyst-Note: -1` alwa
 | check that the module trees are untouched | `catalyst module verify` |
 | audit a module checkout's role ownership (its own roles only; since 0.130.0) | `catalyst module audit ../catalyst-<id>` |
 | take the mechanical migration steps (layout, templates, `.criterion/` paths) | `catalyst migrate --apply --kernel <…>` (`--template all` adds the module's new templates) |
-| write a flat `catalyst.toml` in sections, once every tool that opens the project reads them (after 0.139.0) | `catalyst migrate --apply --sections` (journaled, not committed) |
+| write a flat `catalyst.toml` in sections, once every tool that opens the project reads them (since 0.140.0) | `catalyst migrate --apply --sections` (journaled, not committed) |
 | record, once, the files an install by 0.139.0 or older did not journal, so that `check` reports a hand edit to them | `catalyst migrate --apply` (its `journal` step; files changed or added by hand are listed for a person) |
 | refuse a module's new template for good | `catalyst migrate --decline <prefix>` |
 | keep a line naming `.criterion` as written (a quoted example) | `catalyst migrate --keep <file>:<line>` (the file relative to the criterion; without `:<line>`, every such line of it) |

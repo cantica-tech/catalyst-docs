@@ -9,10 +9,10 @@ changes on its own.
 
 ## Versions
 
-- **The kernel** has a version (`0.139.0` at the time of writing), recorded in the criterion's `version.txt` and the
+- **The kernel** has a version (`0.140.0` at the time of writing), recorded in the criterion's `version.txt` and the
   project's `catalyst.toml`.
 - **Each module** has its own version, and declares the kernel it needs: the software-engineering module 5.2.0 has
-  `kernel_version: ">=0.139.0"` in its `module.yaml`, the knowledge-base module 0.9.0 `">=0.130.0"`. The criterion
+  `kernel_version: ">=0.139.0"` in its `module.yaml`, the knowledge-base module 0.11.0 `">=0.130.0"`. The criterion
   records every installed module in `modules/modules.json`, with each move between versions in its history.
 - **The format** is the on-disk shape of a deployment, `1.0-rc` today. It changes far less often than the kernel, and
   `catalyst check` verifies the CLI can read it.
@@ -58,6 +58,13 @@ version. Each such release ships a **migration**, a short document saying what c
 - **The judgment steps** stay with a person and the agent: for example, "for each existing knowledge source, with its
   curator's agreement, record its kind and visibility". `catalyst migrate` lists the ones a deployment has not done,
   and `catalyst migrate --decline <type>` records that you do not want a module type's new template.
+
+**Upgrading to 0.140.0: run `catalyst migrate --apply` once.** From that release, an install records every file it
+writes in the journal, so `catalyst check` reports a hand edit to any of them. An older install recorded only a few.
+Its first `migrate --apply` records the others as they are now, and lists for a person any file that was changed or
+added by hand. It leaves `catalyst.toml` as it is: writing that file in sections is a separate choice
+(`catalyst migrate --apply --sections`), for when every tool that opens the project can read it. For Catalyst Studio,
+that is 0.97.0 or later.
 
 A migration is never run twice. Each module keeps its own in `migrations/migrations.md`, with the kernel versions it
 moves between; one that names its module release (software-engineering 5.0.0's, for example, which turns each

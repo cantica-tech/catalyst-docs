@@ -996,7 +996,10 @@ up (`scripts/catalyst/migrate.py`). Without `--apply` it writes nothing and list
   template versions), as are generated indexes and the files a sync owns; a bare
   `.criterion`, the `.criterion/<path>` notation, a mention in a rule document or a
   deployed definition is a `judgment` step instead;
-- `sections` (you, after 0.139.0): a flat `catalyst.toml`, written in sections only by
+- `journal` (auto, since 0.140.0, BUG-000107): the criterion's files that an install by
+  0.139.0 or older did not journal, given their first recorded state once. A file
+  changed or added by hand is listed for a person instead;
+- `sections` (you, since 0.140.0): a flat `catalyst.toml`, written in sections only by
   `--apply --sections`, once every tool that opens the project reads them;
 - `judgment` (you): steps the migrations since the last sync (or `--since`)
   leave to a person, with their qualifier. Never taken.
@@ -1004,8 +1007,8 @@ up (`scripts/catalyst/migrate.py`). Without `--apply` it writes nothing and list
 | Option | Meaning |
 |---|---|
 | `--kernel` | A checkout's `framework/kernel` or a kernel release (dir or zip). From a checkout it defaults to the checkout's own; otherwise without it, templates and migrations are not compared (a note says so). |
-| `--apply` | Takes the layout + kernel template steps (+ module templates named by `--template`) and, since 0.128.0, the `reference` steps, journaled as one `catalyst migrate` entry. Idempotent. |
-| `--sections` | With `--apply`, after 0.139.0: also writes a flat `catalyst.toml` in sections, journaled and not committed. Refused, before any step, when the file contradicts itself (`repoed = true` with no URL, server or git remote). |
+| `--apply` | Takes the layout + kernel template steps, since 0.140.0 the `journal` step (+ module templates named by `--template`) and, since 0.128.0, the `reference` steps, journaled as one `catalyst migrate` entry. Idempotent. |
+| `--sections` | With `--apply`, since 0.140.0: also writes a flat `catalyst.toml` in sections, journaled and not committed. Refused, before any step, when the file contradicts itself (`repoed = true` with no URL, server or git remote). |
 | `--template TYPE` | With `--apply`: also add this module type's new template (prefix, template name, or `all`). Repeatable. |
 | `--decline TYPE` | Record (journaled) that you do not want this module template; it is no longer offered until the module ships a different one. Cannot be combined with `--apply` (exit `1`). |
 | `--since VERSION` | List the judgment steps of every migration after this kernel. |
