@@ -576,23 +576,30 @@ Every entity folder has this shape (INV-20):
 
 ## 8. `catalyst.toml`, the project file
 
-It uses flat `key = value` lines and never holds a path (`FORMAT.md` §1). Observed after `init`:
+It has one section per subject and never holds a path (`FORMAT.md` §1). After 0.139.0, `init` writes:
 
 ```toml
-# catalyst project file: names this project's criterion ($HOME/.catalyst/projects/<project_name>/criterion). Never a path.
-project_name = "shop"
+# catalyst project file: names this project's criterion ($HOME/.catalyst/projects/<name>/criterion). Never a path.
 format = "1.0-rc"
-kernel_version = "0.133.0"
+
+[project]
+name = "shop"
+created_by = "<owner>"
+created = "2026-12-26"
+updated = "2026-12-26"
+
+[catalyst]
+kernel = "0.140.0"
 module = "software-engineering"
 agent = "claude-code"
-repoed = false
-created_by = "<owner>"
-created = "2026-10-31"
-updated = "2026-10-31"
-journal_since = "<product HEAD sha at install>"
+
+[journal]
+since = "<product HEAD sha at install>"
 ```
 
-A shared deployment's file adds `catalyst_repo`, `catalyst_repo_url` (the project's private criterion repository) and `criterion_branch = "criterion"`. Since 0.132.0 `init` also records the repository providers it settled on (`product_provider`, `criterion_provider` and their `_api` roots), unless the provider is left to be read from `origin`'s URL; this was read from `init.py` and `FORMAT.md` §1, not observed.
+A project made earlier has a flat file, the same values as `key = value` lines (`project_name = "shop"`). Both layouts read the same since 0.139.0, and a command keeps the one the file has. `catalyst migrate --apply --sections` converts a flat file, only when asked: a catalyst before 0.139.0, or a tool that reads only the flat keys, finds no project in a sectioned one. The table names each key by its flat name; `FORMAT.md` §1 gives its place in sections.
+
+A shared deployment's file adds `[criterion]` `url` (the project's private criterion repository) and `branch = "criterion"`. Since 0.132.0 `init` also records the repository providers it settled on (`product_provider`, `criterion_provider` and their `_api` roots), unless the provider is left to be read from `origin`'s URL; this was read from `init.py` and `FORMAT.md` §1, not observed.
 
 | Key | Meaning / check |
 |---|---|
@@ -609,7 +616,7 @@ A shared deployment's file adds `catalyst_repo`, `catalyst_repo_url` (the projec
 | `share`, `share_url` | Sharing driver `git` / `serve` / `local`, and the server URL. |
 | `product_provider`, `product_provider_api` | The product repository's provider (`github`, `gitlab`, `forgejo`, `git`) and a self-hosted one's REST root (since 0.132.0). Absent: read from `origin`'s URL, else plain git. |
 | `criterion_provider`, `criterion_provider_api` | The same for the criterion repository; absent: read from `catalyst_repo_url`. |
-| `repoed`, `catalyst_repo`, `catalyst_repo_url`, `criterion_branch` | Shared-criterion record. |
+| `catalyst_repo_url`, `criterion_branch` | Shared-criterion record. `repoed` and `catalyst_repo` are no longer written since 0.139.0. |
 | `created_by`, `created`, `updated` | Informational. |
 | `journal_since` | Baseline commit for unrecorded-change detection (`""` = whole history). |
 | `strict_journal` | `true` makes unrecorded changes errors before format 1.0. |

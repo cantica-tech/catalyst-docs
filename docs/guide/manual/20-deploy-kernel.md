@@ -642,7 +642,7 @@ It took about 2.3 s on 0.133.0, and 30 s on 0.139.0 on a machine busy with other
 
 | Item | Purpose |
 |---|---|
-| `catalyst.toml` (untracked) | `project_name`, `format = "1.0-rc"`, `kernel_version`, `module`, `agent`, `created_by`, `created`, `updated`, `journal_since = <HEAD>` (observed, 0.139.0, which no longer writes `repoed = false`); plus `product_provider`, `criterion_provider` and their `_api` keys when a provider is named or read from `origin` (0.132.0) |
+| `catalyst.toml` (untracked) | `project_name`, `format = "1.0-rc"`, `kernel_version`, `module`, `agent`, `created_by`, `created`, `updated`, `journal_since = <HEAD>` (observed, 0.139.0, which no longer writes `repoed = false`; after 0.139.0 the same values in sections, `FORMAT.md` §1); plus `product_provider`, `criterion_provider` and their `_api` keys when a provider is named or read from `origin` (0.132.0) |
 | `.git/refs/catalyst/journal` + blobs | Pins the product blobs the journal names, so `git gc` keeps them |
 
 No `.gitignore`, Taskfile or `.claude/` change.
@@ -882,7 +882,7 @@ What it does:
 - pushes the branch and the pins;
 - with `--protect`, applies GitHub branch protection: PRs required, `catalyst` check required (strict), no force-push or deletion. This needs `gh` with admin rights (`catalyst criterion protect` alone asks first since 0.120.0: exit `3` without `--yes`);
 - signs its journal entries as the verified identity, after checking its `share` grant (since 0.120.0, BUG-000049; before, the git driver signed as the users file's first person, else the fixed actor `catalyst`);
-- writes `repoed = true`, `catalyst_repo = "<name>"`, `catalyst_repo_url` and `criterion_branch = "criterion"` into the project's `catalyst.toml`. This is **staged, not committed**; commit it with the owner's yes (`git commit -m "chore: share the criterion"`).
+- writes the criterion's URL and branch into the project's `catalyst.toml` (`[criterion]` `url` and `branch`; `catalyst_repo_url` and `criterion_branch` in a flat file). This is **staged, not committed**; commit it with the owner's yes (`git commit -m "chore: share the criterion"`).
 
 The first publication, with the assent gate:
 
@@ -901,7 +901,7 @@ sequenceDiagram
   CLI->>CLI: origin, .gitattributes, catalyst.yml, pyz sha256, commit
   CLI->>GH: push branch criterion and the pins
   CLI->>GH: branch protection: PRs, catalyst check, no force-push
-  CLI->>CLI: stage repoed, catalyst_repo, URL, criterion_branch in catalyst.toml
+  CLI->>CLI: stage the criterion's URL and branch in catalyst.toml
   Agent->>Owner: commit catalyst.toml?
   Owner-->>Agent: yes
   Agent->>Agent: git commit -m "chore: share the criterion"
@@ -1159,7 +1159,11 @@ Optional. It adds trace checking to the product repository.
 - env:
     CATALYST_HOME: ${{ runner.temp }}/catalyst
   run: |
-    read -r name url branch < <(python3 -c 'import tomllib; d = tomllib.load(open("catalyst.toml", "rb")); print(d["project_name"], d["catalyst_repo_url"], d.get("criterion_branch") or "criterion")')
+    read -r name url branch < <(python3 -c 'import tomllib
+    d = tomllib.load(open("catalyst.toml", "rb"))  # in sections, or flat
+    p, c = d.get("project", {}), d.get("criterion", {})
+    name, url = p.get("name") or d["project_name"], c.get("url") or d["catalyst_repo_url"]
+    print(name, url, c.get("branch") or d.get("criterion_branch") or "criterion")')
     git clone -q -b "$branch" "$url" "$CATALYST_HOME/projects/$name/criterion"
     python3 "$CATALYST_HOME/projects/$name/criterion/bin/catalyst.pyz" trace "$range"
 ```

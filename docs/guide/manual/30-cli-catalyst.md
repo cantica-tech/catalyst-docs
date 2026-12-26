@@ -647,16 +647,17 @@ are the module's):
 | `.git/catalyst/` | Local state ([§2.8](#28-local-state-locks-and-caches)). |
 | `refs/catalyst/journal` (git ref) | Pins every journaled blob so `git gc` keeps it. |
 
-**The project.** Only `catalyst.toml` (flat TOML, no tables, never a path). Keys
-(`scripts/project_file.py:KEYS`): `project_name`, `format` (`1.0-rc`),
+**The project.** Only `catalyst.toml` (one section per subject, or flat in a project made
+before sections; never a path). Keys, by their flat names (`scripts/project_file.py:KEYS`,
+`FORMAT.md` §1 for each one's section): `project_name`, `format` (`1.0-rc`),
 `kernel_version`, `module` (the first installed module), `agent`, `workspace`,
 `role_check` (`enforce`|`warn`), `embed_origins`, `analysis_passes` (`1`|`2`),
 `governance` (`suspended` stops `hook stop` from blocking), `share`
 (`git`|`serve`|`local`), `share_url`, `product_provider`, `product_provider_api`,
-`criterion_provider`, `criterion_provider_api` (since 0.132.0), `repoed`, `catalyst_repo`,
+`criterion_provider`, `criterion_provider_api` (since 0.132.0),
 `catalyst_repo_url`, `criterion_branch`, `created_by`, `created`, `updated`,
 `journal_since` (baseline commit for unrecorded-change detection), `strict_journal`.
-Legacy keys read but never written: `name`, `framework_version`, `agent-source`,
+Legacy keys read but never written: `repoed`, `catalyst_repo` (since 0.139.0), `name`, `framework_version`, `agent-source`,
 `identity`, `identity_issuer`, `identity_client`.
 
 catalyst also writes into the **project's `.git/`** (never a commit or branch):
@@ -975,7 +976,7 @@ refusal (name in use, nothing to move), printing one `- step` line per action.
 
 ```text
 catalyst [--project <dir>] migrate [--kernel <dir|zip>] [--since <version>]
-         [--apply [--template <TYPE|all> ...] [--no-runtime]]
+         [--apply [--template <TYPE|all> ...] [--sections] [--no-runtime]]
          [--decline <TYPE|all> ...] [--as <user>] [--intent <why>] [--json]
 ```
 
@@ -995,6 +996,8 @@ up (`scripts/catalyst/migrate.py`). Without `--apply` it writes nothing and list
   template versions), as are generated indexes and the files a sync owns; a bare
   `.criterion`, the `.criterion/<path>` notation, a mention in a rule document or a
   deployed definition is a `judgment` step instead;
+- `sections` (you, after 0.139.0): a flat `catalyst.toml`, written in sections only by
+  `--apply --sections`, once every tool that opens the project reads them;
 - `judgment` (you): steps the migrations since the last sync (or `--since`)
   leave to a person, with their qualifier. Never taken.
 
@@ -1002,6 +1005,7 @@ up (`scripts/catalyst/migrate.py`). Without `--apply` it writes nothing and list
 |---|---|
 | `--kernel` | A checkout's `framework/kernel` or a kernel release (dir or zip). From a checkout it defaults to the checkout's own; otherwise without it, templates and migrations are not compared (a note says so). |
 | `--apply` | Takes the layout + kernel template steps (+ module templates named by `--template`) and, since 0.128.0, the `reference` steps, journaled as one `catalyst migrate` entry. Idempotent. |
+| `--sections` | With `--apply`, after 0.139.0: also writes a flat `catalyst.toml` in sections, journaled and not committed. Refused, before any step, when the file contradicts itself (`repoed = true` with no URL, server or git remote). |
 | `--template TYPE` | With `--apply`: also add this module type's new template (prefix, template name, or `all`). Repeatable. |
 | `--decline TYPE` | Record (journaled) that you do not want this module template; it is no longer offered until the module ships a different one. Cannot be combined with `--apply` (exit `1`). |
 | `--since VERSION` | List the judgment steps of every migration after this kernel. |
@@ -2637,7 +2641,11 @@ Product CI with a home-store criterion:
 - env:
     CATALYST_HOME: ${{ runner.temp }}/catalyst
   run: |
-    read -r name url branch < <(python3 -c 'import tomllib; d = tomllib.load(open("catalyst.toml", "rb")); print(d["project_name"], d["catalyst_repo_url"], d.get("criterion_branch") or "criterion")')
+    read -r name url branch < <(python3 -c 'import tomllib
+    d = tomllib.load(open("catalyst.toml", "rb"))  # in sections, or flat
+    p, c = d.get("project", {}), d.get("criterion", {})
+    name, url = p.get("name") or d["project_name"], c.get("url") or d["catalyst_repo_url"]
+    print(name, url, c.get("branch") or d.get("criterion_branch") or "criterion")')
     git clone -q -b "$branch" "$url" "$CATALYST_HOME/projects/$name/criterion"
     python3 "$CATALYST_HOME/projects/$name/criterion/bin/catalyst.pyz" trace "$range"
 ```
