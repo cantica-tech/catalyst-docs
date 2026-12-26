@@ -71,7 +71,8 @@ Its commands include `/create req`, `/create fr`, `/create bug`, `/create step`,
 `/roadmap` (named roadmaps, their rows' dates and links) and `/show-backlog` (open work, blockers and missing links,
 refreshed into `development/BACKLOG.md`), and `/write-instructions` (an agent instruction file such as `AGENTS.md` or
 `CLAUDE.md`, written by the module's `instruction-files` guide). Its roles are Product Owner, Scrum Master / Delivery
-Lead, Tech Lead / Architect, Developer, QA / Tester and Stakeholder.
+Lead, Tech Lead / Architect, Developer, QA / Tester and Stakeholder. It also says which of them decides each part of a
+requirement (see [Working together](07-working-together.md#who-decides-each-part-declared-not-applied-yet)).
 
 ## The knowledge-base module
 

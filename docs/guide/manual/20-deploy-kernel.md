@@ -1000,6 +1000,8 @@ Conflicts:
 
 - A real conflict aborts the push with nothing pushed. Resolve it by hand, or withdraw your side. To withdraw, keep a copy of your version, then in the criterion run `git rebase origin/criterion`. At each stop, take the shared version (`git checkout --ours -- <file>`, then `git add -- <file>`) and run `git rebase --continue`. Then journal the file with `--allow-unchanged`, propose your copy with `catalyst propose <ID> --from <copy>`, and push again. `CLI.md` gives the commands in full (`criterion push`). Taking the shared file in a new commit is not enough: the push replays your earlier commit first, and it conflicts again.
 - An agent never applies a merge (L4).
+- Since 0.139.0 the stop is journaled, once per set of versions, and committed on your topic branch. Whoever settles a conflict by taking another person's version counts as its author beside them: at an approval gate, a third person must approve it.
+- Through a server (0.139.0): a landing that shares a file with an open one stays `held` until that one is merged or closed. A conflict on a document opens a `RECON-` case, if the server can sign its own entries (`serve members open`).
 - GitHub's merge button ignores `merge=union`, so a PR that has fallen behind may show conflicts there. Run `share push` again; it rebases, and the union merge applies.
 
 A round of sharing between two contributors:

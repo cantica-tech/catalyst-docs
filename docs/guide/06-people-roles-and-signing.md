@@ -60,18 +60,22 @@ modules, and they grant only the kernel's commands:
 | Contributor | create and change the modules' artifacts, move statuses, adopt changes, journal, run analyses | `propose` |
 | Rule Steward | all of that, plus create, amend and retire rules (`/rule`, the rule grant), approve new domains, freeze, migrate definitions, decide reconciliations | `full` |
 | Release Manager | synchronize catalyst, share the criterion, decide reconciliations | `full` |
-| Observer | read the criterion, propose changes for others to make | `none` |
+| Observer | read the criterion | `none` |
 | Admin | everything | `full` |
 | Criterion Admin | everything, in its own criterion | `full` |
 
 **A module declares its own roles**, granting only its own commands. The software-engineering module's are Product
 Owner, Scrum Master / Delivery Lead, Tech Lead / Architect, Developer, QA / Tester and Stakeholder (the Developer's,
-for example, grants `/create-bug`, `/create-req`, `/create-step` and `/create-test`); the knowledge-base module's is the Knowledge Curator. A person usually
+for example, grants `/create-bug`, `/create-req`, `/create-step` and `/create-test`; the Stakeholder grants no command,
+but may propose changes); the knowledge-base module's is the Knowledge Curator. A person usually
 holds one kernel role and, where a module's work is theirs, that module's roles.
 
 `catalyst role document` prints the kernel's roles, then each installed module's, each with its owner: the file
 `catalyst-users roles provision` writes into the provider. The **catalyst admin** administers the provider. After
 provisioning, roles change in the provider, never in the criterion.
+
+**The journal keeps your roles.** From kernel 0.139.0, every journal entry records the ids of the roles its signer
+held at that moment. In a shared criterion they stay for good, and everyone who can read the criterion can see them.
 
 ## Who creates and changes what
 

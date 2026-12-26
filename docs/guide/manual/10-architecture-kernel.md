@@ -891,7 +891,11 @@ Keycloak 26.4.0 runs via `docker compose up -d` in `cantica-tech/catalyst-users`
    "writer":"catalyst/0.119.2","via":"agent"}
   ```
 
-  Required fields: timestamp, actor, command, action (`create|update|close|retire|status-change|sync`, plus `redact`, and since 0.126.0 `signal` and `settle` for commit signals, `scripts/catalyst/journal.py` `ACTIONS`), artifact, targets, intent (≥1), files. Since 0.122.0 the timestamp is stamped when the entry is written, under the journal lock (BUG-000061). Optional: `writer`, `tier`, `via` (`agent|person|server`, from 0.116.0), `origin: "manual"` + `commit` (adopted), `files[].superseded`, and `redacted` (redaction tombstone).
+  Required fields: timestamp, actor, command, action (`create|update|close|retire|status-change|sync`, plus `redact`, and since 0.126.0 `signal` and `settle` for commit signals, `scripts/catalyst/journal.py` `ACTIONS`), artifact, targets, intent (≥1), files. Since 0.122.0 the timestamp is stamped when the entry is written, under the journal lock (BUG-000061). Optional: `writer`, `tier`, `via` (`agent|person|server`, from 0.116.0), `origin: "manual"` + `commit` (adopted), `files[].superseded`, and `redacted` (redaction tombstone). Since 0.139.0 (REQ-000144, REQ-000145):
+  - `role_ids`: the ids of the installed roles the signer held, as the identity provider said. A shared journal keeps them for good;
+  - `authors`, on a merge's entry: everyone whose text is in a merged version. None of them can approve it;
+  - `versions`, on a merge's entry: the three versions (`base`, `shared`, `incoming`) of each file both sides changed;
+  - `stopped`, with the action `conflict`: the files on which a push, pull or landing stopped, written once per set of versions.
 - **Paths** are relative to the project root. `.criterion/<p>` is hashed into the criterion repository; anything else is hashed into the product repository (`git hash-object -w`).
 - **Pins**: every referenced blob is kept reachable under `refs/catalyst/journal` in the repository it was hashed into, so `git gc` never prunes it. The product repository therefore gains objects and one ref (no commit, no branch). `journal pin --share` merges and pushes the pin ref. `share push` shares the criterion pins itself.
 - **verify** (`catalyst journal verify`, part of `check`): checks required fields, timestamp order, the hash chain (`before` = previous `after`), blob presence, pinning, and unjournaled edits. Problems are errors for CLI-written entries and warnings for legacy entries (`--legacy` lists them).
@@ -958,6 +962,8 @@ flowchart LR
   8. open a PR with `gh`.
 
   A real conflict aborts with nothing pushed; the resolution is a human's (a RECON- case).
+
+  Since 0.139.0 (REQ-000144), what catalyst generates never counts as one: indexes, fields derived from other entities' references and the signers ledger merge by what each side added and removed, here and on the `serve` driver. The exception is a derived field of an entity whose `Status` the other side changed: a person settles it.
 - `share pull` / `criterion sync` fast-forward to the shared branch. They refuse while unpublished local work exists.
 - `share join` / `catalyst open` clones the criterion named in `catalyst.toml` into the home store on a new machine.
 - `criterion protect --yes` sets GitHub branch protection on the shared branch: PRs required, the `catalyst` check required (strict), no force-push, no deletion.
@@ -985,6 +991,13 @@ flowchart TD
 ```
 
   A PR therefore cannot change its own gate. It needs Python 3.11 on the runner and nothing else.
+
+- **The merge table** (since 0.139.0, ADR-000053, `merge_table.py`): which role decides each part of an entity (its title, a field, a section) and which may write it. Three sources, the later replacing a line of the earlier:
+  1. the kernel: the Rule Steward decides rules and domains, an admin `IAM/` and every part no line covers, a type's workflow its `Status`;
+  2. the module's `merge` in `module.yaml`, for its own types and by its own roles (law L9);
+  3. the criterion's `IAM/merge.json`, which may name any installed role, but cannot change who decides `IAM/`.
+
+  `check` and `module audit` report a malformed line, or one naming an unknown type, field or role. **The table settles no merge**: `catalyst merge report` replays the journal and says what it would have decided.
 
 - **Product CI** may clone the criterion into a temporary `CATALYST_HOME` and run `catalyst.pyz trace <range>` (`CLI.md`). A private criterion needs a deploy key or token.
 - **Landing policy** (`IAM/landing.json`, kernel `standard` when absent; `catalyst landing init --policy standard|open|reviewed|host`) decides grouping, review and merge for changes landing through a server.

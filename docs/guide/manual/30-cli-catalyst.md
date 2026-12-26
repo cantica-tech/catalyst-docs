@@ -53,6 +53,13 @@ tables never disagree. Where this chapter and `CLI.md` differ, this chapter was
 checked against the code (and the differences are listed in
 [§11 Known inconsistencies](#11-known-inconsistencies-and-surprising-behaviours)).
 
+Added on 2026-12-26 for kernel **0.139.0**, and only this: how concurrent work
+merges and who decides it (REQ-000144, REQ-000145): the grant `propose` checks
+(§2.5, §9.10), authors at a gate (§9.8), `merge table` and `merge report`
+(§9.16), and what `share` and `serve` merge or refuse (§10.4, §10.6). The other
+changes of 0.134.0 to 0.139.0 are not in this chapter or its appendices yet;
+[chapter 31](31-cli-cheat-sheet.md) names every command.
+
 **Conventions used here.**
 
 - `$CATALYST_HOME` is catalyst's home on a machine; it defaults to `$HOME/.catalyst`.
@@ -388,7 +395,9 @@ resolves a **signer** through `scripts/catalyst/ids.py:resolve_signer()` →
    `localhost` and at `127.0.0.1` keeps one line.
 5. With a command name, the signer's **grants** from the provider must allow it:
    `cmd:<command>` or `cmd:*` (and `reconcile:<full|propose>` for reconciliation).
-   `catalyst.toml`'s `role_check = "warn"` turns a refusal into a stderr warning.
+   `catalyst.toml`'s `role_check = "warn"` turns a refusal into a stderr warning
+   (on this machine only: since 0.139.0 a `catalyst serve` server checks the
+   grants itself and ignores the setting).
    A role's name grants nothing; only its grants count.
 6. A per-machine read-only **snapshot** of the identity (username, name, groups,
    roles, grants) is written to `$CATALYST_HOME/identity/<hash>.snapshot.json` at
@@ -444,7 +453,8 @@ one, else the command it serves, as below (the table gives the fallback):
 | `identity configure` | `identity` |
 | `id next`, `id next-rule`, `repair derived` | `create` (since 0.120.0; none before) |
 | `approve` | `status` (since 0.120.0), and the gate's role |
-| `propose`, `reconcile` | `reconcile` (since 0.120.0), and the reconciliation level |
+| `propose`, `reconcile <case> propose`, and `close` of your own open proposal | none since 0.139.0 (BUG-000101): the reconciliation level alone, `propose` or `full` (`reconcile` too from 0.120.0 to 0.138.2) |
+| `reconcile` with any other verb, or `close` of any other case | `reconcile` (since 0.120.0), and the level `full` |
 | `landing init` | `share` (since 0.120.0); it still requires an admin |
 | `signal settle --how code` | `journal` (since 0.126.0) |
 | `signal settle --how rule\|dismiss` | `rule`, the rule grant (since 0.126.0) |
@@ -2164,7 +2174,10 @@ a gate covers the rules of a domain, or a type entering a state (optionally `whe
 a condition holds), and needs N approvals from one role. `approve` writes one
 journal entry (action `approve`, no file changed) naming the gate and the entity's
 current blob. Refused: gate does not cover it; signer inactive or lacking the role;
-signer is the **author** of that version; second approval by the same person.
+signer is an **author** of that version; second approval by the same person.
+Since 0.139.0 a version can have several authors: everyone a merge combined
+(`authors` on its entry), and everyone who recorded that same version, so taking
+someone's version to settle a conflict, or restoring it, leaves them its author too.
 Changing the text voids earlier approvals. Output says how many are still missing.
 On a proposal case, it approves the proposed version.
 
@@ -2188,7 +2201,7 @@ catalyst [...] propose <id> --from <file|-> [--title <t>] [--as] [--intent] [--t
 Opens a `RECON-` case with `Trigger: proposal`: base = the entity file's current
 blob, proposed content kept at `reconciliations/<RECON-id>.proposed`; the entity is
 untouched. A rule is proposed as its whole rule document. Needs a `propose` or
-`full` reconciliation level. Re-running `propose` on the case (via `reconcile
+`full` reconciliation level, and no grant since 0.139.0 (BUG-000101). Re-running `propose` on the case (via `reconcile
 <case> propose --from`) revises it against a new base.
 
 ### 9.11 `catalyst reconcile`
@@ -2285,6 +2298,42 @@ stateDiagram-v2
     Closed --> [*]
     Abandoned --> [*]
 ```
+
+### 9.16 `catalyst merge table` / `catalyst merge report`
+
+```text
+catalyst [...] merge table [<TYPE>] [--json]
+catalyst [...] merge report [--since <date>] [--json]
+```
+
+Since 0.139.0 (ADR-000053, REQ-000145). Both only read. The merge table says
+which role **decides** each part of an entity (its title, a field, a `##`
+section) and which may **write** it. A module declares the lines of its own
+types in `module.yaml` `merge`; a criterion replaces or adds one in
+`IAM/merge.json`:
+
+```json
+{
+  "format": 1,
+  "rules": [
+    { "type": "REQ", "part": "section:Summary",
+      "decides": ["product-owner", "tech-lead"] }
+  ]
+}
+```
+
+- `merge table`: the lines in force and where each is from (kernel, module or
+  criterion). It names the roles that cannot edit an entity by themselves: a
+  line grants no command.
+- `merge report`: for each file two sides changed at once, what the table would
+  have decided, part by part, then where a person decided otherwise and the
+  parts no line covers. It reads what the journal has recorded since 0.139.0
+  (`role_ids`, `versions`, `stopped`), so earlier merges are not in it.
+
+**The table settles no merge**: a conflict stops as before. `check` reports a
+malformed line, or one naming an unknown type, field or role, as a
+`merge table:` error. Schemas: `spec/merge-table.schema.json`,
+`spec/merge-report.schema.json`.
 
 ---
 
@@ -2455,6 +2504,11 @@ Driver (`scripts/catalyst/store.py`): `catalyst.toml` `share` (`git`, `serve` wi
 | `create` | `criterion create <url>`: `.gitattributes`, CI workflow, `bin/catalyst.pyz.sha256`, push, record `repoed`, `catalyst_repo_url`, `criterion_branch` in `catalyst.toml` (**staged**); `--protect` = `criterion protect --yes` | `--driver serve --as <user>`: writes `share = "serve"`, `share_url` (journaled, staged), pushes every file | `3` without `--yes` |
 | `join` | clone `catalyst_repo_url` (or `<url>`) into the home store on the shared branch (or update); refuses a same-named criterion with another remote; fills runtime | empty criterion filled by a pull | `catalyst open` does the same |
 | `login` | — | stores the token (from `--token` or one stdin line) in `$CATALYST_HOME/credentials` | no token → exit `1` |
+
+Since 0.139.0 both drivers merge what catalyst generates (indexes, fields derived
+from references, the signers ledger) by what each side added and removed. What
+people wrote on both sides still stops, and the stop is journaled once per set of
+versions (`action: "conflict"`).
 
 A `share push` with the git driver, from the agent's first call to the pull request:
 
@@ -2681,6 +2735,14 @@ Host-side subcommands (run where the server's database is):
   `merge: auto` once checks pass; otherwise waits (`waiting-review`,
   `waiting-admin`, `check-failed`); a file changed on the shared branch since →
   `conflict`, batches held for a human. `landing list`; `landing retry <n>`.
+  Since 0.139.0 a group sharing a file with an open landing stays `held` until
+  that one is merged or closed. Once the server can sign its own entries
+  (`members open`), it merges indexes and the signers ledger itself, and a conflict
+  on a document opens a `RECON-` case.
+- **What a push must satisfy** (since 0.139.0, provider tokens): the signer's
+  grants must allow the command of each new entry, whatever the client's
+  `role_check`, and an entry may record only roles its signer holds. Someone
+  whose outdated client let them write without the grant is now refused.
 
 One landing tick:
 

@@ -892,7 +892,7 @@ the impact, and what would wait for approval. Nothing is kept.
 
 Opens a `RECON-` case (`Trigger: proposal`) offering new content for an entity, or for a rule's whole
 document. The entity's file stays untouched until someone accepts. Needs a `propose` or `full`
-reconciliation level.
+reconciliation level, and since 0.139.0 no grant.
 
 | Option | What it does |
 |---|---|
@@ -1232,7 +1232,7 @@ Stakeholder with the kernel's grants; they are the software-engineering module's
 | Contributor | `create`, `status`, `adopt`, `journal`, `run-analysis` | `propose` |
 | Rule Steward | `rule`, `freeze`, `migrate-definition`, `run-analysis`, `reconcile`, `create`, `status`, `adopt`, `journal` | `full` |
 | Release Manager | `sync-framework`, `share`, `reconcile`, `status`, `journal` | `full` |
-| Observer | none (reads, and proposes changes for others to make) | none |
+| Observer | none (reads the criterion) | none |
 | Admin, Criterion Admin | `*` | `full` |
 | **jōshi, duke, duchess** (single-user only) | `*` | `full` |
 
@@ -1246,7 +1246,7 @@ Stakeholder with the kernel's grants; they are the software-engineering module's
 | Tech Lead / Architect | software-engineering 4.2.0 | `create-adr`, `create-req`, `create-requirement`, `create-step` | `full` |
 | Developer | software-engineering 4.2.0 | `create-bug`, `create-req`, `create-requirement`, `create-step`, `create-test` | `propose` |
 | QA / Tester | software-engineering 4.2.0 | `create-bug`, `create-test` | `propose` |
-| Stakeholder | software-engineering 4.2.0 | none | none |
+| Stakeholder | software-engineering 4.2.0 | none | `propose` from the module release that needs kernel 0.139.0; none before |
 | Knowledge Curator | knowledge-base 0.9.0 | `kb-setup`, `kb-import`, `kb-classify`, `kb-build`, `kb-refresh`, `kb-audit` | `propose` |
 
 **jōshi, duke and duchess are one role.** A single-user criterion (fw-IDENTITY-000016, kernel
@@ -1297,9 +1297,9 @@ These only read or only touch the user's own machine:
 | `restore` | `journal-restore` (an alias of `journal`) | ✓ | ✓ | ✓ | — | ✓ | ✓ | — |
 | `journal append` | the grant of its `--command` | ² | ² | ² | — | ✓ | ✓ | ² |
 | `journal adopt`, `journal redact` | `journal` | ✓ | ✓ | ✓ | — | ✓ | ✓ | — |
-| `propose` | `reconcile`, and level `propose` or `full` | —³ | ✓ | ✓ | — | ✓ | ✓ | —³ |
-| `reconcile <case> accept\|accept-with-edits\|reject` | `reconcile`, and level `full`; never the proposal's author | — | ✓ | ✓ | — | ✓ | ✓ | — |
-| `reconcile <case> propose\|close` | `reconcile`, and level `propose` or `full` | — | ✓ | ✓ | — | ✓ | ✓ | — |
+| `propose` | none since 0.139.0; level `propose` or `full` | ✓³ | ✓ | ✓ | — | ✓ | ✓ | ✓³ |
+| `reconcile <case> accept\|accept-with-edits\|reject`, and `close` of any other case | `reconcile`, and level `full`; never accepted by the proposal's author | — | ✓ | ✓ | — | ✓ | ✓ | — |
+| `reconcile <case> propose`, and `close` of your own open proposal | none since 0.139.0; level `propose` or `full` | ✓³ | ✓ | ✓ | — | ✓ | ✓ | ✓³ |
 | `freeze`, `unfreeze` | `freeze` | — | ✓ | — | — | ✓ | ✓ | — |
 | `definition migrate` | `migrate-definition` | — | ✓ | — | — | ✓ | ✓ | — |
 | `guide migrate` | `migrate-definition` | — | ✓ | — | — | ✓ | ✓ | — |
@@ -1325,8 +1325,8 @@ These only read or only touch the user's own machine:
 1. Only someone holding the role the gate names, never the author of the version approved. The jōshi
    approves alone, their own work included.
 2. Whoever holds the grant of the command the entry is for (`--command /status` needs `status`, …).
-3. The Contributor and the software-engineering module's PO, SM, Dev and QA carry the reconciliation level
-   `propose` but not `cmd:reconcile`, so `propose` refuses them as the code stands. See the findings below.
+3. Whoever's role carries the reconciliation level `propose` or `full`. Up to 0.138.2 these verbs also took
+   `cmd:reconcile`, so the Contributor and most module roles were refused (BUG-000101).
 4. Through git only: a single-user criterion refuses `share create --driver serve` and `members`.
 5. Refused in a single-user criterion, where `identity multi` replaces it.
 6. On a single-user criterion it only changes the title (duke, duchess, jōshi).
@@ -1349,11 +1349,9 @@ through the verbs above, so those verbs' grants apply too.
 
 The code and the roles template disagree in a few places. Each is worth its own bug or requirement:
 
-- **The reconciliation level `propose` is unreachable for most roles.** The Contributor (and the
-  software-engineering module's PO, SM, Dev and QA) are given `reconcile: propose`, but `catalyst propose`
-  checks `cmd:reconcile`, which only the Rule Steward, the Release Manager and the admins hold. So they cannot
-  propose, though the templates say they may. Either give them `cmd:reconcile` (the level still stops them
-  deciding), or check `propose` against the level alone.
+- **Fixed in 0.139.0 (BUG-000101): the reconciliation level `propose` was unreachable for most roles.**
+  `catalyst propose` also checked `cmd:reconcile`, which only the Rule Steward, the Release Manager and the
+  admins hold. It checks the level alone now; deciding a case still takes `cmd:reconcile`.
 - **`identity configure` and `gate --decline` check no grant.** Neither is a §4 command, so any verified
   signer may repoint the criterion's identity provider. `gate --decline` is still limited to the
   artifact's owner by its own check; `identity configure` has no such limit and should require an admin.

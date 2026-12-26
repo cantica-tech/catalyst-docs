@@ -231,7 +231,7 @@ commands, a **module's** roles only that module's. A person therefore needs a ke
 | `tech-lead` | Tech Lead / Architect | software-engineering | `cmd:create-adr`, `create-req`, `create-requirement`, `create-step` | `reconcile:full` |
 | `developer` | Developer | software-engineering | `cmd:create-bug`, `create-req`, `create-requirement`, `create-step`, `create-test` | `reconcile:propose` |
 | `qa` | QA / Tester | software-engineering | `cmd:create-bug`, `create-test` | `reconcile:propose` |
-| `stakeholder` | Stakeholder | software-engineering | none (descriptive actions only) | none |
+| `stakeholder` | Stakeholder | software-engineering | none (descriptive actions only) | `reconcile:propose` once provisioned from the module release that needs kernel 0.139.0; none before |
 | `knowledge-curator` | Knowledge Curator | knowledge-base | `cmd:kb-setup`, `kb-import`, `kb-classify`, `kb-build`, `kb-refresh`, `kb-audit` | `reconcile:propose` |
 
 The dev realm file declares the twelve realm roles above except `knowledge-curator` (the kernel's `contributor`,

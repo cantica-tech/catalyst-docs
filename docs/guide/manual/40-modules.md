@@ -932,7 +932,12 @@ names:
 | Tech Lead / Architect (`tech-lead`) | vet a requirement's rule targets, `/create-adr`, `/create-req`, `/create-step` | `full` |
 | Developer (`developer`) | implement REQ/BUG, `/create-bug`, `/create-req`, `/create-step`, `/create-test` | `propose` |
 | QA / Tester (`qa`) | verify a rule's test coverage, `/create-bug`, `/create-test` | `propose` |
-| Stakeholder (`stakeholder`) | propose FEAT ideas and roadmap items | `none` |
+| Stakeholder (`stakeholder`) | propose FEAT ideas and roadmap items | `propose` from the release that needs kernel 0.139.0; `none` before |
+
+From that release the module also declares its **merge table** (`merge` in `module.yaml`, kernel 0.139.0,
+ADR-000053): which of these roles decides each part of a `REQ`, and which may write it. The Product Owner decides the
+title, `Feature` and Summary; the Tech Lead `Targets`, `Domain` and the design plan; QA the test plan; the Scrum
+Master the `Assignee`; an admin every other part. It settles no merge yet: `catalyst merge table REQ` shows it.
 
 Grants are `cmd:<command>`; since kernel 0.93.0 every writing verb checks them. `catalyst role document` composes the
 kernel's roles and the module's for the provider (`catalyst-users roles provision`); the module's `Roles` CI
