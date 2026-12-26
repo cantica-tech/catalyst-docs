@@ -287,6 +287,7 @@ commit hook writes catalyst's signals into the message (`Catalyst-Note: -1` alwa
 | audit a module checkout's role ownership (its own roles only; since 0.130.0) | `catalyst module audit ../catalyst-<id>` |
 | take the mechanical migration steps (layout, templates, `.criterion/` paths) | `catalyst migrate --apply --kernel <…>` (`--template all` adds the module's new templates) |
 | refuse a module's new template for good | `catalyst migrate --decline <prefix>` |
+| keep a line naming `.criterion` as written (a quoted example) | `catalyst migrate --keep <file>:<line>` (the file relative to the criterion; without `:<line>`, every such line of it) |
 | list the judgment steps since a version | `catalyst migrate --since 0.120.0` |
 | move one entity type's definition to another version | `catalyst definition migrate <type> <version>` |
 | move a deployed guide to another template version | `catalyst guide migrate <name> <version>` |
