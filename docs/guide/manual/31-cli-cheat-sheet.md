@@ -613,15 +613,17 @@ unrecorded changes. `--pattern-only` accepts any well-formed ID without resolvin
 
 Onboards the source's new commits on branch `<b>` (since 0.126.0, fw-STRUCTURE-000035): each commit after the
 baseline that the journal does not record is adopted, signed by whoever runs it (the commit's author kept apart),
-and a `signal` entry records what it carries — its trailers and the monitor's own findings. Only a Criterion Admin of
-the criterion or an Admin runs it; in a single-user criterion, its jōshi.
+and a `signal` entry records what it carries — its trailers and the monitor's own findings. A commit whose changes
+were journaled before it was made is not onboarded: the monitor records its warnings and breaks in a `signal` entry
+of their own, once, so the inboxes and `catalyst signal list` show them (after 0.138.2, fw-STRUCTURE-000036). Only a
+Criterion Admin of the criterion or an Admin runs it; in a single-user criterion, its jōshi.
 
 | Option | What it does |
 |---|---|
 | `--branch <b>` | Required. The source's branch: `origin`'s, fetched first, when the source has it; else the local branch. |
 | `--no-fetch` | Read the branch as last fetched. |
-| `--review` | Then run `agent run review-changes <commit>` for each commit onboarded (an agent must be configured). |
-| `--as`, `--json` | The signer; the commits onboarded as JSON (`spec/monitor.schema.json`). |
+| `--review` | Then run `agent run review-changes <commit>` for each commit onboarded, not those whose signals it only recorded (an agent must be configured). |
+| `--as`, `--json` | The signer; the commits onboarded, and those whose signals it recorded (`entries` 0), as JSON (`spec/monitor.schema.json`). |
 
 #### `catalyst review <commit>` ✅
 
