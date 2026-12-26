@@ -80,7 +80,7 @@ including every finding `catalyst check` would add. Nothing is kept.
 ## Who decides each part (declared, not applied yet)
 
 From kernel 0.139.0, the **merge table** says which role decides each part of an entity, and which roles may write it.
-A part is the title, a field or a section. The software-engineering module declares it for requirements:
+A part is the title, a field or a section. The software-engineering module declares it for requirements since 5.2.0:
 
 | Part of a requirement | Decides | May write |
 | --- | --- | --- |

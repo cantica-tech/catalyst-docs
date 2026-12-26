@@ -1241,12 +1241,12 @@ Stakeholder with the kernel's grants; they are the software-engineering module's
 
 | Role | Module | Grants (`cmd:`) | Reconciliation |
 |---|---|---|---|
-| Product Owner | software-engineering 4.2.0 | `create-req`, `create-requirement`, `create-feature`, `roadmap`, `show-backlog` | `propose` |
-| Scrum Master / Delivery Lead | software-engineering 4.2.0 | `roadmap`, `show-backlog` | `propose` |
-| Tech Lead / Architect | software-engineering 4.2.0 | `create-adr`, `create-req`, `create-requirement`, `create-step` | `full` |
-| Developer | software-engineering 4.2.0 | `create-bug`, `create-req`, `create-requirement`, `create-step`, `create-test` | `propose` |
-| QA / Tester | software-engineering 4.2.0 | `create-bug`, `create-test` | `propose` |
-| Stakeholder | software-engineering 4.2.0 | none | `propose` from the module release that needs kernel 0.139.0; none before |
+| Product Owner | software-engineering 5.2.0 | `create-req`, `create-requirement`, `create-fr`, `create-feature`, `roadmap`, `show-backlog` | `propose` |
+| Scrum Master / Delivery Lead | software-engineering 5.2.0 | `roadmap`, `show-backlog` | `propose` |
+| Tech Lead / Architect | software-engineering 5.2.0 | `create-adr`, `create-req`, `create-requirement`, `create-fr`, `create-step`, `write-instructions` | `full` |
+| Developer | software-engineering 5.2.0 | `create-bug`, `create-req`, `create-requirement`, `create-fr`, `create-step`, `create-test`, `write-instructions` | `propose` |
+| QA / Tester | software-engineering 5.2.0 | `create-bug`, `create-fr`, `create-test` | `propose` |
+| Stakeholder | software-engineering 5.2.0 | none | `propose` since 5.2.0, once the roles are provisioned again; none before |
 | Knowledge Curator | knowledge-base 0.9.0 | `kb-setup`, `kb-import`, `kb-classify`, `kb-build`, `kb-refresh`, `kb-audit` | `propose` |
 
 **jōshi, duke and duchess are one role.** A single-user criterion (fw-IDENTITY-000016, kernel

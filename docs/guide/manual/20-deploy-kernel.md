@@ -1100,7 +1100,7 @@ catalyst check
   - a four-eyes verification against `INSTANTIATION-GUIDE.md` (two independent sub-agents).
 - **Shared criterion order:** sync, `share push --yes`, merge the PR. Teammates then `share pull`, and `catalyst open` refills their `.venv`.
 - **Refusals:**
-  - A module needing a kernel newer than the one the shared criterion's CI gate runs: sync the **kernel alone**, publish and merge, pull, then sync the module. This applies to SE 4.2.0, which needs kernel `>=0.133.0`.
+  - A module needing a kernel newer than the one the shared criterion's CI gate runs: sync the **kernel alone**, publish and merge, pull, then sync the module. This applies to SE 5.2.0, which needs kernel `>=0.139.0`.
   - A recompose conflict stops the sync before anything is written: resolve it, or `catalyst freeze` the item (`.frozen`).
 - **Module only:** `catalyst module upgrade <id> [<source>@<tag>] [--plan]`; `catalyst module available <id>` lists tags (needs the network).
 - **Add a second module:** `catalyst module install <dir|zip|git-url@ref> --kernel <deployed kernel>`.

@@ -9,10 +9,10 @@ changes on its own.
 
 ## Versions
 
-- **The kernel** has a version (`0.133.0` at the time of writing), recorded in the criterion's `version.txt` and the
+- **The kernel** has a version (`0.139.0` at the time of writing), recorded in the criterion's `version.txt` and the
   project's `catalyst.toml`.
-- **Each module** has its own version, and declares the kernel it needs: the software-engineering module 4.2.0 has
-  `kernel_version: ">=0.133.0"` in its `module.yaml`, the knowledge-base module 0.9.0 `">=0.130.0"`. The criterion
+- **Each module** has its own version, and declares the kernel it needs: the software-engineering module 5.2.0 has
+  `kernel_version: ">=0.139.0"` in its `module.yaml`, the knowledge-base module 0.9.0 `">=0.130.0"`. The criterion
   records every installed module in `modules/modules.json`, with each move between versions in its history.
 - **The format** is the on-disk shape of a deployment, `1.0-rc` today. It changes far less often than the kernel, and
   `catalyst check` verifies the CLI can read it.

@@ -43,7 +43,7 @@ adds another later. Two laws keep that safe:
 
 ## The software-engineering module
 
-The module for building software, `catalyst-software-engineering`, at 5.0.2 (it needs kernel 0.134.0 or later). Its
+The module for building software, `catalyst-software-engineering`, at 5.2.0 (it needs kernel 0.139.0 or later). Its
 namespace is `SE`, and its artifacts ground in the kernel's rules.
 
 | Type | ID | What it is | Grounds in a rule |
@@ -71,8 +71,9 @@ Its commands include `/create req`, `/create fr`, `/create bug`, `/create step`,
 `/roadmap` (named roadmaps, their rows' dates and links) and `/show-backlog` (open work, blockers and missing links,
 refreshed into `development/BACKLOG.md`), and `/write-instructions` (an agent instruction file such as `AGENTS.md` or
 `CLAUDE.md`, written by the module's `instruction-files` guide). Its roles are Product Owner, Scrum Master / Delivery
-Lead, Tech Lead / Architect, Developer, QA / Tester and Stakeholder. It also says which of them decides each part of a
-requirement (see [Working together](07-working-together.md#who-decides-each-part-declared-not-applied-yet)).
+Lead, Tech Lead / Architect, Developer, QA / Tester and Stakeholder. Since 5.2.0 it also says which of them decides
+each part of a requirement (see
+[Working together](07-working-together.md#who-decides-each-part-declared-not-applied-yet)).
 
 ## The knowledge-base module
 

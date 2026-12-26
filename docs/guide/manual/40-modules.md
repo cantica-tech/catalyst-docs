@@ -6,7 +6,8 @@ classification: Public
 > Chapter of the catalyst fleet hand-off documentation. State as read on 2026-10-31, refreshed on 2026-11-01 and
 > 2026-12-10: kernel 0.133.0 (`cantica-tech/catalyst`), software-engineering module 4.2.0
 > (`cantica-tech/catalyst-software-engineering`), knowledge-base module 0.9.0
-> (`cantica-tech/catalyst-knowledge-base`), distribution repository `cantica-tech/cantica-tech`.
+> (`cantica-tech/catalyst-knowledge-base`), distribution repository `cantica-tech/cantica-tech`. The
+> software-engineering module's version, migrations and roles were refreshed on 2026-12-26 for 5.2.0 (§1, §3.9, §3.11).
 > Sources are cited as `cantica-tech/<repo>:<path>`. Everything here was read from the public repositories; the few things that could not be verified are listed in §11.
 
 ## Contents
@@ -81,10 +82,10 @@ Hard boundaries, enforced by the kernel and CI:
 
 Two production modules exist, listed in `cantica-tech/catalyst:framework/modules/catalog.md`:
 
-| Id | Repository | Default branch | Version (2026-12-10) | Kernel range |
+| Id | Repository | Default branch | Version | Kernel range |
 |---|---|---|---|---|
-| `software-engineering` | `cantica-tech/catalyst-software-engineering` | `main` | 4.2.0 | `>=0.133.0` |
-| `knowledge-base` | `cantica-tech/catalyst-knowledge-base` | `development` (since 2026-11-01; the catalogue lists `main`) | 0.9.0 | `>=0.130.0` |
+| `software-engineering` | `cantica-tech/catalyst-software-engineering` | `main` | 5.2.0 (2026-12-26) | `>=0.139.0` |
+| `knowledge-base` | `cantica-tech/catalyst-knowledge-base` | `development` (since 2026-11-01; the catalogue lists `main`) | 0.9.0 (2026-12-10) | `>=0.130.0` |
 
 `cantica-tech/catalyst:framework/modules/sample-process/` is an in-repo sample (format 3, grounding type `policy`,
 types `POLICY` and `TASK`, namespace `SP`) used by CI to prove the kernel knows no module; it is not catalogued and is
@@ -904,6 +905,14 @@ and 3.2.0 merged roadmap commands into `/roadmap` and adopted `/create <type>` p
 change (INV-16's module part: roles grant commands); 3.5.0 (Taskfile and release zips removed, `REQ.Feature`'s
 back-reference renamed) and 3.6.0 (roadmap rows `Done` with features only) have no migration.
 
+The releases after 5.0.2 have no migration either:
+
+| Module | Needs kernel | Change | After upgrading |
+|---|---|---|---|
+| 5.0.3 | 0.134.0 | a roadmap row's `Linked` may name a `BUG-`: the row is `Done` once the bug is `Closed` or `WontFix` | nothing |
+| 5.1.0 | 0.134.0 (takes effect from 0.138.0) | `BUG` declares `in_brief` and `brief_order: Severity`: `catalyst brief <file>` shows a file's past bugs, the most severe first, without `--type` | nothing |
+| 5.2.0 | 0.139.0 | the merge table for `REQ` (§3.11); a Stakeholder's reconciliation level is `propose`, no longer `none` | provision the roles again (`catalyst role document`, then `catalyst-users roles provision`) |
+
 ### 3.10 UI package
 
 `cantica-tech/catalyst-software-engineering:ui/` — private npm package `@catalyst-modules/software-engineering-ui`
@@ -927,14 +936,14 @@ names:
 
 | Role (`id`) | SE commands | Reconciliation |
 |---|---|---|
-| Product Owner (`product-owner`) | approve/prioritize requirements, `/create-req`, `/create-feature`, `/roadmap`, `/show-backlog` | `propose` |
+| Product Owner (`product-owner`) | approve/prioritize requirements, `/create-req`, `/create-fr`, `/create-feature`, `/roadmap`, `/show-backlog` | `propose` |
 | Scrum Master / Delivery Lead (`scrum-master`) | review the open work, `/roadmap`, `/show-backlog` | `propose` |
-| Tech Lead / Architect (`tech-lead`) | vet a requirement's rule targets, `/create-adr`, `/create-req`, `/create-step` | `full` |
-| Developer (`developer`) | implement REQ/BUG, `/create-bug`, `/create-req`, `/create-step`, `/create-test` | `propose` |
-| QA / Tester (`qa`) | verify a rule's test coverage, `/create-bug`, `/create-test` | `propose` |
-| Stakeholder (`stakeholder`) | propose FEAT ideas and roadmap items | `propose` from the release that needs kernel 0.139.0; `none` before |
+| Tech Lead / Architect (`tech-lead`) | vet a requirement's rule targets, `/create-adr`, `/create-req`, `/create-fr`, `/create-step`, `/write-instructions` | `full` |
+| Developer (`developer`) | implement REQ/BUG, `/create-bug`, `/create-req`, `/create-fr`, `/create-step`, `/create-test`, `/write-instructions` | `propose` |
+| QA / Tester (`qa`) | verify a rule's test coverage, `/create-bug`, `/create-fr`, `/create-test` | `propose` |
+| Stakeholder (`stakeholder`) | propose FEAT ideas and roadmap items | `propose` since 5.2.0, once the roles are provisioned again; `none` before |
 
-From that release the module also declares its **merge table** (`merge` in `module.yaml`, kernel 0.139.0,
+Since 5.2.0 the module also declares its **merge table** (`merge` in `module.yaml`, kernel 0.139.0,
 ADR-000053): which of these roles decides each part of a `REQ`, and which may write it. The Product Owner decides the
 title, `Feature` and Summary; the Tech Lead `Targets`, `Domain` and the design plan; QA the test plan; the Scrum
 Master the `Assignee`; an admin every other part. It settles no merge yet: `catalyst merge table REQ` shows it.
@@ -1752,7 +1761,7 @@ flowchart TD
 ```text
 cantica-tech/cantica-tech:catalyst/modules/
   README.md
-  software-engineering/v1.0.0 … v4.2.0/{manifest.json, software-engineering-v<ver>.zip}
+  software-engineering/v1.0.0 … v5.2.0/{manifest.json, software-engineering-v<ver>.zip}
   knowledge-base/v0.2.0 … v0.9.0/{manifest.json, knowledge-base-v<ver>.zip}   (v0.4.x not published)
 ```
 
@@ -1834,7 +1843,7 @@ criterion runs SE 4.2.0; the other criteria's `modules.json` were not read (§11
     placeholder does not count. A requirement with no `###` subsection passes the guard. Requirements and tests
     closed before 2026-12-10 are not flagged by `catalyst check` (the guards' `since`), but `catalyst status set`
     applies the guard to every new move.
-23. **Module floors rose.** SE 4.2.0 needs kernel ≥0.133.0 and KBM 0.9.0 kernel ≥0.130.0 (SE 3.6.0 needed ≥0.83.0,
+23. **Module floors rose.** SE 5.2.0 needs kernel ≥0.139.0 (4.2.0 needed ≥0.133.0) and KBM 0.9.0 kernel ≥0.130.0 (SE 3.6.0 needed ≥0.83.0,
     KBM 0.6.1 ≥0.107.0): on a shared criterion, sync and merge the kernel first (§2.7).
 
 ## 10. Roadmap and next steps

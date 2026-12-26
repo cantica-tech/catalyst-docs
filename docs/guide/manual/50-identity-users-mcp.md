@@ -226,12 +226,12 @@ commands, a **module's** roles only that module's. A person therefore needs a ke
 | `observer` | Observer | kernel | none (descriptive actions only) | none |
 | `catalyst-admin` | Admin | kernel | `cmd:*` | `reconcile:full` |
 | `criterion-admin` | Criterion Admin | kernel | **none** (`"scope": "criterion"`) — rights come from `administers` | — |
-| `product-owner` | Product Owner | software-engineering | `cmd:create-req`, `create-requirement`, `create-feature`, `roadmap`, `show-backlog` | `reconcile:propose` |
+| `product-owner` | Product Owner | software-engineering | `cmd:create-req`, `create-requirement`, `create-fr`, `create-feature`, `roadmap`, `show-backlog` | `reconcile:propose` |
 | `scrum-master` | Scrum Master / Delivery Lead | software-engineering | `cmd:roadmap`, `show-backlog` | `reconcile:propose` |
-| `tech-lead` | Tech Lead / Architect | software-engineering | `cmd:create-adr`, `create-req`, `create-requirement`, `create-step` | `reconcile:full` |
-| `developer` | Developer | software-engineering | `cmd:create-bug`, `create-req`, `create-requirement`, `create-step`, `create-test` | `reconcile:propose` |
-| `qa` | QA / Tester | software-engineering | `cmd:create-bug`, `create-test` | `reconcile:propose` |
-| `stakeholder` | Stakeholder | software-engineering | none (descriptive actions only) | `reconcile:propose` once provisioned from the module release that needs kernel 0.139.0; none before |
+| `tech-lead` | Tech Lead / Architect | software-engineering | `cmd:create-adr`, `create-req`, `create-requirement`, `create-fr`, `create-step`, `write-instructions` | `reconcile:full` |
+| `developer` | Developer | software-engineering | `cmd:create-bug`, `create-req`, `create-requirement`, `create-fr`, `create-step`, `create-test`, `write-instructions` | `reconcile:propose` |
+| `qa` | QA / Tester | software-engineering | `cmd:create-bug`, `create-fr`, `create-test` | `reconcile:propose` |
+| `stakeholder` | Stakeholder | software-engineering | none (descriptive actions only) | `reconcile:propose` once provisioned from module 5.2.0 or later; none before |
 | `knowledge-curator` | Knowledge Curator | knowledge-base | `cmd:kb-setup`, `kb-import`, `kb-classify`, `kb-build`, `kb-refresh`, `kb-audit` | `reconcile:propose` |
 
 The dev realm file declares the twelve realm roles above except `knowledge-curator` (the kernel's `contributor`,
