@@ -221,6 +221,7 @@ Since kernel 0.126.0 (fw-IDENTITY-000016).
 | see which gates cover it and what is missing | `catalyst approvals br-AUTH-000003` |
 | set how changes land (pull requests, review, merge) | `catalyst landing init --policy standard` |
 | see the landing policy in force | `catalyst landing show` |
+| see which role decides each part of an entity | `catalyst merge table REQ` |
 
 ### Share the criterion with others
 
@@ -348,7 +349,7 @@ Domains, in the order a project meets them:
    `repair`, `index`, `id`
 7. [The journal](#7-the-journal): `journal`
 8. [Review, approvals and decisions](#8-review-approvals-and-decisions): `try`, `propose`, `reconcile`,
-   `approve`, `approvals`, `landing`
+   `approve`, `approvals`, `landing`, `merge`
 9. [Upgrades and the framework](#9-upgrades-and-the-framework): `sync`, `migrate`, `module`, `definition`,
    `recompose`, `freeze`, `unfreeze`
 10. [Sharing](#10-sharing): `share`, `criterion`
@@ -933,6 +934,15 @@ pull request carries, who reviews it, and how it merges.
 |---|---|
 | `landing init` | Writes a kernel policy (`--policy standard\|open\|reviewed\|host`), journaled as the Admin's assent. `--force` replaces an existing file; also `--as`, `--intent`, `--json`. |
 | `landing show [--json]` | The policy in force and where it comes from. |
+
+#### `catalyst merge` 🔧
+
+How the work of several roles on one entity is to merge. A module declares its lines in `module.yaml` `merge`; a
+criterion replaces one in `IAM/merge.json`. The table is declared and checked; it settles no merge yet.
+
+| Subcommand | What it does |
+|---|---|
+| `merge table [<TYPE>] [--json]` | Read-only: which role decides and writes each part, where each line is from, and which roles cannot edit by themselves. Without a type: every type that has lines. |
 
 ### 9. Upgrades and the framework
 
