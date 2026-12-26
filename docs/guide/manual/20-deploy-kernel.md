@@ -998,7 +998,7 @@ catalyst share pull                           # fast-forward; refuses with unpub
 
 Conflicts:
 
-- A real conflict aborts the push with nothing pushed. Resolve it by hand, or withdraw your side: `git -C <criterion> checkout origin/criterion -- <file>`, journal and commit that, then open a `RECON-` case with your proposal and push again.
+- A real conflict aborts the push with nothing pushed. Resolve it by hand, or withdraw your side. To withdraw, keep a copy of your version, then in the criterion run `git rebase origin/criterion`. At each stop, take the shared version (`git checkout --ours -- <file>`, then `git add -- <file>`) and run `git rebase --continue`. Then journal the file with `--allow-unchanged`, propose your copy with `catalyst propose <ID> --from <copy>`, and push again. `CLI.md` gives the commands in full (`criterion push`). Taking the shared file in a new commit is not enough: the push replays your earlier commit first, and it conflicts again.
 - An agent never applies a merge (L4).
 - GitHub's merge button ignores `merge=union`, so a PR that has fallen behind may show conflicts there. Run `share push` again; it rebases, and the union merge applies.
 
@@ -1029,8 +1029,8 @@ flowchart TD
   C -- "yes" --> Ab["aborted, nothing pushed"]
   Ab --> H{"the human's choice"}
   H -- "resolve" --> Res["resolve by hand"]
-  H -- "withdraw" --> W["checkout origin/criterion -- file,<br/>journal and commit"]
-  W --> Rc["open a RECON- case with your proposal"]
+  H -- "withdraw" --> W["rebase by hand on origin/criterion,<br/>taking the shared version; journal it"]
+  W --> Rc["catalyst propose: a RECON- case<br/>with your version"]
   Res --> P
   Rc --> P
   OK --> B{"PR behind and GitHub shows conflicts?"}
