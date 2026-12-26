@@ -92,7 +92,7 @@ Three processes are involved, and installing one does not start the others: the 
 | VS Code (stable) | recent, with MCP support in agent mode | the editor | `code --version` |
 | GitHub Copilot and Copilot Chat extensions | current | the agent | Extensions view |
 | A GitHub account with a Copilot plan | — | Copilot | — |
-| git, Python ≥ 3.11, uv | — | the catalyst CLI | `python3 --version` |
+| git, Python ≥ 3.13, uv | — | the catalyst CLI | `python3 --version` |
 | Docker or Podman, with compose | — | the local Keycloak, for the development provider | `docker compose version` |
 | Copilot CLI (optional) | — | headless runs (§13) | `copilot --version` |
 

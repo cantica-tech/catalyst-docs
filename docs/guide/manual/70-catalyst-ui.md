@@ -431,7 +431,7 @@ app has been packaged and attached to GitHub releases since 0.53.0; the 0.86.0 r
    practice **the kernel the UI talks to is the project's own pinned criterion runtime**, not a global one. This
    fallback exists because an editor launched from the Dock lacks the shell's `PATH`.
 3. Only if no `catalyst` is on `PATH` and `$CATALYST_BUNDLED_PYZ` points to an existing file (the desktop app sets it):
-   run that `.pyz` with the first Python ≥ 3.11 found among `python3.13`, `python3.12`, `python3.11`, `python3`,
+   run that `.pyz` with the first Python ≥ 3.13 found among `python3.15`, `python3.14`, `python3.13`, `python3`,
    `python` (and `py -3` on Windows), probed with a 5 s `sys.version_info` check. macOS's system `python3` (3.9) is
    rejected.
 4. Otherwise plain `catalyst` from `PATH`.
@@ -445,7 +445,7 @@ flowchart TD
   B -->|no| C{"CATALYST_HOME/bin/catalyst exists?"}
   C -->|yes| C1["catalyst's launcher<br/>execs the project's criterion runtime"]
   C -->|no| D{"CATALYST_BUNDLED_PYZ is a file<br/>and no catalyst on PATH?"}
-  D -->|yes| PY{"a Python 3.11+ found?"}
+  D -->|yes| PY{"a Python 3.13+ found?"}
   PY -->|yes| D1["that Python runs the bundled catalyst.pyz"]
   PY -->|no| E["catalyst from PATH"]
   D -->|no| E
@@ -471,7 +471,7 @@ that server only; `page` carries the token in its fragment. The server is killed
 - Override: start VS Code (or the desktop app) with `CATALYST_BIN` set, e.g. `CATALYST_BIN="python3.12
   /path/to/catalyst.pyz" code .`. `CATALYST_HOME` relocates the home store and launcher.
 - Desktop app with no catalyst installed: it uses its bundled `catalyst.pyz` (version in `catalyst-version.txt`),
-  needs Python ≥ 3.11 on `PATH`.
+  needs Python ≥ 3.13 on `PATH`.
 - "Catalyst: Load Specific Kernel Version in Memory…" does **not** change the CLI; it only sets the version used to
   check UI module compatibility (§3.12).
 
@@ -865,7 +865,7 @@ unchanged; `eslint-suppressions.json` is gone).
 | Task v3              | optional but used throughout                                                                                                                                               | `task --version`                        |
 | VS Code ≥ 1.85       | with the `code` CLI on `PATH` (Command Palette → "Shell Command: Install 'code' command in PATH"), else the Taskfile falls back to the macOS app bundle path               | `code --version`                        |
 | catalyst CLI         | to actually *use* the UI: catalyst's launcher at `~/.catalyst/bin/catalyst` (or `catalyst` on `PATH`), kernel ≥ 0.54.0; ≥ 0.64.0 for the Studio; build depends on nothing from catalyst | `~/.catalyst/bin/catalyst --version` (unverified flag) |
-| Python ≥ 3.11        | needed by catalyst itself, and by the desktop app's bundled `catalyst.pyz`                                                                                                 | `python3.12 --version`                  |
+| Python ≥ 3.13        | needed by catalyst itself, and by the desktop app's bundled `catalyst.pyz`                                                                                                 | `python3.12 --version`                  |
 | catalyst-users       | for the Users panel / login / IAM check; configured with its own identity provider                                                                                         | `catalyst-users --json whoami --system` |
 | `cantica-tech/standards` checkout at `../standards` | only for `task lint` / `task standards:*`                                                                                                   | `ls ../standards/Taskfile.standards.yml`|
 | actionlint, zizmor, yamllint, markdownlint-cli2 | used by `standards:lint` (how they are provisioned is in the standards repo — unverified here)                                                         | —                                       |
@@ -1002,7 +1002,7 @@ Use: "Add project" → pick a folder with `catalyst.toml` whose criterion resolv
 and graph; "Open Studio" opens a Studio window via `catalyst serve --local --static`.
 
 Which catalyst the desktop app uses: §3.8. Released builds ship `catalyst.pyz` of `catalyst-version.txt` (downloaded by
-the Desktop workflow); it is used only when no catalyst is installed and needs Python ≥ 3.11.
+the Desktop workflow); it is used only when no catalyst is installed and needs Python ≥ 3.13.
 
 ### 6.9 Serve the Studio in a plain browser (read-only)
 
@@ -1113,7 +1113,7 @@ sequenceDiagram
 
 | Workflow        | Trigger                                    | Jobs                                                                                                                                                                                                                                                                                                                                         |
 | --------------- | ------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `ci.yml` (CI)   | every `pull_request`; push to `development`, `main`, `release` (since 0.70.0) | **lint-typecheck-test** (ubuntu, Node 24): `npm ci`, `npm run lint`, `npm run format:check`, `npm run typecheck`, `npm test`. **catalyst-trace** (ubuntu, Python 3.11): clones the project's private criterion repository (branch from `catalyst.toml`) with secret `CRITERION_DEPLOY_KEY` into `$RUNNER_TEMP/catalyst/projects/<name>/criterion`, then `python3 <criterion>/bin/catalyst.pyz trace <range>` (PR base..head, push before..sha, or sha~1..sha): every commit must cite an artifact/rule ID or be `chore:`. |
+| `ci.yml` (CI)   | every `pull_request`; push to `development`, `main`, `release` (since 0.70.0) | **lint-typecheck-test** (ubuntu, Node 24): `npm ci`, `npm run lint`, `npm run format:check`, `npm run typecheck`, `npm test`. **catalyst-trace** (ubuntu, Python 3.15): clones the project's private criterion repository (branch from `catalyst.toml`) with secret `CRITERION_DEPLOY_KEY` into `$RUNNER_TEMP/catalyst/projects/<name>/criterion`, then `python3 <criterion>/bin/catalyst.pyz trace <range>` (PR base..head, push before..sha, or sha~1..sha): every commit must cite an artifact/rule ID or be `chore:`. |
 | `standards.yml` | every `pull_request`; push to `development`, `main`, `release` (since 0.70.0) | Reuses `cantica-tech/standards/.github/workflows/lint.yml@v0.1.2` (`ref: v0.1.2`, `typecheck: false`): standards drift check + linters.                                                                                                                                                                                                     |
 | `retry-stalled.yml` | `workflow_run` of Desktop, completed (since 0.75.0) | Reruns a Desktop run's failed jobs **once** when its first attempt ended with a macOS job that never got a runner (GitHub cancels it after 15 minutes of waiting, with no log); a real failure, or a job on another OS, is never retried (`scripts/retry-stalled.mjs` decides and says why). Runs from the default branch with the default token; never checks out the triggering run's code. |
 | `desktop.yml`   | `release: published`; `workflow_dispatch`  | Matrix macOS/Windows/Ubuntu (`timeout-minutes: 10` per job), environment `release`, Node 24, no npm cache: `npm ci`, `npx tsc --build`, `npm run build -w catalyst-studio`, `npm run bundle -w catalyst-host-electron`; downloads `catalyst.pyz` for `catalyst-version.txt` from `raw.githubusercontent.com/cantica-tech/cantica-tech/main/catalyst/kernel/v<ver>/catalyst.pyz` (checks the `#!` shebang); signing setup; `npx electron-builder --publish never`; Windows Azure Artifact Signing when `vars.AZURE_CLIENT_ID` is set; uploads to the release (`gh release upload --clobber`) or, for manual runs, as run artifacts `catalyst-studio-<os>`. |
@@ -1175,7 +1175,7 @@ Launch VS Code from a shell with `CATALYST_BIN` set, e.g.
 
 ### 8.2 Use the desktop app without installing catalyst
 
-Install Python ≥ 3.11 so `python3.11`/`python3.12`/`python3.13` (or `python3` if new enough) is on `PATH`; do not have
+Install Python ≥ 3.13 so `python3.13`/`python3.14`/`python3.15` (or `python3` if new enough) is on `PATH`; do not have
 `catalyst` on `PATH` or `~/.catalyst/bin/catalyst` present (they take precedence). The app runs its bundled
 `catalyst.pyz`.
 
@@ -1234,7 +1234,7 @@ line → `curl -H "Authorization: Bearer <token>" <url>/v1/graph | jq '.types | 
 | `catalyst serve --local: no answer` after 15 s                                                          | slow first start (runtime creation), or server printing non-JSON                                                                                              | Run `catalyst serve --local --project .` in a terminal to see the error; warm the criterion runtime with `catalyst open`                                   |
 | "This catalyst cannot serve a page (catalyst 0.64.0 or later serves one)"                               | kernel too old for `--static`                                                                                                                                 | Sync the project to a newer kernel                                                                                                                          |
 | "The Studio bundle is missing from this extension"                                                     | `.vsix` built without `prebuild` (e.g. `vsce package` run by hand)                                                                                            | Build with `task build:vscode-extension`                                                                                                                    |
-| Desktop: "this app carries its own catalyst, which needs Python 3.11 or later on the PATH"             | Only macOS's Python 3.9 found                                                                                                                                 | Install Python ≥ 3.11 (e.g. Homebrew/uv) so `python3.11+` is on the app's `PATH`, or install catalyst                                                      |
+| Desktop: "this app carries its own catalyst, which needs Python 3.13 or later on the PATH"             | Only macOS's Python 3.9 found                                                                                                                                 | Install Python ≥ 3.13 (e.g. Homebrew/uv) so `python3.13+` is on the app's `PATH`, or install catalyst                                                      |
 | Desktop app launched from VS Code terminal behaves like Node                                            | `ELECTRON_RUN_AS_NODE` set by VS Code                                                                                                                         | `unset ELECTRON_RUN_AS_NODE`                                                                                                                                 |
 | Users panel: `catalyst-users (…) failed: catalyst-users was not found — check catalyst.iam.command`     | catalyst-users not on the editor's `PATH`                                                                                                                     | Set `catalyst.iam.command` to an absolute command (e.g. `uv run --project <catalyst-users checkout> catalyst-users`)                                         |
 | "did not answer JSON: is it catalyst-users 0.9.0 or later?" on login                                    | old catalyst-users                                                                                                                                            | Upgrade catalyst-users                                                                                                                                      |

@@ -89,7 +89,7 @@ flowchart LR
 | Tool | Version | Why | Check |
 |---|---|---|---|
 | git | recent | criteria are git repositories | `git --version` |
-| Python | ≥ 3.11 for catalyst; Vibe's installer brings its own | the catalyst CLI | `python3 --version` |
+| Python | ≥ 3.13 for catalyst; Vibe's installer brings its own | the catalyst CLI | `python3 --version` |
 | uv | recent | installs Vibe; relocatable catalyst runtimes | `uv --version` |
 | A Mistral API key | — | Vibe's models | — |
 | Docker or Podman, with compose | recent | the local Keycloak, for the development provider | `docker compose version` |

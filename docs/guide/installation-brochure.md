@@ -25,7 +25,7 @@ Two laws shape the whole install:
 
 | Prerequisite | Why | Check |
 |---|---|---|
-| **Python 3.11** or later | runs `catalyst.pyz` and builds its runtime | `python3 --version` |
+| **Python 3.13** or later | runs `catalyst.pyz` and builds its runtime | `python3 --version` |
 | **git**, with `user.name` set | the criterion is a git repository | `git config user.name` |
 | **gh**, logged in | optional: GitHub-hosted criteria, `catalyst criterion push`, pull requests | `gh auth status` |
 | **An agent** | Claude Code, GitHub Copilot or OpenAI Codex (below) | `claude --version`, `copilot --version`, `codex --version` |

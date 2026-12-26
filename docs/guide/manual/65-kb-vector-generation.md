@@ -109,7 +109,7 @@ read the build.
 | What | Role |
 |---|---|
 | **GitHub Actions** (`ubuntu-latest`) | catalyst-docs' `.github/workflows/pages.yml`, on each push to `main` and daily. |
-| `actions/checkout`, `actions/setup-python` (Python 3.12), `actions/configure-pages`, `actions/upload-pages-artifact`, `actions/deploy-pages` | The workflow's steps. |
+| `actions/checkout`, `actions/setup-python` (Python 3.15), `actions/configure-pages`, `actions/upload-pages-artifact`, `actions/deploy-pages` | The workflow's steps. |
 | **uv** | Installs the engine from its git tag (`uv tool install "catalyst-kb-engine[vectors,openai] @ git+https://github.com/cantica-tech/catalyst-kb-engine@<tag>"`; it is not on PyPI; catalyst-docs' workflow pins 0.16.1) and MkDocs. |
 | **curl**, **tar**, **gzip** | Fetch the vectors the site last served (for `--previous`), pack the new ones as `vectors/catalyst-vectors.tar.gz`. |
 | `catalyst-kb-engine publish-check` | Refuses any document or build that is not `Public`, or that comes from a source the public list does not name. |
@@ -119,6 +119,6 @@ read the build.
 
 ## Runtime underneath
 
-Python 3.11 to 3.13 (3.12 in CI) and uv; the engine installed from its git tag. Optional extras: `vectors`
+Python 3.13 or later (3.15 in CI) and uv; the engine installed from its git tag. Optional extras: `vectors`
 (PyArrow), `openai` (the OpenAI SDK), `search` (NumPy, PyArrow), `mcp`, `serve` (catalyst-users with FastAPI,
 Uvicorn).

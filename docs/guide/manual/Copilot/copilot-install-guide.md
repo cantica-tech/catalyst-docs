@@ -82,7 +82,7 @@ flowchart LR
 | Tool | Version | Why | Check |
 |---|---|---|---|
 | git | recent | criteria are git repositories | `git --version` |
-| Python | ≥ 3.11 | the catalyst CLI | `python3 --version` |
+| Python | ≥ 3.13 | the catalyst CLI | `python3 --version` |
 | uv | recent (recommended) | relocatable runtimes | `uv --version` |
 | Node.js and npm | a version Copilot CLI supports (22 or later) | installs Copilot CLI | `node --version` |
 | A GitHub account with a Copilot plan | — | Copilot CLI signs in with it | — |

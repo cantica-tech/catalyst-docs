@@ -94,7 +94,7 @@ flowchart TB
 
 ### 2.1 Package map
 
-`cantica-tech/catalyst-users:src/catalyst_users/` (Python ≥ 3.11; `dependencies = []`; optional extra `fastapi`).
+`cantica-tech/catalyst-users:src/catalyst_users/` (Python ≥ 3.13; `dependencies = []`; optional extra `fastapi`).
 
 | Module | Lines | Role |
 | --- | ---: | --- |
@@ -1216,7 +1216,7 @@ Two paths for the realm:
 | Need | Version | Check |
 | --- | --- | --- |
 | Docker (or Podman with compose) | compose v2 | `docker compose version` |
-| Python | ≥ 3.11 (catalyst-mcp < 3.14) | `python3 --version` |
+| Python | ≥ 3.13 (catalyst-mcp < 3.16) | `python3 --version` |
 | uv | CI pins 0.11.26; build backend `uv_build>=0.11.26,<0.12` | `uv --version` |
 | git | with `user.name`/`user.email` set | `git config user.name` |
 | OS keychain (optional) | macOS `security`, or Linux `secret-tool` (libsecret) | only if you type passwords into `setup` |

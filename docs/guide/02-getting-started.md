@@ -12,7 +12,7 @@ installs nothing.
 
 ## What you need
 
-- **Python 3.11** or later, and **git**, with `git config user.name` set.
+- **Python 3.13** or later, and **git**, with `git config user.name` set.
 - **[uv](https://docs.astral.sh/uv/)** and **Docker**, for catalyst-users and its local identity provider.
 - **An agent**, if you want one: Claude Code is the supported and tested agent; `catalyst agent install` wires
   sixteen others too, untested. Everything below also works by hand.

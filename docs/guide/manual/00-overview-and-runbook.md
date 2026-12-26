@@ -48,7 +48,7 @@ Where a chapter says "not verified", the behaviour was read from the code but no
 
 | Repository | What it is | Language | Branches and tags | Governed by catalyst |
 |---|---|---|---|---|
-| `cantica-tech/catalyst` | The kernel: the `catalyst` CLI (`dist/catalyst.pyz`), the framework texts (`framework/kernel/`), the agent entries and plugin (`agents/`), the MCP server (`catalyst mcp`) | Python ≥ 3.11 | `development` → `main` → `release`; tags `X.Y.Z` (older ones `vX.Y.Z`) | yes, module SE |
+| `cantica-tech/catalyst` | The kernel: the `catalyst` CLI (`dist/catalyst.pyz`), the framework texts (`framework/kernel/`), the agent entries and plugin (`agents/`), the MCP server (`catalyst mcp`) | Python ≥ 3.13 | `development` → `main` → `release`; tags `X.Y.Z` (older ones `vX.Y.Z`) | yes, module SE |
 | `cantica-tech/catalyst-software-engineering` | Process module **SE**: requirements, functional requirements, steps, bugs, features, tests, decisions, roadmap; its six roles and the `instruction-files` guide | Markdown + YAML (+ UI `.tsx`) | `development` → `main`; tags on `main` | no |
 | `cantica-tech/catalyst-knowledge-base` | Process module **KBM**: knowledge bases, sources, builds, classification; the Knowledge Curator role | Markdown + YAML | `development` → `main`; tags on `main` | yes, module SE |
 | `cantica-tech/catalyst-users` | CLI facade to an identity provider (Keycloak built in), the system account, roles and groups; the local Keycloak (`compose.yaml`); a server deploy kit (`deploy bundle`, 0.12.0) | Python | `development` → `main`; tags | yes, SE + KBM |
@@ -214,7 +214,7 @@ flowchart TD
 | Tool | Version | Why |
 |---|---|---|
 | git | any recent | criteria are git repositories; the journal pins blobs in git |
-| Python | ≥ 3.11 (3.12 or 3.13 fine) | the kernel, catalyst-users, catalyst-mcp, catalyst-kb-engine |
+| Python | ≥ 3.13 (CI tests 3.13 and 3.15) | the kernel, catalyst-users, catalyst-mcp, catalyst-kb-engine |
 | uv | recent | per-criterion runtimes (`<criterion>/.venv`), the Python projects |
 | go-task (`task`) | 3.x | the repositories' `Taskfile.yml` |
 | gh | logged in, `cantica-tech` access | private criterion repositories, pull requests, branch protection (since kernel 0.126.0 a GitLab criterion or product uses a token or `glab`, a Forgejo one a token, `FORGEJO_TOKEN` or `GITEA_TOKEN`) |

@@ -83,7 +83,7 @@ criterion is on this machine with a verified identity available to sign.
 | Tool | Version | Why | Check |
 |---|---|---|---|
 | git | recent | criteria are git repositories; the journal pins blobs in git | `git --version` |
-| Python | ≥ 3.11 | the catalyst CLI (`catalyst.pyz`) | `python3 --version` |
+| Python | ≥ 3.13 | the catalyst CLI (`catalyst.pyz`) | `python3 --version` |
 | uv | recent (recommended) | builds relocatable runtimes; falls back to `venv` without it | `uv --version` |
 | Docker or Podman, with compose | recent | the local Keycloak, if you use the development identity provider | `docker compose version` |
 | go-task (`task`) | 3.x (optional) | only for `catalyst task` | `task --version` |

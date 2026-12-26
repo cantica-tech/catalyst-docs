@@ -148,9 +148,9 @@ resolves to `<checkout>/framework/kernel`.
 
 | Tool | Needed for | Notes |
 |---|---|---|
-| Python ≥ 3.11 | everything | `pyproject.toml` `requires-python = ">=3.11"`; uses `tomllib`. Stdlib only. |
+| Python ≥ 3.13 | everything | `pyproject.toml` `requires-python = ">=3.13"`; uses `tomllib`. Stdlib only. |
 | `git` | everything that reads the journal, hashes blobs, IDs, history | `OSError` from a missing git → exit `1`. |
-| `uv` (optional) | `runtime install` builds a relocatable venv with `uv venv --relocatable --python ">=3.11"` | Without uv, Python's `venv` module is used. |
+| `uv` (optional) | `runtime install` builds a relocatable venv with `uv venv --relocatable --python ">=3.13"` | Without uv, Python's `venv` module is used. |
 | `gh` (optional) | `share push` / `criterion push` opening a pull request; `criterion protect --yes`; `share create --protect` | Without it, the branch is pushed and the PR URL to open is printed. |
 | `task` (Task, taskfile.dev) | `catalyst task` | `catalyst task` exits `1` if `task` is not on `PATH`. |
 | Agent CLIs (`claude`, `copilot`, `gemini`) | `agent run`, `agent install claude-code` (uses `claude mcp add`) | `agent run` exits `2` if the agent's CLI is not on `PATH`. |
@@ -936,7 +936,7 @@ catalyst runtime prune [--yes] [--json]
   (re)writes the launcher `$CATALYST_HOME/bin/catalyst`, and, in a home-store
   project, copies the runtime into `<criterion>/.venv`. In a legacy deployment it
   says to run `catalyst migrate --apply` first. Prints `put <bin> on PATH`. Exit `1`
-  on a build failure (no uv and Python < 3.11, etc.).
+  on a build failure (no uv and Python < 3.13, etc.).
 - `status`: `version`, `home`, `runtimes` (all installed), `launcher`,
   `launcher_installed`, `criterion`, `criterion_runtime`
   (`spec/runtime-status.schema.json`). Always exit `0`.
@@ -3073,7 +3073,7 @@ flowchart LR
 
 ### 13.3 CI workflows (`.github/workflows/`)
 
-- `tests.yml` — pytest on Ubuntu, macOS, Windows × Python 3.11 and 3.13, with
+- `tests.yml` — pytest on Ubuntu, macOS, Windows × Python 3.13 and 3.15, with
   cantica-tech/catalyst-knowledge-base at a pinned tag as a fixture
   (`CATALYST_KB_MODULE`, `CATALYST_REQUIRE_FIXTURES=1`).
 - `deployment-rules.yml` — clones every module in `framework/modules/catalog.md`,

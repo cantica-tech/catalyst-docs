@@ -58,7 +58,7 @@ Since 0.132.0, `catalyst init` obeys L3 too: without `--yes` it prints its propo
 
 | # | Step | Depends on (other fleet components) |
 |---|---|---|
-| 1 | Install tooling (git, Python ≥ 3.11, uv, go-task, gh, Docker, SSH key) | GitHub account in the `cantica-tech` org (private criterion repositories) |
+| 1 | Install tooling (git, Python ≥ 3.13, uv, go-task, gh, Docker, SSH key) | GitHub account in the `cantica-tech` org (private criterion repositories) |
 | 2 | Identity: run Keycloak and set up catalyst-users (skipped by a single-user criterion, `init --mode jōshi`) | `cantica-tech/catalyst-users` (Keycloak 26.4.0 via its `compose.yaml`, realm `catalyst`) |
 | 3 | Obtain the kernel (`kernel-vX.Y.Z.zip`) and the module zip | `cantica-tech/cantica-tech` (distribution), or `cantica-tech/catalyst` and `cantica-tech/catalyst-<module>` checkouts |
 | 4 | Build `catalyst.pyz` (source path only) | `cantica-tech/catalyst` |
@@ -120,9 +120,9 @@ flowchart TD
 | Tool | Version | Why | Verify |
 |---|---|---|---|
 | OS | macOS or Linux are tested by the owner; Windows is a 1.0 target and the CLI runs in Windows CI (`tests.yml`) | — | — |
-| `python3` | **≥ 3.11** (CI tests 3.11 and 3.13; observed working with 3.11, 3.13 and 3.14; the 0.133.0 run used 3.11.15) | The CLI is a stdlib zipapp. `pyproject.toml` says `requires-python >=3.11`. | `python3 --version` |
+| `python3` | **≥ 3.13** (CI tests 3.13 and 3.15) | The CLI is a stdlib zipapp. `pyproject.toml` says `requires-python >=3.13`. | `python3 --version` |
 | `git` | any recent | The criterion is a git repository; the journal hashes blobs with `git hash-object -w` | `git --version`; also `git config --global user.name` / `user.email` must be set |
-| `uv` | observed 0.11.26 | Runtimes are built with `uv venv --relocatable --python ">=3.11"`; without uv, `python -m venv` is used | `uv --version` |
+| `uv` | observed 0.11.26 | Runtimes are built with `uv venv --relocatable --python ">=3.13"`; without uv, `python -m venv` is used | `uv --version` |
 | `go-task` (`task`) | 3.x (observed 3.54.0) | `catalyst task <name>` runs the criterion's `Taskfile.common.yml`; the catalyst repo's own `Taskfile.yml` | `task --version` |
 | `gh` | authenticated | `share push` opens pull requests; `share create --protect` / `criterion protect` sets branch protection | `gh auth status` |
 | SSH key | registered on GitHub | criterion repositories are reached over `git@github.com:…`; a private criterion needs read (and for contributors, write) access | `ssh -T git@github.com` |
@@ -170,7 +170,7 @@ This follows `cantica-tech/catalyst-users:README.md` and `cantica-tech/catalyst:
 ```sh
 git clone git@github.com:cantica-tech/catalyst-users.git
 cd catalyst-users
-uv sync --all-extras                      # Python 3.11+, CLI + dev tools
+uv sync --all-extras                      # Python 3.13+, CLI + dev tools
 docker compose up -d                      # Keycloak 26.4.0 on 127.0.0.1:8080, realm "catalyst" imported from keycloak/realm-catalyst.json
 uv run catalyst-users setup               # interactive: provider, settings, admin username, a password *command*
 ```

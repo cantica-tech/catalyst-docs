@@ -1577,7 +1577,7 @@ Prerequisites (other chapters cover them in full):
 
 1. **catalyst CLI** at a kernel version within the module's range (SE ≥0.133.0, KBM ≥0.130.0): `dist/catalyst.pyz` from
    a catalyst checkout (`task build:cli`) or the kernel release zip in `cantica-tech/cantica-tech:catalyst/kernel/`.
-   Python 3.11+, git.
+   Python 3.13+, git.
 2. **catalyst-users** with an identity provider (the fleet runs a local Keycloak): `init` refuses without a verified
    identity (`catalyst: people are catalyst-users' … pass --identity-issuer <url> and log in first` — reproduced in a
    sandbox). Log in (`catalyst identity login --issuer <url>`) or rely on the machine's system account.

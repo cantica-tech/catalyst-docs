@@ -21,7 +21,7 @@ bypassing the agent or the journal. This page explains where it runs, what it sh
 Both mount the same Studio. It reads a project through catalyst itself, `catalyst serve --local` or a served
 criterion: the chain, its validation and the journal come from catalyst's `graph`, `check` and `journal`, refreshed as
 they change. The desktop app uses the machine's `catalyst` when there is one, otherwise its own copy (which needs
-Python 3.11 or later).
+Python 3.13 or later).
 
 ## What it shows
 
