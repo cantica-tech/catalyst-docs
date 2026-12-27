@@ -12,7 +12,7 @@ This is the step-by-step procedure for an engineer on a fresh machine. It covers
 
 Read `10-architecture-kernel.md` first for the concepts. Sources are cited as `cantica-tech/<repo>:<path>`. **Observed** means the step was run during this documentation in a throwaway sandbox: on 2026-12-27, kernel **0.140.0** and module `software-engineering` **5.2.0**, both from the distribution repository, `HOME` pointed at a sandbox, and a single-user (jōshi) criterion standing in for catalyst-users, since no Keycloak ran in the sandbox. Every observed output below comes from that run unless it is marked with an older version. The Keycloak steps of §2, the clone of §11 and every real push were not run. Changes since kernel 0.119.2, the version of the first sandbox run, come from `cantica-tech/catalyst:CHANGELOG.md` and `framework/kernel/CLI.md`.
 
-Current releases (2026-12-27): kernel 0.140.0, `software-engineering` 5.2.0, `knowledge-base` 0.11.0, catalyst UI 0.97.0 (Catalyst Studio for VS Code and the desktop app, [70](70-catalyst-ui.md)).
+Current releases (2026-12-27): kernel 0.141.0, `software-engineering` 5.2.0, `knowledge-base` 0.11.0, catalyst UI 0.97.0 (Catalyst Studio for VS Code and the desktop app, [70](70-catalyst-ui.md)).
 
 Conventions:
 
@@ -304,13 +304,13 @@ You have two options.
 
 ```sh
 git clone git@github.com:cantica-tech/cantica-tech.git            # public; branch main
-ls cantica-tech/catalyst/kernel/            # v0.34.0 … v0.140.0
+ls cantica-tech/catalyst/kernel/            # v0.34.0 … v0.141.0
 ls cantica-tech/catalyst/modules/software-engineering/   # … v5.2.0 (the only place module releases live)
 ls cantica-tech/catalyst/modules/knowledge-base/         # … v0.11.0
 mkdir -p ~/catalyst-dl/kernel ~/catalyst-dl/se
-(cd ~/catalyst-dl/kernel && unzip -q <dist>/catalyst/kernel/v0.140.0/kernel-v0.140.0.zip)
+(cd ~/catalyst-dl/kernel && unzip -q <dist>/catalyst/kernel/v0.141.0/kernel-v0.141.0.zip)
 (cd ~/catalyst-dl/se     && unzip -q <dist>/catalyst/modules/software-engineering/v5.2.0/software-engineering-v5.2.0.zip)
-python3 ~/catalyst-dl/kernel/bin/catalyst.pyz --version     # observed: catalyst 0.140.0+g125fdede55df
+python3 ~/catalyst-dl/kernel/bin/catalyst.pyz --version     # observed: catalyst 0.141.0+gf97edc560379
 ```
 
 Contents:
@@ -997,12 +997,28 @@ catalyst share push -m "<message>" --yes      # topic branch <git_username>/<UTC
 catalyst share pull                           # fast-forward; refuses with unpublished work
 ```
 
-Conflicts:
+Two people changed the same entity or rule document (since 0.141.0):
 
-- A real conflict aborts the push with nothing pushed. Resolve it by hand, or withdraw your side. To withdraw, keep a copy of your version, then in the criterion run `git rebase origin/criterion`. At each stop, take the shared version (`git checkout --ours -- <file>`, then `git add -- <file>`) and run `git rebase --continue`. Then journal the file with `--allow-unchanged`, propose your copy with `catalyst propose <ID> --from <copy>`, and push again. `CLI.md` gives the commands in full (`criterion push`). Taking the shared file in a new commit is not enough: the push replays your earlier commit first, and it conflicts again.
-- An agent never applies a merge (L4).
+- Changes to different parts (a field, a section, a rule) land together, and nobody is asked.
+- When both changed one part, the push shows both versions, publishes nothing and exits `3`. You answer for each, with the code it prints:
+
+  ```sh
+  catalyst share push -m "<message>" --yes --take-shared <code>   # keep the shared version of that part
+  catalyst share push -m "<message>" --yes --dispute <code>       # open a RECON- case holding both
+  ```
+
+  The shared version stands until the case is decided. The rest of your work is published either way. An answer counts only for the two versions shown: if either changes, you are asked again.
+- An agent shows you the question and never answers it (L4).
+- `share pull` through a server asks the same questions. A server's landing has nobody to ask, so it opens the case.
+- Sometimes two changes are fine alone and wrong together: one person retires a rule while another files a bug citing it. Both land, and a `RECON-` case names them.
+- Two pull requests merged one after the other are checked together once they landed. `share pull` tells you of a clash, and the next push of whoever landed second opens the case. `catalyst criterion combined` lists such clashes, and `--open` opens the cases.
+
+What still stops a push (a file under `IAM/`, a template, a file one side removed):
+
+- The push aborts with nothing pushed. Resolve it by hand, or withdraw your side. To withdraw, keep a copy of your version, then in the criterion run `git rebase origin/criterion`. At each stop, take the shared version (`git checkout --ours -- <file>`, then `git add -- <file>`) and run `git rebase --continue`. Then journal the file with `--allow-unchanged`, propose your copy with `catalyst propose <ID> --from <copy>`, and push again. `CLI.md` gives the commands in full (`criterion push`). Taking the shared file in a new commit is not enough: the push replays your earlier commit first, and it conflicts again.
+- An agent never resolves such a stop (L4).
 - Since 0.139.0 the stop is journaled, once per set of versions, and committed on your topic branch. Whoever settles a conflict by taking another person's version counts as its author beside them: at an approval gate, a third person must approve it.
-- Through a server (0.139.0): a landing that shares a file with an open one stays `held` until that one is merged or closed. A conflict on a document opens a `RECON-` case, if the server can sign its own entries (`serve members open`).
+- Through a server (0.139.0): a landing that shares a file with an open one stays `held` until that one is merged or closed. Since 0.141.0 a document both sides changed lands by part, and a part both changed opens a `RECON-` case. For that the server must be able to sign its own entries (`serve members open`); otherwise the landing stops.
 - GitHub's merge button ignores `merge=union`, so a PR that has fallen behind may show conflicts there. Run `share push` again; it rebases, and the union merge applies.
 
 A round of sharing between two contributors:
@@ -1023,11 +1039,16 @@ sequenceDiagram
   B->>GH: share pull, fast-forward
 ```
 
-What to do when a push meets a conflict:
+What to do when a push meets someone else's change:
 
 ```mermaid
 flowchart TD
-  P["share push --yes"] --> C{"real conflict?"}
+  P["share push --yes"] --> K{"one part changed<br/>on both sides?"}
+  K -- "yes" --> Q{"exit 3: you answer"}
+  Q -- "--take-shared" --> C
+  Q -- "--dispute" --> D["a RECON- case holds both"]
+  D --> C
+  K -- "no" --> C{"a file with no parts<br/>in conflict?"}
   C -- "no" --> OK["pushed, PR opened"]
   C -- "yes" --> Ab["aborted, nothing pushed"]
   Ab --> H{"the human's choice"}

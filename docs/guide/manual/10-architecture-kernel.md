@@ -902,7 +902,8 @@ Keycloak 26.4.0 runs via `docker compose up -d` in `cantica-tech/catalyst-users`
   - `role_ids`: the ids of the installed roles the signer held, as the identity provider said. A shared journal keeps them for good;
   - `authors`, on a merge's entry: everyone whose text is in a merged version. None of them can approve it;
   - `versions`, on a merge's entry: the three versions (`base`, `shared`, `incoming`) of each file both sides changed;
-  - `stopped`, with the action `conflict`: the files on which a push, pull or landing stopped, written once per set of versions.
+  - `stopped`, with the action `conflict`: the files on which a push, pull or landing stopped, written once per set of versions;
+  - `contested`, on a merge's entry (since 0.141.0): each part that was asked about, with `shared` or the case that disputes it.
 - **Paths** are relative to the project root. `.criterion/<p>` is hashed into the criterion repository; anything else is hashed into the product repository (`git hash-object -w`).
 - **Pins**: every referenced blob is kept reachable under `refs/catalyst/journal` in the repository it was hashed into, so `git gc` never prunes it. The product repository therefore gains objects and one ref (no commit, no branch). `journal pin --share` merges and pushes the pin ref. `share push` shares the criterion pins itself.
 - **verify** (`catalyst journal verify`, part of `check`): checks required fields, timestamp order, the hash chain (`before` = previous `after`), blob presence, pinning, and unjournaled edits. Problems are errors for CLI-written entries and warnings for legacy entries (`--legacy` lists them).
@@ -961,14 +962,19 @@ flowchart LR
 - `catalyst share push -m <msg> [--yes]` (alias `criterion push`):
   1. commit on a topic branch `<git_username>/<UTC timestamp>`;
   2. fetch the other contributors' pins;
-  3. rebase onto the shared branch;
+  3. rebase onto the shared branch, merging what both sides changed part by part (below);
   4. regenerate indexes and journal the merge result;
   5. run `check` and `integrity`;
   6. push with a lease;
   7. share the pins;
   8. open a PR with `gh`.
 
-  A real conflict aborts with nothing pushed; the resolution is a human's (a RECON- case).
+  **Merge by part** (since 0.141.0, ADR-000053, `part_merge.py`, `shared_merge.py`): an entity or a rule document both sides changed is merged part by part. A part is the title, a field, a section or a rule. The result is the same whichever side landed first, on both drivers and for a server's landings:
+  - a part one side changed lands;
+  - a part both changed to different values is **contested**. The shared version stands, and the person whose version has not landed is asked: nothing is published, exit `3`. They keep the shared one (`--take-shared <code>`) or dispute it (`--dispute <code>`), which opens a `RECON-` case holding both. An agent never answers for them (L4). A server's landing has nobody to ask, so it opens the case itself;
+  - what the parts do not cover (`IAM/`, templates, a file one side removed) still stops the push, for a human to resolve.
+
+  **Fine alone, wrong together** (since 0.141.0, `combination.py`, `combined.py`): after a merge, catalyst looks for a problem that neither side had alone, such as a rule retired while someone else files a bug citing it. Both changes land, and a `RECON-` case names them. An error is not landed: the check that follows refuses it. Two pull requests merged one after the other are looked at once they landed: `share pull` tells of a clash, and the next push of whoever landed second opens the case. A squashed or rebased pull request leaves no merge to look at.
 
   Since 0.139.0 (REQ-000144), what catalyst generates never counts as one: indexes, fields derived from other entities' references and the signers ledger merge by what each side added and removed, here and on the `serve` driver. The exception is a derived field of an entity whose `Status` the other side changed: a person settles it.
 - `share pull` / `criterion sync` fast-forward to the shared branch. They refuse while unpublished local work exists.
@@ -978,9 +984,10 @@ flowchart LR
   - it runs on `pull_request_target` and push to `criterion`;
   - it checks out the **base** branch as `gate/` and verifies `gate/bin/catalyst.pyz` against `bin/catalyst.pyz.sha256`;
   - it checks out the PR merge result as `change/` (data only) and fetches `refs/catalyst/journal`;
-  - it runs `gate/bin/catalyst.pyz --working-copy . check` and `criterion integrity`.
+  - it runs `gate/bin/catalyst.pyz --working-copy . check` and `criterion integrity`;
+  - after a merge (since 0.141.0) it runs `criterion combined`, which warns of what two pull requests made wrong together and never fails the run.
 
-The steps of `share push`, with its two ways out:
+The steps of `share push`, with its three ways out:
 
 ```mermaid
 flowchart TD
@@ -989,7 +996,9 @@ flowchart TD
   Y -- "yes" --> S1["commit on topic branch git_username/UTC timestamp"]
   S1 --> S2["fetch the other contributors' pins"]
   S2 --> S3["rebase onto the shared branch"]
-  S3 -- "real conflict" --> Ab["abort, nothing pushed:<br/>a RECON- case for a human"]
+  S3 -- "a part both changed" --> Q["exit 3, nothing pushed:<br/>--take-shared or --dispute"]
+  Q -- "answered" --> S3
+  S3 -- "a file with no parts" --> Ab["abort, nothing pushed:<br/>a human resolves it"]
   S3 --> S4["regenerate indexes, journal the merge result"]
   S4 --> S5["check and integrity"]
   S5 --> S6["push with a lease"]
@@ -1004,7 +1013,7 @@ flowchart TD
   2. the module's `merge` in `module.yaml`, for its own types and by its own roles (law L9);
   3. the criterion's `IAM/merge.json`, which may name any installed role, but cannot change who decides `IAM/`.
 
-  `check` and `module audit` report a malformed line, or one naming an unknown type, field or role. **The table settles no merge**: `catalyst merge report` replays the journal and says what it would have decided.
+  `check` and `module audit` report a malformed line, or one naming an unknown type, field or role. **The table settles no merge**: `catalyst merge report` replays the journal and says what it would have decided. Since 0.141.0 it also says who was asked about a part, and which case holds both versions.
 
 - **Product CI** may clone the criterion into a temporary `CATALYST_HOME` and run `catalyst.pyz trace <range>` (`CLI.md`). A private criterion needs a deploy key or token.
 - **Landing policy** (`IAM/landing.json`, kernel `standard` when absent; `catalyst landing init --policy standard|open|reviewed|host`) decides grouping, review and merge for changes landing through a server.

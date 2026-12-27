@@ -51,7 +51,7 @@ nearest `catalyst.toml`, whose criterion lives in `~/.catalyst/projects/<name>/c
 | Option | What it does |
 |---|---|
 | `--project <dir>` | Start the search for `catalyst.toml` in `<dir>` instead of the current directory. |
-| `--working-copy <dir>` | Work on a bare criterion checkout (a directory with `version.txt` and `rules/`) with no project around it, as the criterion's CI does. Only `check`, `validate`, `index`, `journal verify` and `criterion integrity` accept it. |
+| `--working-copy <dir>` | Work on a bare criterion checkout (a directory with `version.txt` and `rules/`) with no project around it, as the criterion's CI does. Only `check`, `validate`, `index`, `journal verify`, `criterion integrity` and `criterion combined` accept it. |
 | `--version` | Print the CLI's version. |
 
 **Options most writing verbs share** (`new`, `rename`, `edit`, `status set`, `link`, `unlink`, `restore`,
@@ -111,6 +111,7 @@ Since kernel 0.126.0 (fw-IDENTITY-000016).
 | free disk space from unused runtimes | `catalyst runtime prune` (lists), then `catalyst runtime prune --yes` |
 | wire catalyst into my agent (MCP server and hooks), once per machine | `catalyst agent install claude-code` (or `copilot`, `vscode`, `cursor`, `codex`, `gemini`, `vibe`, `qwen`, `junie`, `grok`, `devin`, `kimi`, `kiro`, `antigravity`, `amp`, `cline`, `augment`, `zed`) |
 | see which agents have catalyst, and which run headless | `catalyst agent status` |
+| run a catalyst command from Copilot CLI's slash menu (since 0.141.0) | `/catalyst check-rules`, once `catalyst agent install copilot` has been run again |
 | unwire an agent | `catalyst agent uninstall <agent>` |
 | install the git commit-msg hook | `catalyst hook install` (preview), then `catalyst hook install --yes` |
 | stop another agent session's unjournaled work from blocking mine (Claude Code; since 0.138.0) | `catalyst agent install claude-code` again: it wires `catalyst hook edit` |
@@ -237,6 +238,7 @@ Since kernel 0.126.0 (fw-IDENTITY-000016).
 | bring a shared criterion to this machine | `catalyst share join` (or `catalyst open`) |
 | keep my token for a catalyst server | `catalyst share login https://catalyst.example.org` |
 | check that a merge lost no ID, index row or journal line | `catalyst criterion integrity` |
+| see what pull requests merged one after the other made wrong together | `catalyst criterion combined` |
 | protect the criterion's shared branch (GitHub) | `catalyst criterion protect --yes` |
 
 ### Change the source by hand, and settle what catalyst finds
@@ -476,10 +478,10 @@ see, read-only.
 
 | Subcommand | What it does |
 |---|---|
-| `agent install <agent>` | Wires catalyst at **user level**, never in a project. The agents: `claude-code` (MCP server, plus the Stop, SessionStart and PostToolUse hooks), `copilot` (`~/.copilot/mcp-config.json`, `~/.copilot/hooks/catalyst.json`), `vscode` (the profile's `mcp.json`; hooks come from Copilot's), `cursor`, `codex`, `gemini`, `vibe` (Mistral Vibe's TOML `config.toml` and `hooks.toml`), `qwen`, `junie`, `grok`, `devin`, `kimi` (MCP server and both hooks); `kiro`, `antigravity`, `amp`, `cline`, `augment`, `zed` (MCP server only: their hooks cannot block or are not documented). A file that holds something of yours is backed up once as `<file>.before-catalyst`; one catalyst created never is (since 0.129.0). |
+| `agent install <agent>` | Wires catalyst at **user level**, never in a project. The agents: `claude-code` (MCP server, plus the Stop, SessionStart and PostToolUse hooks), `copilot` (`~/.copilot/mcp-config.json`, `~/.copilot/hooks/catalyst.json` and, since 0.141.0, the `/catalyst <command>` skill in `~/.copilot/skills/catalyst/`), `vscode` (the profile's `mcp.json`; hooks come from Copilot's), `cursor`, `codex`, `gemini`, `vibe` (Mistral Vibe's TOML `config.toml` and `hooks.toml`), `qwen`, `junie`, `grok`, `devin`, `kimi` (MCP server and both hooks); `kiro`, `antigravity`, `amp`, `cline`, `augment`, `zed` (MCP server only: their hooks cannot block or are not documented). A file that holds something of yours is backed up once as `<file>.before-catalyst`; one catalyst created never is (since 0.129.0). |
 | `agent uninstall <agent>` | Removes only catalyst's entries, the objects they leave empty, and a file catalyst created (with the directories it leaves empty) once nothing of yours is left in it (since 0.129.0). |
 | `agent status [--json]` | Which agents have catalyst, entry by entry, and which `agent run` can drive here (`runnable`). |
-| `agent run <command> [<args>…] [--agent <id>] [--json]` | Dispatches one slash command of `CODE-OF-CONDUCT.md` §4 to the project's agent, non-interactively, under the user's own permissions (nothing is widened). The output is normalized to events (`start`, `session`, `text`, `tool`, `tool_result`, `end`), with tokens, cost, duration and denied tools. Exit `0` when the agent reports success. |
+| `agent run <command> [<args>…] [--agent <id>] [--json]` | Dispatches one slash command of `CODE-OF-CONDUCT.md` §4 to the project's agent, non-interactively, under the user's own permissions. One exception, since 0.141.0: `sync-framework` with Copilot may use catalyst's MCP server and read and edit the criterion's files, for that run only. The output is normalized to events (`start`, `session`, `text`, `tool`, `tool_result`, `end`), with tokens, cost, duration and denied tools. Exit `0` when the agent reports success. |
 | `agent runs [--limit <n>] [--json]` | This user's logged runs for the project (`~/.catalyst/projects/<name>/runs.jsonl`), with the cost of each and the total. |
 
 #### `catalyst mcp` ⚙️
@@ -947,7 +949,7 @@ criterion replaces one in `IAM/merge.json`. The table is declared and checked; i
 | Subcommand | What it does |
 |---|---|
 | `merge table [<TYPE>] [--json]` | Read-only: which role decides and writes each part, where each line is from, and which roles cannot edit by themselves. Without a type: every type that has lines. |
-| `merge report [--since <date>] [--json]` | Read-only: what the merge table would have decided for each file two sides changed at once, part by part, and where a person decided otherwise. |
+| `merge report [--since <date>] [--json]` | Read-only: what the merge table would have decided for each file two sides changed at once, part by part, where a person decided otherwise, and who was asked. |
 
 ### 9. Upgrades and the framework
 
@@ -1051,8 +1053,8 @@ The criterion's sharing, whatever the driver. `catalyst.toml` may say `share = "
 |---|---|
 | `share info [--json]` | The driver, where the shared copy is, the shared branch, and what the driver can do. |
 | `share status [--fetch] [--json]` | Unpublished local changes, and how far ahead or behind the shared copy this criterion is. |
-| `share pull` | Brings in what the shared copy has. It refuses while local work is unpublished; on a serve conflict it writes nothing, for a human to settle. |
-| `share push -m <msg>` | Publishes: on git, a topic branch and a pull request (or straight to the shared branch when `IAM/landing.json` says `pull_requests: false`); on serve, the changed files. Without `--yes`, previews and exits `3`. Also `--no-pr`, `--as`, `--json`. |
+| `share pull` | Brings in what the shared copy has. On git it refuses while local work is unpublished. On serve it merges what both sides changed part by part; a part both changed is asked about, nothing written (exit `3`): `--take-shared <code>` or `--dispute <code>`. |
+| `share push -m <msg>` | Publishes: on git, a topic branch and a pull request (or straight to the shared branch when `IAM/landing.json` says `pull_requests: false`); on serve, the changed files. Without `--yes`, previews and exits `3`. A part both sides changed is asked about (exit `3` again): `--take-shared <code>` keeps the shared version, `--dispute <code>` opens a `RECON-` case holding both. Also `--no-pr`, `--as`, `--json`. |
 | `share create <url>` | Publishes a local-only criterion for the first time. `--driver git\|serve`, `--branch` (default `criterion`), `--protect` (require pull requests and the check, on GitHub), `--as`, `--yes`. `catalyst.toml` records it, staged, not committed. |
 | `share join [<url>]` | Brings a shared criterion to this machine (`catalyst open` does it too). |
 | `share login <url> [--token <t>]` | Keeps this user's token for a catalyst serve server (read from stdin without `--token`). |
@@ -1067,8 +1069,9 @@ which `CLI.md` keeps "for one minor".
 | `criterion status [--fetch]` | Mode (`home`, `submodule`, `local`), remote, branches, uncommitted count, ahead/behind. Always exits `0`. | `share status` |
 | `criterion create [<url>] [--branch] [--yes]` | Versions the working copy and pushes it; legacy: makes it a `.criterion` submodule. | `share create` |
 | `criterion join [--url]` | Clones the criterion into the home store (legacy: inits the submodule). | `share join`, `open` |
-| `criterion push -m <msg> [--as] [--no-pr] [--url] [--yes]` | Commit, topic branch, rebase, regenerate the indexes, check, integrity, push, pull request. | `share push` |
+| `criterion push -m <msg> [--as] [--no-pr] [--url] [--take-shared <code>] [--dispute <code>] [--yes]` | Commit, topic branch, rebase (merged part by part), regenerate the indexes, check, integrity, push, pull request. | `share push` |
 | `criterion sync [--url] [--yes]` | Fast-forwards to the shared branch; refuses with local work. | `share pull` |
+| `criterion combined [--since <rev>] [--open] [--as] [--json]` | Finds what two pull requests, open at the same time and merged one after the other, made wrong together. `--open` opens a `RECON-` case for each. `share pull` tells you the same, and whoever landed second opens the case with their next push. | keep |
 | `criterion integrity [--head <rev>] [--parent <rev>…]` ⚙️ | Fails if a merge lost any journal line, ID or index row. The criterion's CI runs it, and so does `check` on a merge HEAD. | keep (see Part 3) |
 | `criterion protect [--yes]` | GitHub branch protection for the shared branch: pull requests and the `catalyst` check required, no force-push, no deletion. Exit `3` without `--yes`. | keep (see Part 3) |
 

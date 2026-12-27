@@ -9,7 +9,7 @@ changes on its own.
 
 ## Versions
 
-- **The kernel** has a version (`0.140.0` at the time of writing), recorded in the criterion's `version.txt` and the
+- **The kernel** has a version (`0.141.0` at the time of writing), recorded in the criterion's `version.txt` and the
   project's `catalyst.toml`.
 - **Each module** has its own version, and declares the kernel it needs: the software-engineering module 5.2.0 has
   `kernel_version: ">=0.139.0"` in its `module.yaml`, the knowledge-base module 0.11.0 `">=0.130.0"`. The criterion

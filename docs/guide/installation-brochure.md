@@ -18,7 +18,7 @@ Two laws shape the whole install:
   installs it.
 
 !!! note "Current releases (2026-12-27)"
-    kernel and CLI **0.140.0** · software-engineering module **5.2.0** · knowledge-base module **0.11.0** ·
+    kernel and CLI **0.141.0** · software-engineering module **5.2.0** · knowledge-base module **0.11.0** ·
     catalyst UI (VS Code extension) **0.97.0**
 
 ## What you need
@@ -44,21 +44,21 @@ Released builds live in the public distribution repository `cantica-tech/cantica
 
 | What | Path in `cantica-tech/cantica-tech` |
 |---|---|
-| CLI (bundles the kernel) | `catalyst/kernel/v0.140.0/catalyst.pyz` |
-| Kernel archive | `catalyst/kernel/v0.140.0/kernel-v0.140.0.zip` |
+| CLI (bundles the kernel) | `catalyst/kernel/v0.141.0/catalyst.pyz` |
+| Kernel archive | `catalyst/kernel/v0.141.0/kernel-v0.141.0.zip` |
 | software-engineering module | `catalyst/modules/software-engineering/v5.2.0/software-engineering-v5.2.0.zip` |
 | knowledge-base module | `catalyst/modules/knowledge-base/v0.11.0/knowledge-base-v0.11.0.zip` |
 | VS Code extension | `catalyst/vsix/v0.97.0/catalyst-host-vscode-v0.97.0.vsix` |
 
 ```sh
 base=https://github.com/cantica-tech/cantica-tech/raw/main/catalyst
-curl -LO "$base/kernel/v0.140.0/catalyst.pyz"
+curl -LO "$base/kernel/v0.141.0/catalyst.pyz"
 curl -LO "$base/modules/software-engineering/v5.2.0/software-engineering-v5.2.0.zip"
 unzip -d catalyst-software-engineering software-engineering-v5.2.0.zip
 
 python3 catalyst.pyz runtime install        # the runtime, and the launcher ~/.catalyst/bin/catalyst
 export PATH="$HOME/.catalyst/bin:$PATH"     # add this to your shell profile
-catalyst --version                          # catalyst 0.140.0
+catalyst --version                          # catalyst 0.141.0
 ```
 
 !!! tip "From source instead"
@@ -167,7 +167,7 @@ catalyst agent install codex
 
 !!! tip "Five checks"
     ```sh
-    catalyst --version             # catalyst 0.140.0
+    catalyst --version             # catalyst 0.141.0
     catalyst agent status          # your agent shows "installed"
     catalyst identity whoami       # who signs: you, or the system account
     catalyst where                 # from the project root: catalyst.toml and its criterion

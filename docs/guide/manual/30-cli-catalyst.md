@@ -60,6 +60,10 @@ merges and who decides it (REQ-000144, REQ-000145): the grant `propose` checks
 changes of 0.134.0 to 0.139.0 are not in this chapter or its appendices yet;
 [chapter 31](31-cli-cheat-sheet.md) names every command.
 
+Added on 2026-12-27 for kernel **0.141.0**, and only this: concurrent work merges
+part by part, and what is wrong only together opens a case (REQ-000146): §9.16,
+§10.4 and §10.5, with the new `criterion combined`.
+
 **Conventions used here.**
 
 - `$CATALYST_HOME` is catalyst's home on a machine; it defaults to `$HOME/.catalyst`.
@@ -2338,7 +2342,12 @@ types in `module.yaml` `merge`; a criterion replaces or adds one in
   parts no line covers. It reads what the journal has recorded since 0.139.0
   (`role_ids`, `versions`, `stopped`), so earlier merges are not in it.
 
-**The table settles no merge**: a conflict stops as before. `check` reports a
+Since 0.141.0 the report also says who was asked about a part both sides changed,
+and whether they kept the shared version or which `RECON-` case holds both
+(`asked` with `--json`).
+
+**The table settles no merge**: a part both changed is asked about (§10.4),
+whatever the roles. `check` reports a
 malformed line, or one naming an unknown type, field or role, as a
 `merge table:` error. Schemas: `spec/merge-table.schema.json`,
 `spec/merge-report.schema.json`.
@@ -2492,8 +2501,8 @@ the union; the first module's invariants sit at the criterion root
 ```text
 catalyst [...] share info [--json]
 catalyst [...] share status [--fetch] [--json]
-catalyst [...] share pull
-catalyst [...] share push -m <message> [--as] [--no-pr] [--yes] [--json]
+catalyst [...] share pull [--take-shared <code>] [--dispute <code>]
+catalyst [...] share push -m <message> [--as] [--no-pr] [--take-shared <code>] [--dispute <code>] [--yes] [--json]
 catalyst [...] share create <url> [--driver git|serve] [--branch criterion] [--protect] [--as] [--yes]
 catalyst [--project <dir>] share join [<url>]
 catalyst share login <server-url> [--token <t>]
@@ -2507,16 +2516,27 @@ Driver (`scripts/catalyst/store.py`): `catalyst.toml` `share` (`git`, `serve` wi
 |---|---|---|---|
 | `info` | driver, remote, branch, capabilities (`pull, push, pull-request, integrity, protect`) | server URL | `local`: `(nothing: local only)` |
 | `status` | unpublished changes, ahead/behind (`--fetch` first) | vs. last-seen server batch | `0` |
-| `pull` | `criterion sync` (fast-forward; refuses with local work) | writes changed files, appends others' shards; stops when a file changed on both sides (a `RECON-` for a human) | `1` on refusal; `local` says how to share |
-| `push` | `criterion push`: preview → assent → topic branch `<user>/<UTC stamp>`, commit, rebase onto the shared branch (after fetching others' pins), regenerate indexes (+ journal entry if a union merge changed one), `check` + `integrity`, push with lease, share pins, `gh pr create` (unless `--no-pr`) | sends changed files + new blobs as one all-or-nothing batch | `3` without `--yes` (non-TTY); nothing to publish → `0`; `local` → `1` with `share create` advice |
+| `pull` | `criterion sync` (fast-forward; refuses with local work) | writes changed files, appends others' shards; merges what both sides changed by part | `1` on refusal; `3` when a part is asked about, nothing written; `local` says how to share |
+| `push` | `criterion push`: preview → assent → topic branch `<user>/<UTC stamp>`, commit, rebase onto the shared branch (after fetching others' pins), regenerate indexes (+ journal entry if a union merge changed one), `check` + `integrity`, push with lease, share pins, `gh pr create` (unless `--no-pr`) | sends changed files + new blobs as one all-or-nothing batch | `3` without `--yes` (non-TTY), and when a part is asked about; nothing to publish → `0`; `local` → `1` with `share create` advice |
 | `create` | `criterion create <url>`: `.gitattributes`, CI workflow, `bin/catalyst.pyz.sha256`, push, record `repoed`, `catalyst_repo_url`, `criterion_branch` in `catalyst.toml` (**staged**); `--protect` = `criterion protect --yes` | `--driver serve --as <user>`: writes `share = "serve"`, `share_url` (journaled, staged), pushes every file | `3` without `--yes` |
 | `join` | clone `catalyst_repo_url` (or `<url>`) into the home store on the shared branch (or update); refuses a same-named criterion with another remote; fills runtime | empty criterion filled by a pull | `catalyst open` does the same |
 | `login` | — | stores the token (from `--token` or one stdin line) in `$CATALYST_HOME/credentials` | no token → exit `1` |
 
 Since 0.139.0 both drivers merge what catalyst generates (indexes, fields derived
 from references, the signers ledger) by what each side added and removed. What
-people wrote on both sides still stops, and the stop is journaled once per set of
-versions (`action: "conflict"`).
+people wrote on both sides merges by part since 0.141.0:
+
+- A part (title, field, section, rule) that one side changed lands.
+- A part both changed is asked about: nothing is published or written, exit `3`,
+  and each part is printed with both versions and a code. `--take-shared <code>`
+  keeps the shared version; `--dispute <code>` opens a `RECON-` case holding both.
+  Both options repeat. The code stands for those two versions: once either
+  changes, the question is a new one. The person answers, never an agent (L4).
+- What has no parts (`IAM/`, templates, a file one side removed) still stops, and
+  the stop is journaled once per set of versions (`action: "conflict"`).
+- Work that is fine alone and wrong together lands, and a `RECON-` case names both
+  changes (`together` with `share push --json`). An error is refused by the check
+  instead; a server, which has accepted the push by then, opens the case for it too.
 
 A `share push` with the git driver, from the agent's first call to the pull request:
 
@@ -2579,8 +2599,9 @@ sequenceDiagram
 catalyst [...] criterion status [--fetch]
 catalyst [...] criterion create [<url>] [--branch criterion] [--yes]
 catalyst [--project <dir>] criterion join [--url <url>]
-catalyst [...] criterion push -m <message> [--as] [--no-pr] [--url <url>] [--yes]
+catalyst [...] criterion push -m <message> [--as] [--no-pr] [--url <url>] [--take-shared <code>] [--dispute <code>] [--yes]
 catalyst [...] criterion sync [--url <url>] [--yes]
+catalyst [--working-copy ...] criterion combined [--since <rev>] [--open] [--as] [--json]
 catalyst [--working-copy ...] criterion integrity [--head HEAD] [--parent <rev> ...]
 catalyst [...] criterion protect [--yes]
 ```
@@ -2601,12 +2622,19 @@ legacy, kept "for one minor"; `move --to-home` converts.
 - `join [--url]`: bring a shared criterion to this machine (home store clone, or
   legacy submodule init on the shared branch). No assent gate (local only).
 - `push`: as `share push` (git). A local-only deployment is first published to
-  `--url` (asked on a TTY; else exit `1` naming `--url`; assent needed). Rebase
-  conflicts abort: nothing pushed; resolve by hand or withdraw your side and open a
-  `RECON-` case — never auto-resolve. A remote topic branch holding commits you lack
+  `--url` (asked on a TTY; else exit `1` naming `--url`; assent needed). A part both
+  sides changed is asked about (§10.4). A conflict in what has no parts aborts:
+  nothing pushed; resolve by hand or withdraw your side and open a `RECON-` case. A remote topic branch holding commits you lack
   (a reviewer's suggestion) is refused: pull first.
 - `sync`: fast-forward to `origin/<shared>`; refuses with uncommitted changes or
-  commits no remote branch contains.
+  commits no remote branch contains. Since 0.141.0 it says what the merges it
+  brought in made wrong together, as `combined` does.
+- `combined` (0.141.0): what two pull requests, open at the same time and merged one
+  after the other, made wrong together, still so and named by no case. It looks at
+  the latest 10 such merges, or at those after `--since`. `--open` opens a signed
+  `RECON-` case for each, for `push` to publish. The next push of whoever landed
+  second does it anyway. Exit `0`; `1` when `--open` could not open one. A squashed
+  or rebased pull request leaves no merge and is not seen.
 - `integrity`: exit `1` if a merge lost any journal line, entity/rule ID or index
   row recorded by a parent (default parents of `--head`; aliases count as kept).
   Reads git objects directly; used by the criterion's CI on pull requests.
@@ -2620,7 +2648,9 @@ refreshed by `push`) runs on `pull_request_target` with read-only permissions:
 checks the base out as `gate/`, verifies `gate/bin/catalyst.pyz` against
 `bin/catalyst.pyz.sha256`, checks the PR merge result out as `change/` (data only)
 and runs `python3 gate/bin/catalyst.pyz --working-copy . check` and
-`... criterion integrity`. Job name `catalyst`. Merge-safe storage:
+`... criterion integrity`. After a merge it also runs `criterion combined`, whose
+findings are warnings and never fail the run (0.141.0). Job name `catalyst`.
+Merge-safe storage:
 `.gitattributes` marks journal shards and generated indexes `merge=union`
 (`rules/rules.md` is hand-maintained and conflicts normally); a host's merge button
 ignores `union`, so re-run `push` to rebase.
@@ -3215,8 +3245,8 @@ Every command and its options, from the CLI itself; sections 3–10 describe eac
 | `catalyst open` | make the project ready on this machine (join, runtime) and say where it stands | `--agent`, `--fetch`, `--json` |
 | `catalyst share info` | the driver, where the shared copy is, what it can do | `--json` |
 | `catalyst share status` | this criterion against its shared copy | `--fetch`, `--json` |
-| `catalyst share pull` | bring in what the shared copy has (refuses with unpublished work) | — |
-| `catalyst share push` | publish this criterion's changes (git: a topic branch and a pull request) | `--as`, `--json`, `--message`, `--no-pr`, `--yes` |
+| `catalyst share pull` | bring in what the shared copy has (refuses with unpublished work) | `--dispute`, `--take-shared` |
+| `catalyst share push` | publish this criterion's changes (git: a topic branch and a pull request) | `--as`, `--dispute`, `--json`, `--message`, `--no-pr`, `--take-shared`, `--yes` |
 | `catalyst share create <url>` | publish a local-only criterion for the first time (git, or a server) | `--as`, `--branch`, `--driver`, `--protect`, `--yes` |
 | `catalyst share join <url>` | bring a shared criterion to this machine (a project with catalyst.toml) | — |
 | `catalyst share login <url>` | keep this user's token for a catalyst serve server (in catalyst's home) | `--token` |
@@ -3228,8 +3258,9 @@ Every command and its options, from the CLI itself; sections 3–10 describe eac
 | `catalyst criterion status` | the working copy against the shared branch | `--fetch` |
 | `catalyst criterion create <url>` | version the working copy for sharing; with a URL, publish it as the .criterion submodule | `--branch`, `--yes` |
 | `catalyst criterion join` | check out a shared deployment in a clone of the product | `--url` |
-| `catalyst criterion push` | commit, rebase, check, push a topic branch, open a pull request | `--as`, `--message`, `--no-pr`, `--url`, `--yes` |
+| `catalyst criterion push` | commit, rebase, check, push a topic branch, open a pull request | `--as`, `--dispute`, `--message`, `--no-pr`, `--take-shared`, `--url`, `--yes` |
 | `catalyst criterion sync` | fast-forward to the shared branch (refuses with local work) | `--url`, `--yes` |
+| `catalyst criterion combined` | what pull requests merged one after the other made wrong together | `--as`, `--json`, `--open`, `--since` |
 | `catalyst criterion integrity` | fail if a merge lost any ID, index row or journal line | `--head`, `--parent` |
 | `catalyst criterion protect` | branch protection for the shared branch (GitHub) | `--yes` |
 | `catalyst identity configure` | point the deployment at catalyst-users (writes IAM/identity.json) | `--as`, `--catalyst-client`, `--client`, `--intent`, `--issuer`, `--link`, `--provider` |
