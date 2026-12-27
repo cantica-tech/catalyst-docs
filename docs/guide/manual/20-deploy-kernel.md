@@ -882,7 +882,7 @@ What it does:
 - pushes the branch and the pins;
 - with `--protect`, applies GitHub branch protection: PRs required, `catalyst` check required (strict), no force-push or deletion. This needs `gh` with admin rights (`catalyst criterion protect` alone asks first since 0.120.0: exit `3` without `--yes`);
 - signs its journal entries as the verified identity, after checking its `share` grant (since 0.120.0, BUG-000049; before, the git driver signed as the users file's first person, else the fixed actor `catalyst`);
-- writes the criterion's URL and branch into the project's `catalyst.toml` (`[criterion]` `url` and `branch`; `catalyst_repo_url` and `criterion_branch` in a flat file). This is **staged, not committed**; commit it with the owner's yes (`git commit -m "chore: share the criterion"`).
+- writes the criterion's URL and branch into the project's `catalyst.toml` (`[criterion]` `url` and `branch`). This is **staged, not committed**; commit it with the owner's yes (`git commit -m "chore: share the criterion"`).
 
 The first publication, with the assent gate:
 
@@ -1115,7 +1115,8 @@ catalyst check
 
   Run `migrate --apply` once on every criterion installed before 0.140.0: until then, `check` misses a hand edit to
   the files that install did not journal. `catalyst.toml` stayed flat; `migrate --apply --sections` then wrote it in
-  sections, not committed, and `check` passed.
+  sections, not committed, and `check` passed. Since 0.141.0 the `sections` step is `auto`: a plain `migrate --apply`
+  takes it, and no other command works until it has.
 - **Judgment and finishing steps (SYNCHRONIZE.md):**
   - one user confirmation before starting;
   - each migration's judgment steps (`catalyst migrate` lists them; for example 0.130.0 "upgrade the modules, provision the roles again (`catalyst role document`), give each person a kernel role", 0.126.0 "hand-made changes and single-user mode", 0.116.0 "choose the landing policy", 0.106.0 "point at catalyst-users, provision roles");
@@ -1183,10 +1184,9 @@ Optional. It adds trace checking to the product repository.
     CATALYST_HOME: ${{ runner.temp }}/catalyst
   run: |
     read -r name url branch < <(python3 -c 'import tomllib
-    d = tomllib.load(open("catalyst.toml", "rb"))  # in sections, or flat
-    p, c = d.get("project", {}), d.get("criterion", {})
-    name, url = p.get("name") or d["project_name"], c.get("url") or d["catalyst_repo_url"]
-    print(name, url, c.get("branch") or d.get("criterion_branch") or "criterion")')
+    d = tomllib.load(open("catalyst.toml", "rb"))
+    c = d["criterion"]
+    print(d["project"]["name"], c["url"], c.get("branch") or "criterion")')
     git clone -q -b "$branch" "$url" "$CATALYST_HOME/projects/$name/criterion"
     python3 "$CATALYST_HOME/projects/$name/criterion/bin/catalyst.pyz" trace "$range"
 ```

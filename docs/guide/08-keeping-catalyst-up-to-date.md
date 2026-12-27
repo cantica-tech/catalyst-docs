@@ -62,9 +62,13 @@ version. Each such release ships a **migration**, a short document saying what c
 **Upgrading to 0.140.0: run `catalyst migrate --apply` once.** From that release, an install records every file it
 writes in the journal, so `catalyst check` reports a hand edit to any of them. An older install recorded only a few.
 Its first `migrate --apply` records the others as they are now, and lists for a person any file that was changed or
-added by hand. It leaves `catalyst.toml` as it is: writing that file in sections is a separate choice
-(`catalyst migrate --apply --sections`), for when every tool that opens the project can read it. For Catalyst Studio,
-that is 0.97.0 or later.
+added by hand.
+
+**Upgrading to 0.141.0: `catalyst.toml` must be in sections.** Before 0.140.0 the file was a flat list
+(`project_name = "shop"`). From 0.141.0 that layout is no longer read: any command stops and names the one that converts
+the file. After the sync, run `catalyst migrate --apply`, check the change with `git diff`, and commit it. First update
+the other tools that open the project: Catalyst Studio 0.97.0, catalyst-kb-engine 0.19.0 and catalyst-mcp 0.6.0, or
+later. A project you have not synced yet keeps working on its own, older catalyst.
 
 A migration is never run twice. Each module keeps its own in `migrations/migrations.md`, with the kernel versions it
 moves between; one that names its module release (software-engineering 5.0.0's, for example, which turns each

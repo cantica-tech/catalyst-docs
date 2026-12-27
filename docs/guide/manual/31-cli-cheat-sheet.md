@@ -286,7 +286,7 @@ commit hook writes catalyst's signals into the message (`Catalyst-Note: -1` alwa
 | check that the module trees are untouched | `catalyst module verify` |
 | audit a module checkout's role ownership (its own roles only; since 0.130.0) | `catalyst module audit ../catalyst-<id>` |
 | take the mechanical migration steps (layout, templates, `.criterion/` paths) | `catalyst migrate --apply --kernel <…>` (`--template all` adds the module's new templates) |
-| write a flat `catalyst.toml` in sections, once every tool that opens the project reads them (since 0.140.0) | `catalyst migrate --apply --sections` (journaled, not committed) |
+| convert a flat `catalyst.toml`, which no other command reads since 0.141.0 | `catalyst migrate --apply` (journaled, not committed; in 0.140.0, add `--sections`) |
 | record, once, the files an install by 0.139.0 or older did not journal, so that `check` reports a hand edit to them | `catalyst migrate --apply` (its `journal` step; files changed or added by hand are listed for a person) |
 | refuse a module's new template for good | `catalyst migrate --decline <prefix>` |
 | keep a line naming `.criterion` as written (a quoted example) | `catalyst migrate --keep <file>:<line>` (the file relative to the criterion; without `:<line>`, every such line of it) |
@@ -373,7 +373,7 @@ exits `3`.
 
 | Option | What it does |
 |---|---|
-| `--name <name>` | The project's name: `[project]` `name` in `catalyst.toml` (`project_name` in a flat one), and the criterion's folder. |
+| `--name <name>` | The project's name: `[project]` `name` in `catalyst.toml`, and the criterion's folder. |
 | `--module <id>` | The process module to install (e.g. `software-engineering`, `knowledge-base`). Without it, `init` lists the modules it finds. |
 | `--no-module` | Install the kernel only (`catalyst module install` adds a module later). Give exactly one of `--module`/`--no-module`. |
 | `--module-dir <dir>` | Where the module is, when it is not checked out beside the project or catalyst as `catalyst-<id>`. |
