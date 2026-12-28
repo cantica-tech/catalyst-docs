@@ -223,6 +223,8 @@ Since kernel 0.126.0 (fw-IDENTITY-000016).
 | set how changes land (pull requests, review, merge) | `catalyst landing init --policy standard` |
 | see the landing policy in force | `catalyst landing show` |
 | see which role decides each part of an entity | `catalyst merge table REQ` |
+| let the roles decide their parts, in this criterion | `catalyst merge on` |
+| stop that | `catalyst merge off` |
 | see what that would have decided where two people's work met | `catalyst merge report --since 2027-01-01` |
 
 ### Share the criterion with others
@@ -949,6 +951,8 @@ criterion replaces one in `IAM/merge.json`. The table is declared and checked; i
 | Subcommand | What it does |
 |---|---|
 | `merge table [<TYPE>] [--json]` | Read-only: which role decides and writes each part, where each line is from, and which roles cannot edit by themselves. Without a type: every type that has lines. |
+| `merge on [--yes] [--as] [--intent] [--json]` | An admin agrees to the table as it is now, journaled. Without `--yes` it shows the lines that would decide and exits `3`. A line that changes later waits for a new `merge on`. |
+| `merge off [--yes] [--as] [--intent] [--json]` | An admin turns the table off. The lines stay declared. |
 | `merge report [--since <date>] [--json]` | Read-only: what the merge table would have decided for each file two sides changed at once, part by part, where a person decided otherwise, and who was asked. |
 
 ### 9. Upgrades and the framework
@@ -1313,6 +1317,7 @@ These only read or only touch the user's own machine:
 | `sync plan\|apply`, `module install\|upgrade`, `migrate --apply`, `workspace upgrade` | `sync-framework` | — | — | ✓ | — | ✓ | ✓ | — |
 | `share push\|create`, `criterion push\|create` | `share` | — | — | ✓ | — | ✓ | ✓⁴ | — |
 | `landing init` | `share`, and an admin | — | — | — | — | ✓ | ✓ | — |
+| `merge on`, `merge off` | an admin | — | — | — | — | ✓ | ✓ | — |
 | `gate --decline` | no grant (not a §4 command); only the artifact's owner (Assignee, else signer) | owner | owner | owner | owner | owner | ✓ | owner |
 | `gate --protect` | no grant; the provider decides who may protect the branch | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | `identity configure` | no grant (not a §4 command): any verified signer⁵ | ✓ | ✓ | ✓ | ✓ | ✓ | — | ✓ |
