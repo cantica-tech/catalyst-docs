@@ -64,6 +64,10 @@ Added on 2026-12-27 for kernel **0.141.0**, and only this: concurrent work merge
 part by part, and what is wrong only together opens a case (REQ-000146): §9.16,
 §10.4 and §10.5, with the new `criterion combined`.
 
+Added on 2026-12-29 for kernel **0.142.0**, and only this: an admin turns the merge
+table on, and roles then decide who changes a part (REQ-000149): §9.16 and
+§10.4, with `merge on`, `merge off` and `--propose`.
+
 **Conventions used here.**
 
 - `$CATALYST_HOME` is catalyst's home on a machine; it defaults to `$HOME/.catalyst`.
@@ -2311,14 +2315,16 @@ stateDiagram-v2
     Abandoned --> [*]
 ```
 
-### 9.16 `catalyst merge table` / `catalyst merge report`
+### 9.16 `catalyst merge table` / `merge on` / `merge off` / `merge report`
 
 ```text
+catalyst [...] merge on|off [--yes] [--as <admin>] [--intent <why>] [--json]
 catalyst [...] merge table [<TYPE>] [--json]
 catalyst [...] merge report [--since <date>] [--json]
 ```
 
-Since 0.139.0 (ADR-000053, REQ-000145). Both only read. The merge table says
+Since 0.139.0 (ADR-000053, REQ-000145); `merge on` and `merge off` since 0.142.0
+(REQ-000149). `table` and `report` only read. The merge table says
 which role **decides** each part of an entity (its title, a field, a `##`
 section) and which may **write** it. A module declares the lines of its own
 types in `module.yaml` `merge`; a criterion replaces or adds one in
@@ -2335,8 +2341,8 @@ types in `module.yaml` `merge`; a criterion replaces or adds one in
 ```
 
 - `merge table`: the lines in force and where each is from (kernel, module or
-  criterion). It names the roles that cannot edit an entity by themselves: a
-  line grants no command.
+  criterion), and whether the table is on. It names the roles that hold no
+  `create` grant: they change an entity only where a line in force names them.
 - `merge report`: for each file two sides changed at once, what the table would
   have decided, part by part, then where a person decided otherwise and the
   parts no line covers. It reads what the journal has recorded since 0.139.0
@@ -2346,8 +2352,30 @@ Since 0.141.0 the report also says who was asked about a part both sides changed
 and whether they kept the shared version or which `RECON-` case holds both
 (`asked` with `--json`).
 
-**The table settles no merge**: a part both changed is asked about (§10.4),
-whatever the roles. `check` reports a
+**Turning it on** (since 0.142.0). Off, which is the default, the table decides
+nothing. `merge on`, an admin's, shows the lines that would decide and exits `3`
+without `--yes`; `merge off` stops it. A line that changes later, by a module's
+new version or by hand, waits for a new `merge on`, and `check` warns meanwhile.
+While it is on, `edit`, `link`, `unlink`, `rename` and `restore` ask it about
+anyone but an admin:
+
+| Your roles, on the part you change | What happens |
+|---|---|
+| One decides it | The change is made; the journal records the role (`decided_as`) |
+| One writes it | It becomes a proposal, whatever your reconciliation level |
+| None, and the entity is yours | It becomes a proposal |
+| None, and it is not yours | Refused, naming who decides; `propose` still offers it |
+| No line in force covers the part | As with the table off |
+
+- The first two need no `create` grant, on that part only. `restore` keeps its own.
+- A change that touches several parts has the strictest outcome.
+- A proposal is decided by whoever decides **every** part it changes, or by an
+  admin. They need no other grant or level, and a `full` level alone no longer
+  decides such a part. Nobody accepts their own. `inbox` lists yours first.
+- What was changed by hand is checked when it is published (§10.4).
+
+**The table settles no merge**, on or off: when two people who may both change a
+part do so at once, the second is asked (§10.4). `check` reports a
 malformed line, or one naming an unknown type, field or role, as a
 `merge table:` error. Schemas: `spec/merge-table.schema.json`,
 `spec/merge-report.schema.json`.
@@ -2502,7 +2530,7 @@ the union; the first module's invariants sit at the criterion root
 catalyst [...] share info [--json]
 catalyst [...] share status [--fetch] [--json]
 catalyst [...] share pull [--take-shared <code>] [--dispute <code>]
-catalyst [...] share push -m <message> [--as] [--no-pr] [--take-shared <code>] [--dispute <code>] [--yes] [--json]
+catalyst [...] share push -m <message> [--as] [--no-pr] [--take-shared <code>] [--dispute <code>] [--propose] [--yes] [--json]
 catalyst [...] share create <url> [--driver git|serve] [--branch criterion] [--protect] [--as] [--yes]
 catalyst [--project <dir>] share join [<url>]
 catalyst share login <server-url> [--token <t>]
@@ -2537,6 +2565,18 @@ people wrote on both sides merges by part since 0.141.0:
 - Work that is fine alone and wrong together lands, and a `RECON-` case names both
   changes (`together` with `share push --json`). An error is refused by the check
   instead; a server, which has accepted the push by then, opens the case for it too.
+
+Where the merge table is on (since 0.142.0, §9.16), a push also looks at what was
+changed by hand:
+
+- A part others decide, or a `Status` that neither `status set` nor an accepted
+  proposal moved, is asked about: nothing is published, exit `3`. With `--propose`
+  it becomes a proposal for whoever decides it, and the rest is published
+  (`proposed` with `share push --json`).
+- The preview names what a role of yours decides.
+- A change to `IAM/merge.json` by anyone but an admin is refused.
+- A server checks again, and refuses what the client did not settle. Through git
+  alone the check is advice: who may push to the repository can go around it.
 
 A `share push` with the git driver, from the agent's first call to the pull request:
 
@@ -3246,7 +3286,7 @@ Every command and its options, from the CLI itself; sections 3–10 describe eac
 | `catalyst share info` | the driver, where the shared copy is, what it can do | `--json` |
 | `catalyst share status` | this criterion against its shared copy | `--fetch`, `--json` |
 | `catalyst share pull` | bring in what the shared copy has (refuses with unpublished work) | `--dispute`, `--take-shared` |
-| `catalyst share push` | publish this criterion's changes (git: a topic branch and a pull request) | `--as`, `--dispute`, `--json`, `--message`, `--no-pr`, `--take-shared`, `--yes` |
+| `catalyst share push` | publish this criterion's changes (git: a topic branch and a pull request) | `--as`, `--dispute`, `--json`, `--message`, `--no-pr`, `--propose`, `--take-shared`, `--yes` |
 | `catalyst share create <url>` | publish a local-only criterion for the first time (git, or a server) | `--as`, `--branch`, `--driver`, `--protect`, `--yes` |
 | `catalyst share join <url>` | bring a shared criterion to this machine (a project with catalyst.toml) | — |
 | `catalyst share login <url>` | keep this user's token for a catalyst serve server (in catalyst's home) | `--token` |
@@ -3258,7 +3298,7 @@ Every command and its options, from the CLI itself; sections 3–10 describe eac
 | `catalyst criterion status` | the working copy against the shared branch | `--fetch` |
 | `catalyst criterion create <url>` | version the working copy for sharing; with a URL, publish it as the .criterion submodule | `--branch`, `--yes` |
 | `catalyst criterion join` | check out a shared deployment in a clone of the product | `--url` |
-| `catalyst criterion push` | commit, rebase, check, push a topic branch, open a pull request | `--as`, `--dispute`, `--message`, `--no-pr`, `--take-shared`, `--url`, `--yes` |
+| `catalyst criterion push` | commit, rebase, check, push a topic branch, open a pull request | `--as`, `--dispute`, `--message`, `--no-pr`, `--propose`, `--take-shared`, `--url`, `--yes` |
 | `catalyst criterion sync` | fast-forward to the shared branch (refuses with local work) | `--url`, `--yes` |
 | `catalyst criterion combined` | what pull requests merged one after the other made wrong together | `--as`, `--json`, `--open`, `--since` |
 | `catalyst criterion integrity` | fail if a merge lost any ID, index row or journal line | `--head`, `--parent` |
@@ -3697,6 +3737,7 @@ Every argument and option, with its default and choices.
 |  | `--as` `AS_USER` | you, as logged in: names only the verified identity, never another person (fw-IDENTITY-000002) |
 |  | `--no-pr` | git: push the branch without opening a pull request |
 |  | `--yes` | the user agreed to publish what the preview shows (INV-4) |
+|  | `--propose` | the user agreed: what others decide of the changes becomes proposals for them, and the rest is published |
 |  | `--json` | machine-readable output (JSON on stdout) |
 | `catalyst share create` | `<url>` | the criterion repository (empty, or holding this history), or a server's URL |
 |  | `--driver` `DRIVER` | git (default) or a catalyst serve server (one of `git`, `serve`; default `git`) |
@@ -3743,6 +3784,7 @@ Every argument and option, with its default and choices.
 |  | `--no-pr` | push the branch without opening a pull request |
 |  | `--url` `URL` | the criterion repository, when the deployment is still local only |
 |  | `--yes` | the user agreed to publish what the preview shows (INV-4) |
+|  | `--propose` | the user agreed: what others decide of the changes becomes proposals for them, and the rest is published |
 | `catalyst criterion sync` | `--url` `URL` | the criterion repository, when the deployment is still local only |
 |  | `--yes` | with --url: the user agreed to publish (INV-4) |
 | `catalyst criterion integrity` | `--head` `HEAD` | the merge commit to check (default `HEAD`) |

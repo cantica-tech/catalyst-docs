@@ -909,11 +909,12 @@ reconciliation level, and since 0.139.0 no grant.
 
 #### `catalyst reconcile <case> <verb>` ✅
 
-Decides a reconciliation case, gated by the signer's reconciliation level (`full`, `propose`, `none`).
+Decides a reconciliation case, gated by the signer's reconciliation level (`full`, `propose`, `none`). Where the merge
+table is on, whoever decides every part a proposal changes decides it instead, whatever their level.
 
 | Verb | What it does |
 |---|---|
-| `accept` | Applies the proposal (refused if the entity moved since, or for its own author: law L4). |
+| `accept` | Applies the proposal (refused if a part it changes moved since, or for its own author: law L4). |
 | `accept-with-edits --from <file>` | Applies the acceptor's version instead. |
 | `reject` | Writes nothing; the case closes rejected. |
 | `propose --text <t>` / `--from <file>` | Revises the proposal (a new Revisions row, or content against the entity as it is now). |
@@ -946,7 +947,8 @@ pull request carries, who reviews it, and how it merges.
 #### `catalyst merge` 🔧
 
 How the work of several roles on one entity is to merge. A module declares its lines in `module.yaml` `merge`; a
-criterion replaces one in `IAM/merge.json`. The table is declared and checked; it settles no merge yet.
+criterion replaces one in `IAM/merge.json`. Off, it decides nothing. Once an admin turns it on (since 0.142.0), who
+decides a part changes it, who writes it proposes, and anyone else's change waits. It settles no merge.
 
 | Subcommand | What it does |
 |---|---|
@@ -1058,7 +1060,7 @@ The criterion's sharing, whatever the driver. `catalyst.toml` may say `share = "
 | `share info [--json]` | The driver, where the shared copy is, the shared branch, and what the driver can do. |
 | `share status [--fetch] [--json]` | Unpublished local changes, and how far ahead or behind the shared copy this criterion is. |
 | `share pull` | Brings in what the shared copy has. On git it refuses while local work is unpublished. On serve it merges what both sides changed part by part; a part both changed is asked about, nothing written (exit `3`): `--take-shared <code>` or `--dispute <code>`. |
-| `share push -m <msg>` | Publishes: on git, a topic branch and a pull request (or straight to the shared branch when `IAM/landing.json` says `pull_requests: false`); on serve, the changed files. Without `--yes`, previews and exits `3`. A part both sides changed is asked about (exit `3` again): `--take-shared <code>` keeps the shared version, `--dispute <code>` opens a `RECON-` case holding both. Also `--no-pr`, `--as`, `--json`. |
+| `share push -m <msg>` | Publishes: on git, a topic branch and a pull request (or straight to the shared branch when `IAM/landing.json` says `pull_requests: false`); on serve, the changed files. Without `--yes`, previews and exits `3`. A part both sides changed is asked about (exit `3` again): `--take-shared <code>` keeps the shared version, `--dispute <code>` opens a `RECON-` case holding both. Where the merge table is on, what others decide is asked about too: `--propose` makes it proposals for them and publishes the rest. Also `--no-pr`, `--as`, `--json`. |
 | `share create <url>` | Publishes a local-only criterion for the first time. `--driver git\|serve`, `--branch` (default `criterion`), `--protect` (require pull requests and the check, on GitHub), `--as`, `--yes`. `catalyst.toml` records it, staged, not committed. |
 | `share join [<url>]` | Brings a shared criterion to this machine (`catalyst open` does it too). |
 | `share login <url> [--token <t>]` | Keeps this user's token for a catalyst serve server (read from stdin without `--token`). |
@@ -1073,7 +1075,7 @@ which `CLI.md` keeps "for one minor".
 | `criterion status [--fetch]` | Mode (`home`, `submodule`, `local`), remote, branches, uncommitted count, ahead/behind. Always exits `0`. | `share status` |
 | `criterion create [<url>] [--branch] [--yes]` | Versions the working copy and pushes it; legacy: makes it a `.criterion` submodule. | `share create` |
 | `criterion join [--url]` | Clones the criterion into the home store (legacy: inits the submodule). | `share join`, `open` |
-| `criterion push -m <msg> [--as] [--no-pr] [--url] [--take-shared <code>] [--dispute <code>] [--yes]` | Commit, topic branch, rebase (merged part by part), regenerate the indexes, check, integrity, push, pull request. | `share push` |
+| `criterion push -m <msg> [--as] [--no-pr] [--url] [--take-shared <code>] [--dispute <code>] [--propose] [--yes]` | Commit, topic branch, rebase (merged part by part), regenerate the indexes, check, integrity, push, pull request. | `share push` |
 | `criterion sync [--url] [--yes]` | Fast-forwards to the shared branch; refuses with local work. | `share pull` |
 | `criterion combined [--since <rev>] [--open] [--as] [--json]` | Finds what two pull requests, open at the same time and merged one after the other, made wrong together. `--open` opens a `RECON-` case for each. `share pull` tells you the same, and whoever landed second opens the case with their next push. | keep |
 | `criterion integrity [--head <rev>] [--parent <rev>…]` ⚙️ | Fails if a merge lost any journal line, ID or index row. The criterion's CI runs it, and so does `check` on a merge HEAD. | keep (see Part 3) |
@@ -1301,14 +1303,14 @@ These only read or only touch the user's own machine:
 | `new BUG\|REQ\|TEST\|FEAT\|STEP\|ADR` | the module's command (`create-bug`, …) or `create` | ✓ | ✓ | — | — | ✓ | ✓ | PO, TL, Dev, QA, each for its own `create-*` |
 | `new KB\|KBUILD` | `kb-setup` / `kb-build` only (`created_by_exclusive`) | — | — | — | — | ✓ | ✓ | Knowledge Curator |
 | `rename`, `link`, `unlink`, `repair derived`, `id next`, `id next-rule` | `create` | ✓ | ✓ | — | — | ✓ | ✓ | — |
-| `edit` | `create`; a non-admin edits only their own entities, and a linked one becomes a proposal | ✓ | ✓ | — | — | ✓ | ✓ | — |
+| `edit` | `create`; a non-admin edits only their own entities, and a linked one becomes a proposal⁸ | ✓ | ✓ | — | — | ✓ | ✓ | — |
 | `status set` | `status`, plus the gates and any governing workflow's role | ✓ | ✓ | ✓ | — | ✓ | ✓ | — |
 | `approve` | `status`, plus the gate's role; never the version's author | ✓¹ | ✓¹ | ✓¹ | — | ✓¹ | ✓ | — |
 | `restore` | `journal-restore` (an alias of `journal`) | ✓ | ✓ | ✓ | — | ✓ | ✓ | — |
 | `journal append` | the grant of its `--command` | ² | ² | ² | — | ✓ | ✓ | ² |
 | `journal adopt`, `journal redact` | `journal` | ✓ | ✓ | ✓ | — | ✓ | ✓ | — |
 | `propose` | none since 0.139.0; level `propose` or `full` | ✓³ | ✓ | ✓ | — | ✓ | ✓ | ✓³ |
-| `reconcile <case> accept\|accept-with-edits\|reject`, and `close` of any other case | `reconcile`, and level `full`; never accepted by the proposal's author | — | ✓ | ✓ | — | ✓ | ✓ | — |
+| `reconcile <case> accept\|accept-with-edits\|reject`, and `close` of any other case | `reconcile`, and level `full`; never accepted by the proposal's author⁸ | — | ✓ | ✓ | — | ✓ | ✓ | — |
 | `reconcile <case> propose`, and `close` of your own open proposal | none since 0.139.0; level `propose` or `full` | ✓³ | ✓ | ✓ | — | ✓ | ✓ | ✓³ |
 | `freeze`, `unfreeze` | `freeze` | — | ✓ | — | — | ✓ | ✓ | — |
 | `definition migrate` | `migrate-definition` | — | ✓ | — | — | ✓ | ✓ | — |
@@ -1342,6 +1344,9 @@ These only read or only touch the user's own machine:
 5. Refused in a single-user criterion, where `identity multi` replaces it.
 6. On a single-user criterion it only changes the title (duke, duchess, jōshi).
 7. A holder of the rule grant is stopped by a break until they settle it or acknowledge it (`Catalyst-Ack:`).
+8. Where an admin turned the merge table on (since 0.142.0), on the parts its lines cover: `edit`, `link`, `unlink` and
+   `rename` need no grant from a role that decides or writes the part, on anyone's entity. A proposal is decided by
+   whoever decides every part it changes, or by an admin; a `full` level alone no longer does.
 
 #### Slash commands with no CLI verb of their own
 

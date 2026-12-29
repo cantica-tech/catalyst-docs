@@ -1015,6 +1015,12 @@ flowchart TD
 
   `check` and `module audit` report a malformed line, or one naming an unknown type, field or role. **The table settles no merge**: `catalyst merge report` replays the journal and says what it would have decided. Since 0.141.0 it also says who was asked about a part, and which case holds both versions.
 
+  **It decides who changes a part once an admin turns it on** (since 0.142.0, `catalyst merge on`, REQ-000149; off by default):
+  - The lines agreed to are kept in `IAM/merge.json` (`in_force`). A line that changes later decides nothing until an admin agrees again.
+  - Who decides a part changes it, and who writes it proposes, both without the `create` grant. Anyone else's change to it waits as a proposal, or is refused.
+  - A proposal is decided by whoever decides every part it changes, or by an admin (`proposals.py`). A `full` level alone no longer decides such a part.
+  - What was changed by hand is checked when it is published (`by_hand.py`); a server checks again. Through git alone the check is advice.
+
 - **Product CI** may clone the criterion into a temporary `CATALYST_HOME` and run `catalyst.pyz trace <range>` (`CLI.md`). A private criterion needs a deploy key or token.
 - **Landing policy** (`IAM/landing.json`, kernel `standard` when absent; `catalyst landing init --policy standard|open|reviewed|host`) decides grouping, review and merge for changes landing through a server.
 - **Repository providers and pull-request gates** (since 0.126.0, design 35, fw-STRUCTURE-000030, 000031). GitHub, GitLab and Forgejo are reached through one interface (`scripts/catalyst/providers/`), plain git without one. Since 0.132.0 `catalyst init` proposes the product's and the criterion's providers (`--provider`, `--criterion-provider`, `--*-api` for a self-hosted server; default `origin`'s public host, else the machine profile's choice from `catalyst setup`, else plain git) and three gates, each `on` unless turned off:

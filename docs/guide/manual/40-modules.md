@@ -946,7 +946,8 @@ names:
 Since 5.2.0 the module also declares its **merge table** (`merge` in `module.yaml`, kernel 0.139.0,
 ADR-000053): which of these roles decides each part of a `REQ`, and which may write it. The Product Owner decides the
 title, `Feature` and Summary; the Tech Lead `Targets`, `Domain` and the design plan; QA the test plan; the Scrum
-Master the `Assignee`; an admin every other part. It settles no merge yet: `catalyst merge table REQ` shows it.
+Master the `Assignee`; an admin every other part. `catalyst merge table REQ` shows it. It decides nothing until an admin
+of the criterion turns it on (`catalyst merge on`, since kernel 0.142.0); it never settles a merge.
 
 Grants are `cmd:<command>`; since kernel 0.93.0 every writing verb checks them. `catalyst role document` composes the
 kernel's roles and the module's for the provider (`catalyst-users roles provision`); the module's `Roles` CI
