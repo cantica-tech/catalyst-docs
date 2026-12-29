@@ -85,7 +85,7 @@ Two production modules exist, listed in `cantica-tech/catalyst:framework/modules
 | Id | Repository | Default branch | Version | Kernel range |
 |---|---|---|---|---|
 | `software-engineering` | `cantica-tech/catalyst-software-engineering` | `main` | 5.2.1 (2026-12-29) | `>=0.139.0` |
-| `knowledge-base` | `cantica-tech/catalyst-knowledge-base` | `development` (since 2026-11-01; the catalogue lists `main`) | 0.9.0 (2026-12-10) | `>=0.130.0` |
+| `knowledge-base` | `cantica-tech/catalyst-knowledge-base` | `development` (since 2026-11-01; the catalogue lists `main`) | 0.11.0 (2026-12-16) | `>=0.130.0` |
 
 `cantica-tech/catalyst:framework/modules/sample-process/` is an in-repo sample (format 3, grounding type `policy`,
 types `POLICY` and `TASK`, namespace `SP`) used by CI to prove the kernel knows no module; it is not catalogued and is
@@ -1540,7 +1540,7 @@ Setting: product `helpdesk` governed by SE; the team adds KBM beside it to build
 wiki. Curator `ben` holds Knowledge Curator in catalyst-users. IDs illustrative.
 
 1. **Install KBM** (assent required): from the project root,
-   `catalyst module install git@github.com:cantica-tech/catalyst-knowledge-base.git@0.9.0 --kernel <framework/kernel of the deployed kernel release>`.
+   `catalyst module install git@github.com:cantica-tech/catalyst-knowledge-base.git@0.11.0 --kernel <framework/kernel of the deployed kernel release>`.
    Creates `knowledge-bases/`, `kb-sources/`, `kb-builds/`, `modules/knowledge-base/`, recomposes the catalogue and
    handbook, adds `kb-*` tasks; `catalyst module list` shows both modules.
 2. **Rule**: `catalyst id next-rule sup KNOWLEDGE` → `sup-KNOWLEDGE-000001-Xy12Ab34` "Support answers are drawn from
@@ -1764,7 +1764,7 @@ flowchart TD
 cantica-tech/cantica-tech:catalyst/modules/
   README.md
   software-engineering/v1.0.0 … v5.2.1/{manifest.json, software-engineering-v<ver>.zip}
-  knowledge-base/v0.2.0 … v0.9.0/{manifest.json, knowledge-base-v<ver>.zip}   (v0.4.x not published)
+  knowledge-base/v0.2.0 … v0.11.0/{manifest.json, knowledge-base-v<ver>.zip}   (v0.4.x not published)
 ```
 
 Consumers: `catalyst module install <zip>`; `catalyst sync apply --module <zip>`; catalyst-ui's VS Code extension
