@@ -1756,7 +1756,7 @@ flowchart TD
 - **A server provider**: `deploy bundle` and `deploy/` (0.12.0) give the production shape (Keycloak on Postgres,
   https behind a reverse proxy); criteria stay shared through git, a `catalyst serve` server is not part of it.
 - **Replacing Keycloak** is under investigation in a separate, unpublished repository, `catalyst-user-management`
-  (not a catalyst deployment): a transparent Caddy compatibility gateway in front of the same Keycloak, tested in a
+  (a catalyst deployment since 2026-12; its 0.1.0 is of 2026-12-26): a transparent Caddy compatibility gateway in front of the same Keycloak, tested in a
   disposable sandbox only — "a tested development slice, not a production cutover"; its plans cover the feature
   inventory, the wire contract to preserve, migration and security.
 - **User groups on the server** wait for user groups themselves (catalyst design 30; `docs/membership.md`).
