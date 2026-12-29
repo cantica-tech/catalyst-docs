@@ -184,7 +184,7 @@ flowchart LR
 |---|---|---|
 | `cantica-tech/catalyst` | public | Kernel sources, CLI sources, docs, ADRs, release scripts. Branches `development` → `main` → `release`; tags `X.Y.Z` (older tags `vX.Y.Z`). |
 | `cantica-tech/cantica-tech` | public | **Distribution repository**: released kernel zips, module zips, VS Code `.vsix`, an example project. Branch `main` only. |
-| `cantica-tech/catalyst-software-engineering` | public | Process module `software-engineering` (5.2.0 on 2026-12-26, `kernel_version >=0.139.0`). Tags on `main` (no `release` branch); no release zip in the repository since 3.5.0. |
+| `cantica-tech/catalyst-software-engineering` | public | Process module `software-engineering` (5.2.1 on 2026-12-29, `kernel_version >=0.139.0`). Tags on `main` (no `release` branch); no release zip in the repository since 3.5.0. |
 | `cantica-tech/catalyst-knowledge-base` | public | Process module `knowledge-base` (KBM, 0.9.0, `kernel_version >=0.130.0`). It is also a CI fixture of the kernel (tag `0.6.1` in `tests.yml`). |
 | `cantica-tech/catalyst-users` | public | Identity facade (Keycloak). Its stdlib core is **vendored** into the kernel under `scripts/catalyst/identity/` (release 0.12.0 since kernel 0.131.0, see `VERSION`). |
 | `<project>-criterion` (convention) | **private** | Each project's own criterion repository (shared branch `criterion`). |

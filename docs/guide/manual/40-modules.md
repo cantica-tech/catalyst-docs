@@ -84,7 +84,7 @@ Two production modules exist, listed in `cantica-tech/catalyst:framework/modules
 
 | Id | Repository | Default branch | Version | Kernel range |
 |---|---|---|---|---|
-| `software-engineering` | `cantica-tech/catalyst-software-engineering` | `main` | 5.2.0 (2026-12-26) | `>=0.139.0` |
+| `software-engineering` | `cantica-tech/catalyst-software-engineering` | `main` | 5.2.1 (2026-12-29) | `>=0.139.0` |
 | `knowledge-base` | `cantica-tech/catalyst-knowledge-base` | `development` (since 2026-11-01; the catalogue lists `main`) | 0.9.0 (2026-12-10) | `>=0.130.0` |
 
 `cantica-tech/catalyst:framework/modules/sample-process/` is an in-repo sample (format 3, grounding type `policy`,
@@ -912,6 +912,7 @@ The releases after 5.0.2 have no migration either:
 | 5.0.3 | 0.134.0 | a roadmap row's `Linked` may name a `BUG-`: the row is `Done` once the bug is `Closed` or `WontFix` | nothing |
 | 5.1.0 | 0.134.0 (takes effect from 0.138.0) | `BUG` declares `in_brief` and `brief_order: Severity`: `catalyst brief <file>` shows a file's past bugs, the most severe first, without `--type` | nothing |
 | 5.2.0 | 0.139.0 | the merge table for `REQ` (§3.11); a Stakeholder's reconciliation level is `propose`, no longer `none` | provision the roles again (`catalyst role document`, then `catalyst-users roles provision`) |
+| 5.2.1 | 0.139.0 | only the texts: what the merge table does once an admin turns it on (kernel 0.142.0) | nothing |
 
 ### 3.10 UI package
 
@@ -1762,7 +1763,7 @@ flowchart TD
 ```text
 cantica-tech/cantica-tech:catalyst/modules/
   README.md
-  software-engineering/v1.0.0 … v5.2.0/{manifest.json, software-engineering-v<ver>.zip}
+  software-engineering/v1.0.0 … v5.2.1/{manifest.json, software-engineering-v<ver>.zip}
   knowledge-base/v0.2.0 … v0.9.0/{manifest.json, knowledge-base-v<ver>.zip}   (v0.4.x not published)
 ```
 
