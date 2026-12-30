@@ -21,7 +21,7 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  ENGINE: "catalyst-kb-engine[vectors,openai] @ git+https://github.com/cantica-tech/catalyst-kb-engine@0.16.1"
+  ENGINE: "catalyst-kb-engine[vectors,openai] @ git+https://github.com/cantica-tech/catalyst-kb-engine@0.20.0"
   # the versions the site builds with, pinned so a run today and a run next month build the same site
   UV_VERSION: "0.13.6"
   MKDOCS_VERSION: "1.6.1"

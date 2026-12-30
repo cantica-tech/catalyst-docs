@@ -115,7 +115,7 @@ catalyst-ui/
 ├── tsconfig.base.json        # extends .standards/tsconfig.strict.json; ES2022, NodeNext, composite, declaration
 ├── eslint.config.mjs         # = .standards/eslint-standard.mjs
 ├── .prettierrc.json, .prettierignore, .markdownlint-cli2.jsonc, .yamllint.yaml, .taplo.toml, .editorconfig
-├── .standards/               # vendored copy of cantica-tech/standards (VERSION v0.1.1): eslint, tsconfig, markdownlint, yamllint, zizmor
+├── .standards/               # vendored copy of cantica-tech/standards (VERSION v0.1.3): eslint, tsconfig, markdownlint, yamllint, zizmor
 ├── .github/workflows/        # ci.yml, standards.yml, desktop.yml, retry-stalled.yml (§7.4)
 ├── scripts/release-vsix.mjs  # copies a built .vsix + manifest.json into a cantica-tech/cantica-tech checkout (§7.5)
 ├── brand/                    # README.md (icon licence record), placeholder-mark.svg, placeholder-app-icon.svg
@@ -794,7 +794,7 @@ when the Instances view has focus.
 | `catalyst.trackEntityInTree`  | `true`                                                      | Reveal the entity a detail panel shows in the tree (only while visible, no focus change)       |
 | `catalyst.iam.command`        | `catalyst-users`                                            | The catalyst-users command line                                                               |
 | `catalyst.releaseSourceUrl`   | `git@github.com:cantica-tech/catalyst.git`                  | The repository whose tags are the versions an upgrade lists |
-| `catalyst.agent`              | `""` (none)                                                 | The agent every catalyst call runs with (0.93.0)                                              |
+| `catalyst.agent`              | `""` (the first project's own)                              | The agent every catalyst call runs with; `none` for no agent (0.93.0)                                              |
 | `catalyst.rotation.logs.period`, `.maxMib`, `.keep` | `daily`, 10, 30                       | When catalyst's command logs rotate and how many archives are kept (0.95.0, kernel 0.136.0). Machine-wide: written to `$CATALYST_HOME/settings.toml` through `catalyst settings` |
 | `catalyst.rotation.journal.period`, `.maxMib` | `daily`, 10                                 | When a journal shard is closed and zipped (0.95.0, kernel 0.136.0); machine-wide too            |
 
@@ -1143,7 +1143,7 @@ sequenceDiagram
 | Workflow        | Trigger                                    | Jobs                                                                                                                                                                                                                                                                                                                                         |
 | --------------- | ------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `ci.yml` (CI)   | every `pull_request`; push to `development`, `main`, `release` (since 0.70.0) | **lint-typecheck-test** (ubuntu, Node 24): `npm ci`, `npm run lint`, `npm run format:check`, `npm run typecheck`, `npm test`. **catalyst-trace** (ubuntu, Python 3.13): clones the project's private criterion repository (branch from `catalyst.toml`) with secret `CRITERION_DEPLOY_KEY` into `$RUNNER_TEMP/catalyst/projects/<name>/criterion`, then `python3 <criterion>/bin/catalyst.pyz trace <range>` (PR base..head, push before..sha, or sha~1..sha): every commit must cite an artifact/rule ID or be `chore:`. |
-| `standards.yml` | every `pull_request`; push to `development`, `main`, `release` (since 0.70.0) | Reuses `cantica-tech/standards/.github/workflows/lint.yml@v0.1.2` (`ref: v0.1.2`, `typecheck: false`): standards drift check + linters.                                                                                                                                                                                                     |
+| `standards.yml` | every `pull_request`; push to `development`, `main`, `release` (since 0.70.0) | Reuses `cantica-tech/standards/.github/workflows/lint.yml@v0.1.3` (`ref: v0.1.3`, `typecheck: false`): standards drift check + linters.                                                                                                                                                                                                     |
 | `retry-stalled.yml` | `workflow_run` of Desktop, completed (since 0.75.0) | Reruns a Desktop run's failed jobs **once** when its first attempt ended with a macOS job that never got a runner (GitHub cancels it after 15 minutes of waiting, with no log); a real failure, or a job on another OS, is never retried (`scripts/retry-stalled.mjs` decides and says why). Runs from the default branch with the default token; never checks out the triggering run's code. |
 | `desktop.yml`   | `release: published`; `workflow_dispatch`  | Matrix macOS/Windows/Ubuntu (`timeout-minutes: 10` per job), environment `release`, Node 24, no npm cache: `npm ci`, `npx tsc --build`, `npm run build -w catalyst-studio`, `npm run bundle -w catalyst-host-electron`; downloads `catalyst.pyz` for `catalyst-version.txt` from `raw.githubusercontent.com/cantica-tech/cantica-tech/main/catalyst/kernel/v<ver>/catalyst.pyz` (checks the `#!` shebang); signing setup; `npx electron-builder --publish never`; Windows Azure Artifact Signing when `vars.AZURE_CLIENT_ID` is set; uploads to the release (`gh release upload --clobber`) or, for manual runs, as run artifacts `catalyst-studio-<os>`. |
 
@@ -1167,7 +1167,7 @@ flowchart LR
   WD["workflow_dispatch"] --> DSK
   CI --> J1["lint-typecheck-test<br/>Node 24"]
   CI --> J2["catalyst-trace<br/>criterion cloned with a deploy key"]
-  STD --> J3["standards lint.yml v0.1.2"]
+  STD --> J3["standards lint.yml v0.1.3"]
   DSK --> J4["matrix macOS, Windows, Ubuntu<br/>electron-builder"]
   J4 -->|"release run"| UP["files attached to the release"]
   J4 -->|"manual run"| ART["run artifacts catalyst-studio-os"]
@@ -1350,11 +1350,10 @@ kernel 0.142.0.
 7. **Housekeeping implied by this review** (not on any roadmap): ~~refresh the root `README.md`, the Marketplace
    README and `catalyst-modules.md`'s header~~ (done 2026-10-31); ~~`VERIFIED_KERNEL_VERSION` at 0.54.0~~ (kept level
    with the paired kernel since 0.70.0); ~~the legacy `join-criterion.ts` and onboarding's "connect existing criterion
-   repo"~~ (removed in 0.71.0); `configureCriterion` stays, titled "Set Criterion Repo" (0.72.0); still open (checked
-   2026-12-29): `.standards/VERSION` is v0.1.1 while CI runs standards v0.1.2 and the current one is v0.1.3; design `27`'s status line still reads
-   "design, not implemented" though 0.82.0–0.83.0 built it; the extension's Marketplace README describes the features
-   up to 0.73.0 and none of 0.78.0–0.86.0's (seen 2026-12-10); the description of `catalyst.rotation.logs.period` still
-   names `$CATALYST_HOME/logs/<part>/`, which kernel 0.137.0 moved to `projects/<part>/logs/`.
+   repo"~~ (removed in 0.71.0); `configureCriterion` stays, titled "Set Criterion Repo" (0.72.0); ~~`.standards/` at
+   v0.1.1; design `27`'s status line; the extension's Marketplace README, which stopped at 0.73.0's features; the
+   logs' folder in the text of `catalyst.rotation.logs.period`~~ (done 2026-12-30; the Marketplace shows the new README
+   and text from the next release on).
 8. ~~**The VS Code Marketplace** stopped at 0.66.0.~~ Done: the listing carries 0.98.1 (2026-12-29), published by
    signing in with an Entra app; a publish stays the owner's call.
 
