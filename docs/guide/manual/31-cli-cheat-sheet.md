@@ -161,6 +161,9 @@ Since kernel 0.126.0 (fw-IDENTITY-000016).
 | list them filtered | `catalyst list REQ --filter Status=open --filter "Title=*login*"` |
 | list rules, signers, roles or templates | `catalyst list rule` · `catalyst list user` · `catalyst list role` · `catalyst list template --type REQ` |
 | list everything | `catalyst list all` |
+| find artifacts by conditions (since 0.143.0) | `catalyst query BUG --where "Status not in Fixed, Closed" --where "Opened at least 2026-12-01"` |
+| find them by what they cite | `catalyst query BUG --where "Targets.domain is AUTH" --select id,title,Status` |
+| count them by a field | `catalyst query REQ --count-by Status` |
 | read one artifact or rule, its links both ways and its history | `catalyst view REQ-000030` (a short ID works when unambiguous) |
 | read several at once | `catalyst view REQ-000030 STEP-000041 br-AUTH-000003` |
 | see what went wrong in a file before changing it | `catalyst brief <file>` (`--all`; `--type BUG --order Severity` until a module declares its types) |
@@ -354,7 +357,7 @@ Domains, in the order a project meets them:
 3. [Identity and people](#3-identity-and-people): `identity`, `user`, `role`, `userid`
 4. [Checks, reports and CI gates](#4-checks-reports-and-ci-gates): `check`, `validate`, `unrecorded`, `trace`,
    `gate`, `report`, `audit`, `badge`
-5. [Reading](#5-reading): `list`, `view`, `backlog`, `graph`, `impact`, `brief`, `inbox`, `why`, `spec`
+5. [Reading](#5-reading): `list`, `query`, `view`, `backlog`, `graph`, `impact`, `brief`, `inbox`, `why`, `spec`
 6. [Writing entities](#6-writing-entities): `new`, `rename`, `edit`, `status`, `link`, `unlink`, `restore`,
    `repair`, `index`, `id`
 7. [The journal](#7-the-journal): `journal`
@@ -718,6 +721,19 @@ roles template, for display), `template`, or `all`.
 |---|---|
 | `--filter KEY=VALUE` | Keep items whose field matches, with `*` and `?` wildcards. Repeatable. |
 | `--type <family>` | With `template`: one template family. |
+
+#### `catalyst query <source>` ✅
+
+The items of one source that meet every condition (since 0.143.0). The source is an entity type (its prefix, name
+or folder), `rule`, or `gates` (what `gate --list` lists). A misspelt field, value or ID is refused, naming what is
+allowed, where `list --filter` would find nothing.
+
+| Option | What it does |
+|---|---|
+| `--where "<condition>"` | `<Field> is`, `is not`, `in`, `not in`, `at least`, `at most` a value, or `is set`, `is empty`: a gate's `when`. `<Reference field>.<field>` reads what the item cites, one link away. Repeatable: all must hold. |
+| `--select <fields>` | The fields to print, comma-separated (default: ID, status and title; a gate's kind and source). |
+| `--count-by <field>` | How many items have each value, instead of the items. Not with `--select` or `--limit`. |
+| `--limit <n>` | Only the first ones; how many there are is still said. |
 
 #### `catalyst view <id>…` ✅
 
@@ -1203,7 +1219,7 @@ Everything else is marked ✅ above: one clear job, nobody else doing it. That c
 - setup: `init`, `setup`, `open`, `where`, `runtime`, `workspace`, `agent`;
 - identity: `identity` (minus `link`);
 - checks and reports: `check`, `unrecorded`, `gate`, `monitor`, `review`, `signal`, `report`, `audit`, `badge`;
-- reading: `list`, `view`, `backlog`, `graph`, `impact`, `brief`, `inbox`, `why`;
+- reading: `list`, `query`, `view`, `backlog`, `graph`, `impact`, `brief`, `inbox`, `why`;
 - writing: `new`, `rename`, `edit`, `link`, `unlink`, `restore`, and the journal's `append`, `adopt`,
   `verify`, `show` and `redact`;
 - review: `propose`, `reconcile`, `approve`, `approvals`;
@@ -1285,7 +1301,7 @@ role adds only its own commands (the module column below says which).
 
 These only read or only touch the user's own machine:
 
-- `list`, `view`, `backlog`, `graph`, `impact`, `brief`, `inbox`, `why`, `spec`;
+- `list`, `query`, `view`, `backlog`, `graph`, `impact`, `brief`, `inbox`, `why`, `spec`;
 - `check`, `validate`, `report`, `audit`, `badge`, `unrecorded`, `trace`, `approvals`, `landing show`;
 - `journal show`, `journal verify`, `journal restore` (the side-directory snapshot), `index regen`;
 - `gate` (without `--decline` or `--protect`), `analysis status`, `analysis list`;

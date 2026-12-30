@@ -69,7 +69,9 @@ table on, and roles then decide who changes a part (REQ-000149): §9.16 and
 §10.4, with `merge on`, `merge off` and `--propose`.
 
 Added on 2026-12-30 for kernel **0.143.0**, not released yet, and only this:
-`gate --list` lists every gate of a project (REQ-000150): §5.9.
+`gate --list` lists every gate of a project (REQ-000150), §5.9, and `query` answers
+questions about its artifacts, rules and gates (REQ-000151), with the other
+read-only commands.
 
 **Conventions used here.**
 
@@ -116,7 +118,7 @@ Added on 2026-12-30 for kernel **0.143.0**, not released yet, and only this:
 7. [Commands: the journal](#7-commands-the-journal)
    - `journal append|adopt|verify|restore|show|redact|pin`
 8. [Commands: read-only views](#8-commands-read-only-views)
-   - `list`, `view`, `backlog`, `graph`, `impact`, `inbox`, `approvals`, `landing show`, `definition list`, `why`, `spec`
+   - `list`, `query`, `view`, `backlog`, `graph`, `impact`, `inbox`, `approvals`, `landing show`, `definition list`, `why`, `spec`
 9. [Commands: writing verbs and governance](#9-commands-writing-verbs-and-governance)
    - `new`, `rename`, `edit`, `status set`, `link`, `unlink`, `restore`, `repair derived`, `approve`, `landing init`, `propose`, `reconcile`, `try`, `freeze|unfreeze`, `definition migrate`, `analysis ...`
 10. [Commands: framework sync, modules, sharing and the server](#10-commands-framework-sync-modules-sharing-and-the-server)
@@ -2062,6 +2064,7 @@ meta-rule as written in the handbook (`rr-META-015`).
 | Command | Synopsis | Output |
 |---|---|---|
 | `list` | `list <type> [--filter KEY=VALUE ...] [--type <family>] [--json]` | `<type>`: an entity type (prefix, name or folder), `rule`, `user` (signers ledger + retired registry), `role` (roles template), `template` (`--type` narrows), or `all` (rules then every type). Filters use `*`/`?` wildcards. Unknown type → exit `1` naming the known ones. |
+| `query` | `query <source> [--where <condition>]... [--select <fields>] [--count-by <field>] [--limit <n>] [--json]` | Since 0.143.0 (REQ-000151). `<source>`: an entity type, `rule` or `gates`. The items that meet every condition, each written as a gate's `when` (`Status not in Fixed, Closed`); `Targets.domain is STRUCTURE` reads a field of what an item cites, one link away. `--count-by` counts them by a field's value instead. An unknown source, field, value or ID is refused (exit `1`), naming what is allowed; no match prints `(none)`, exit `0`. |
 | `view` | `view <id> [<id> ...] [--json]` | Fields, outgoing links, incoming links, journal entries; a rule adds `title`, `status`, `domain`, `text`; a proposal case adds `proposal`. Unknown → exit `1`. Since 0.120.0 (REQ-000105) several IDs are read in one process: with `--json`, one JSON array of the single views in the order given; without it, each view in turn. An ID that does not resolve fails the whole call (exit `1`, naming it) with nothing on stdout. One ID prints as before. |
 | `backlog` | `backlog [--json]` | Open items per type/status (open = not a closed state), open items missing a required link, rules no open item targets, `coverage` of active rules. |
 | `graph` | `graph [--json]` | `rules`, `domains`, `artifacts` (with `links`, `mentions`, row items), `types` (fields, states, grounding). |
@@ -3226,6 +3229,7 @@ Every command and its options, from the CLI itself; sections 3–10 describe eac
 | `catalyst journal redact <blob>` | redact journaled content: a tombstone entry, the blobs out of the pins | `--as`, `--intent`, `--json`, `--tier` |
 | `catalyst journal pin` | pin every referenced blob so git gc keeps it | `--share` |
 | `catalyst list <type>` | read-only: artifacts of a type, rules, users, roles or templates | `--filter`, `--json`, `--type` |
+| `catalyst query <source>` | read-only: the artifacts, rules or gates that meet conditions, listed or counted | `--count-by`, `--json`, `--limit`, `--select`, `--where` |
 | `catalyst view <id>` | read-only: artifacts or rules, their links both ways and their history | `--json` |
 | `catalyst backlog` | read-only: open work by type and status, missing links, idle rules | `--json` |
 | `catalyst repair derived` | every derived field (another type's back-reference) from its sources, journaled | `--as`, `--json`, `--tier` |
@@ -3454,6 +3458,12 @@ Every argument and option, with its default and choices.
 | `catalyst list` | `<type>` | an entity type (prefix, name or folder), rule, user, role, template, or all |
 |  | `--filter` `KEY=VALUE` | keep items whose KEY matches VALUE (* and ? wildcards; repeatable) |
 |  | `--type` `TEMPLATE_TYPE` | with `template`: one template family |
+|  | `--json` | machine-readable output (JSON on stdout) |
+| `catalyst query` | `<source>` | an entity type (prefix, name or folder), rule or gates |
+|  | `--where` `CONDITION` | `<Field> is\|is not\|in\|not in\|at least\|at most <value>`, `<Field> is set\|is empty`; `<Reference field>.<field>` reads what it cites (repeatable: all must hold) |
+|  | `--select` `FIELDS` | the fields to give, comma-separated (default: ID, status, title) |
+|  | `--count-by` `FIELD` | how many have each value of this field, instead of the items |
+|  | `--limit` `N` | give only the first N (how many there are is still said) |
 |  | `--json` | machine-readable output (JSON on stdout) |
 | `catalyst view` | `<id>` … | an artifact or rule ID; several print each view in turn (with --json, one JSON array) |
 |  | `--json` | machine-readable output (JSON on stdout) |
@@ -3867,6 +3877,7 @@ What each command prints with `--json`, and the JSON Schema in `spec/` that desc
 | `catalyst journal show` | `spec/history.schema.json`, `spec/journal.schema.json` |
 | `catalyst journal redact` | `spec/journal-entry.schema.json` |
 | `catalyst list` | `spec/list.schema.json` |
+| `catalyst query` | `spec/query.schema.json` |
 | `catalyst view` | `spec/view.schema.json` |
 | `catalyst backlog` | `spec/backlog.schema.json` |
 | `catalyst repair derived` | `spec/repair-derived.schema.json` |
