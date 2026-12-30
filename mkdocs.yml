@@ -49,6 +49,7 @@ validation:
 nav:
   - Home: index.md
   - Guide:
+      - Installation brochure: guide/installation-brochure.md
       - guide/01-what-catalyst-is.md
       - guide/02-getting-started.md
       - guide/03-the-ten-laws.md

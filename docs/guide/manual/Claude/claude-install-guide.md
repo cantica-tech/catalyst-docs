@@ -7,10 +7,11 @@ This guide takes a machine from nothing to a Claude Code session working inside 
 covers every file catalyst writes, how to check each step, how the hooks behave, how to run catalyst commands
 headless, and how to remove it all again.
 
-It is written against kernel **0.125.1**. Claude Code is the one agent the owner tests end to end: everything below
-was read from `cantica-tech/catalyst` (`scripts/catalyst/agents.py`, `scripts/catalyst/mcp.py`,
-`scripts/catalyst/check.py`, `framework/kernel/CLI.md`, `CLAUDE.md`) and matches what
-[20 — Deploying the kernel](../20-deploy-kernel.md) observed in its sandbox.
+It is written against kernel **0.140.0** (with module `software-engineering` 5.2.0). Claude Code is the one agent the
+owner tests end to end: everything below was read from `cantica-tech/catalyst` (`scripts/catalyst/agents.py`,
+`scripts/catalyst/mcp.py`, `scripts/catalyst/check.py`, `framework/kernel/CLI.md`, `CLAUDE.md`). The install, the
+wiring, the hook tests of §9 and the uninstall were re-run on 0.140.0 in the sandbox of
+[20 — Deploying the kernel](../20-deploy-kernel.md); a live Claude Code session was not.
 
 The other agents have their own guides: [GitHub Copilot CLI](../Copilot/copilot-install-guide.md),
 [VS Code (Copilot Chat)](../vscode/vscode-install-guide.md) and [Mistral Vibe](../Mistral/mistral-install-guide.md).
@@ -27,7 +28,7 @@ The other agents have their own guides: [GitHub Copilot CLI](../Copilot/copilot-
 8. [Step 5 — Put a project under catalyst, or open one](#8-step-5--put-a-project-under-catalyst-or-open-one)
 9. [Step 6 — Verify the whole chain](#9-step-6--verify-the-whole-chain)
 10. [Working day to day](#10-working-day-to-day)
-11. [How the two hooks behave](#11-how-the-two-hooks-behave)
+11. [How the hooks behave](#11-how-the-hooks-behave)
 12. [Running commands headless: `catalyst task` and `catalyst agent run`](#12-running-commands-headless)
 13. [Permissions](#13-permissions)
 14. [Several agents, several machines](#14-several-agents-several-machines)
@@ -41,8 +42,9 @@ The other agents have their own guides: [GitHub Copilot CLI](../Copilot/copilot-
 | The project's commands as slash commands | The `catalyst mcp` server's **prompts** | `/catalyst:check-rules`, `/catalyst:create`, … — one per command of the deployment's `CODE-OF-CONDUCT.md` §4, module commands included, read at runtime |
 | The CLI as a tool | The server's **`catalyst` tool** (`args`, optional `cwd`) | Claude runs any `catalyst` verb through the launcher, in the project's own pinned version |
 | A command's procedure on demand | The server's **`command` tool** (`name`, `arguments`, `cwd`) | The same text as the prompt, for when Claude needs it mid-task |
-| The laws in every session | The server's **instructions** | The ten laws plus the active module's law(s) are in the session from its first turn |
+| The laws in every session | The server's **instructions** | The ten laws plus the active module's law(s) are in the session from its first turn, with the globs of each module guide (0.129.0) |
 | A session baseline | **SessionStart hook**: `catalyst hook start --quiet` | Records what `catalyst check` already fails on, so the session is blocked only on what it breaks (ADR-002) |
+| Another session's work does not block yours | **PostToolUse hook**: `catalyst hook edit` (since 0.138.0) | Records the files this session writes; the Stop hook leaves another session's new unjournaled files to it |
 | No turn ends with a broken deployment | **Stop hook**: `catalyst hook stop` | Runs `catalyst check` at the end of each turn; exits `2` with the failures, which keeps Claude working |
 | Headless runs with cost and token accounting | `catalyst agent run` (Claude Code adapter) | Dispatches one command to `claude -p … --output-format stream-json` and reports turns, tokens, cost |
 | Parallel analysis passes, persistent notes | Claude Code's own sub-agents and memory | Used by `BOOTSTRAP.md` §1 and `ANALYSIS-PLAYBOOK.md` |
@@ -56,7 +58,7 @@ Nothing of this is written into a project. A governed project holds `catalyst.to
 flowchart LR
   subgraph User["Your user account (once per machine)"]
     CJ["~/.claude.json<br/>MCP server catalyst"]
-    CS["~/.claude/settings.json<br/>hooks Stop + SessionStart"]
+    CS["~/.claude/settings.json<br/>hooks Stop + SessionStart + PostToolUse"]
     L["~/.catalyst/bin/catalyst<br/>(the launcher)"]
   end
   subgraph Home["~/.catalyst/projects/name/criterion"]
@@ -68,7 +70,7 @@ flowchart LR
   KC["Identity provider<br/>(Keycloak via catalyst-users)"]
   CC["Claude Code session"] -- "stdio" --> CJ
   CJ -- "launcher mcp" --> L
-  CS -- "hook start / hook stop" --> L
+  CS -- "hook start / edit / stop" --> L
   L -- "finds catalyst.toml, runs the criterion's .venv" --> Crit
   T -- "names" --> Crit
   L -- "verifies who signs" --> KC
@@ -82,7 +84,7 @@ criterion is on this machine with a verified identity available to sign.
 | Tool | Version | Why | Check |
 |---|---|---|---|
 | git | recent | criteria are git repositories; the journal pins blobs in git | `git --version` |
-| Python | ≥ 3.11 | the catalyst CLI (`catalyst.pyz`) | `python3 --version` |
+| Python | ≥ 3.13 | the catalyst CLI (`catalyst.pyz`) | `python3 --version` |
 | uv | recent (recommended) | builds relocatable runtimes; falls back to `venv` without it | `uv --version` |
 | Docker or Podman, with compose | recent | the local Keycloak, if you use the development identity provider | `docker compose version` |
 | go-task (`task`) | 3.x (optional) | only for `catalyst task` | `task --version` |
@@ -106,6 +108,11 @@ docker compose up -d           # Keycloak on 127.0.0.1:8080, realm "catalyst"
 until curl -sf http://localhost:8080/realms/catalyst/.well-known/openid-configuration >/dev/null; do sleep 2; done
 docker compose ps
 ```
+
+Since kernel 0.127.0, `catalyst identity start --dir <catalyst-users checkout>` runs the `docker compose up -d`
+for you and waits for the realm, once the launcher of Step 2 exists (later starts reuse the last checkout). A criterion only you will use can skip the
+provider altogether: `catalyst init --mode jōshi` (0.126.0) makes your local account its one person
+([20 §2](../20-deploy-kernel.md)).
 
 A first-time machine also needs the realm's first administrator, `catalyst-users setup`, a login and the role
 provisioning: follow [00 §3, step 2](../00-overview-and-runbook.md) and
@@ -145,7 +152,7 @@ Check it:
 
 ```sh
 which catalyst            # ~/.catalyst/bin/catalyst
-catalyst --version        # e.g. 0.125.1
+catalyst --version        # e.g. 0.140.0+g125fdede55df
 catalyst runtime status   # runtimes, launcher_installed True
 ```
 
@@ -173,15 +180,15 @@ catalyst agent install claude-code
 catalyst agent status
 ```
 
-Expected output:
+Expected output (observed on 0.140.0):
 
 ```text
-<HOME>/.claude/settings.json: set hooks.Stop, hooks.SessionStart
+<HOME>/.claude/settings.json: set hooks.Stop, hooks.SessionStart, hooks.PostToolUse
 claude mcp: catalyst added (user scope, ~/.claude.json)
 ```
 
-and, from `agent status`, a `claude-code  installed` row with `hooks.Stop`, `hooks.SessionStart` and
-`mcp (user scope)` all present.
+and, from `agent status`, a `claude-code  installed` row with `hooks.Stop`, `hooks.SessionStart`,
+`hooks.PostToolUse` and `mcp (user scope)` all present.
 
 ### 7.1 What it writes, exactly
 
@@ -195,7 +202,7 @@ and, from `agent status`, a `claude-code  installed` row with `hooks.Stop`, `hoo
 }
 ```
 
-**`~/.claude/settings.json`** — two hooks, added beside any you already have:
+**`~/.claude/settings.json`** — three hooks, added beside any you already have:
 
 ```json
 {
@@ -205,6 +212,10 @@ and, from `agent status`, a `claude-code  installed` row with `hooks.Stop`, `hoo
     ],
     "SessionStart": [
       { "hooks": [{ "type": "command", "command": "/Users/you/.catalyst/bin/catalyst hook start --quiet" }] }
+    ],
+    "PostToolUse": [
+      { "matcher": "Edit|Write|MultiEdit|NotebookEdit",
+        "hooks": [{ "type": "command", "command": "/Users/you/.catalyst/bin/catalyst hook edit" }] }
     ]
   }
 }
@@ -215,7 +226,7 @@ Rules the installer follows:
 - Only catalyst's entries change. They are recognised by the launcher's path, so re-running `install` replaces them
   and `uninstall` removes only them.
 - Each JSON file that already held something of yours is backed up **once**, before catalyst first changes it, as
-  `<file>.before-catalyst`. A file catalyst created is not backed up, and `uninstall` removes it (since 0.130.0).
+  `<file>.before-catalyst`. A file catalyst created is not backed up, and `uninstall` removes it (since 0.129.0).
 - A file that is not plain JSON (comments, trailing commas) is never rewritten: the command fails and prints the
   snippet for you to merge by hand.
 - If `claude` is not on `PATH`, the hooks are still written and the command prints the line to run yourself:
@@ -225,7 +236,7 @@ Rules the installer follows:
 ### 7.2 The plugin alternative
 
 `agents/claude-code/plugin` (shipped in the kernel release under `agents/`) is the same wiring as a Claude Code
-plugin: the MCP server and both hooks, running `${CATALYST_HOME:-$HOME/.catalyst}/bin/catalyst`. Use it **instead
+plugin: the MCP server and the three hooks, running `${CATALYST_HOME:-$HOME/.catalyst}/bin/catalyst`. Use it **instead
 of** `catalyst agent install claude-code`, not as well — both together register each hook twice. If you switch to
 the plugin, run `catalyst agent uninstall claude-code` first.
 
@@ -253,6 +264,12 @@ catalyst init \
   --agent claude-code
 ```
 
+- Since 0.132.0 this prints a **proposal** (the project, the module, the installer, the repository providers and the
+  three pull-request gates) and exits `3`. Read it; re-run the same line with `--yes` once you agree. Claude does the
+  same: it shows you the proposal and adds `--yes` only after your yes.
+- For a criterion only you will use, with no catalyst-users, replace `--identity-issuer …` with `--mode jōshi`
+  (0.126.0): your local account becomes its one person ([20 §2](../20-deploy-kernel.md)).
+- `--kernel` can be left out: the launcher's runtime carries its kernel. SE 5.2.0 needs kernel 0.139.0 or later.
 - `--agent claude-code` is what `catalyst task` uses to choose `claude -p` and the `/catalyst:` prompt prefix.
 - `--module-dir` can be left out when the module is checked out next to the project or to catalyst as
   `catalyst-<module-id>`.
@@ -283,7 +300,7 @@ catalyst where                 # project and criterion paths
 catalyst identity whoami       # who would sign: you, or the system account
 catalyst check                 # 0 error(s)
 catalyst open                  # "ready"
-claude mcp list                # catalyst ... connected
+claude mcp list                # catalyst ... connected ("Not checked" until you have run claude here and trusted the folder)
 catalyst agent status          # claude-code installed
 ```
 
@@ -295,7 +312,8 @@ echo "{\"cwd\":\"$PWD\",\"session_id\":\"manual-test\"}" | catalyst hook start -
 echo "{\"cwd\":\"$PWD\",\"session_id\":\"manual-test\"}" | catalyst hook stop;           echo "exit $?"
 ```
 
-Both should exit `0` on a healthy deployment; `hook stop` exits `2` only when this "session" introduced a failure.
+Both should exit `0` on a healthy deployment (observed on 0.140.0); `hook stop` exits `2` only when this "session"
+introduced a failure (observed too, after an unjournaled change to `catalyst.toml`).
 
 Finally, in Claude Code, opened in the project:
 
@@ -321,7 +339,7 @@ Finally, in Claude Code, opened in the project:
 - **Sub-agents**: for `/catalyst:run-analysis` and audits, Claude runs the four-eyes passes as parallel sub-agents
   (`CLAUDE.md`). No setup needed.
 
-## 11. How the two hooks behave
+## 11. How the hooks behave
 
 ```mermaid
 sequenceDiagram
@@ -350,7 +368,10 @@ Details worth knowing:
   lets the stop through.
 - **Fails closed**: if the check crashes, the hook exits `2` with the reason, never `1` (which Claude Code would
   ignore).
-- **Outside a project** both hooks exit `0` silently, so other repositories are untouched.
+- **After each file edit**, `catalyst hook edit` records the file for this session. It prints nothing and always exits
+  `0`. With it, `hook stop` leaves a new unjournaled file that another session wrote to that session (since 0.138.0).
+  Wired catalyst before 0.138.0? Run `catalyst agent install claude-code` again to add it.
+- **Outside a project** the hooks exit `0` silently, so other repositories are untouched.
 - **Owner's emergency switch**: `governance = "suspended"` in `catalyst.toml` makes `hook stop` report and exit `0`
   without checking. It is an owner's decision, not a workaround.
 - The laws reach the session through the MCP server's instructions, so `hook start` runs with `--quiet`.
@@ -402,6 +423,8 @@ runs (`agent run`, `task`) the allow list is what decides which tools succeed.
 - **Switching agent** for a project is one command: `catalyst open --agent <id>`. It is recorded for you on this
   machine; `catalyst.toml` and your teammates are not affected.
 - **Several agents on one machine** coexist: each `catalyst agent install <agent>` writes only that agent's files.
+  One exception: Devin also runs the hooks in `~/.claude/settings.json`, so with `devin` and `claude-code` both wired,
+  catalyst's hooks run twice in Devin (the note `agent install devin` prints).
 - **A second machine**: install the launcher (§5), run `catalyst agent install claude-code`, clone the project, then
   `catalyst open --agent claude-code` (§8.2).
 - **A VS Code workspace with several governed projects**: `catalyst workspace init <name>.code-workspace` adds a meta
@@ -414,7 +437,15 @@ catalyst agent uninstall claude-code   # removes catalyst's hooks and the user-s
 catalyst agent status
 ```
 
-The `.before-catalyst` backups stay where they are; delete them once you are satisfied. The project and its criterion
+Observed on 0.140.0:
+
+```text
+<HOME>/.claude/settings.json: removed hooks.Stop, hooks.SessionStart, hooks.PostToolUse
+claude mcp: catalyst removed (user scope)
+```
+
+A `settings.json` that catalyst created is deleted, since nothing of yours is left in it. The `.before-catalyst` backups
+stay where they are; delete them once you are satisfied. The project and its criterion
 are untouched; to remove catalyst from a project see [20 §17](../20-deploy-kernel.md).
 
 ## 16. Troubleshooting
@@ -429,7 +460,7 @@ are untouched; to remove catalyst from a project see [20 §17](../20-deploy-kern
 | Every stop is blocked by old failures | No baseline: session-start hook missing, or no session id | `catalyst agent status` (SessionStart must be present); the message names the cause |
 | Stop hook blocks on a real new failure | Working as designed | Fix it, or ask Claude to run `catalyst check` and explain |
 | `no verified identity: not logged in to <issuer>` | Token expired, provider down, no system account | Start Keycloak; `catalyst identity login` |
-| A command prints a plan and exits `3` | Assent gate | Read it; say yes only if you agree; Claude re-runs with `--yes` |
+| A command prints a plan and exits `3` | Assent gate (since 0.132.0 `catalyst init` too) | Read it; say yes only if you agree; Claude re-runs with `--yes` |
 | `catalyst agent run`: tool denied | Your Claude settings do not allow it | Allow that tool in `~/.claude/settings.json` (§13), knowingly |
 | Hooks run twice | Plugin and `agent install` both active | Keep one (§7.2) |
 | `<dir> has no reachable criterion` | Fresh clone | `catalyst open --agent claude-code` |

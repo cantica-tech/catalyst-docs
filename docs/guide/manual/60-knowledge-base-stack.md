@@ -9,13 +9,23 @@ with it (`cantica-tech/catalyst-docs`). The knowledge-base **module** (KBM, `can
 defines the records (`KB-`, `KSOURCE-`, `KBUILD-`), the slash commands (`/kb-setup`, `/kb-build`, …) and the
 `kbm-build/1` format. The module has its own chapter. This one cites the module only where the engine depends on it.
 
-State described: 2026-10-31, refreshed 2026-11-01. Engine **0.16.1** (latest tag), KBM **0.6.1**, kernel
-**0.121.0** (both deployments, engine and catalyst-docs), catalyst-docs' Pages workflow pinned to engine **0.16.1**,
-with a Standards (lint) workflow beside it. Section 10 lists every version skew.
+State described: 2026-10-31, refreshed 2026-11-01, 2026-12-10 and 2026-12-29. Engine **0.20.0** (latest tag), KBM
+**0.11.0**, kernel **0.142.0** (the engine's and catalyst-docs' deployments), catalyst-docs' Pages workflow still pinned
+to engine **0.16.1**, with a Standards (lint) workflow beside it. Section 10 lists every version skew.
+
+What changed in the engine since 0.16.3:
+
+- **0.17.0** (2026-12-15): `build-vectors --search-weights` records which entity types a hybrid search ranks lower, and
+  each ranking takes 1,000 candidates instead of 50 (BUG-000048).
+- **0.18.0** (2026-12-16): a vector build also embeds every document's title (`titles.parquet`), and the hybrid search
+  ranks documents by it (Section 3.7).
+- **0.19.0** (2026-12-26): `catalyst.toml` is read flat or in sections.
+- **0.20.0** (2026-12-27): a flat `catalyst.toml` is refused, naming the command that converts it (`catalyst migrate
+  --apply`).
 
 Sources are cited as `cantica-tech/<repo>:<path>`. Commands were taken from the parsers and scripts themselves. The
-`--help` output was enumerated from engine 0.16.0 (0.16.1 changes no command), and Section 9.1 lists what was run
-in a sandbox.
+`--help` output was enumerated from engine 0.16.0 (the only option added since is `--search-weights`), and Section 9.1 lists what
+was run in a sandbox.
 
 ---
 
@@ -62,8 +72,8 @@ flowchart LR
 ```
 
 Neither the engine nor catalyst-users is on PyPI (both return 404). Install either one **from its git tag**, for
-example `git+https://github.com/cantica-tech/catalyst-kb-engine@0.16.1`. The engine's tags are bare (`0.16.1`). Its
-GitHub releases are titled `v0.16.1`.
+example `git+https://github.com/cantica-tech/catalyst-kb-engine@0.20.0`. The engine's tags are bare (`0.20.0`). Its
+GitHub releases are titled `v0.20.0`.
 
 ---
 
@@ -84,11 +94,11 @@ flowchart TB
   RS["read-sources KB staging"]
   STG["staging<br/>docs/repositories/, docs/criteria/, read.json"]
   BF["build-folders<br/>kbm-build/1 target folders"]
-  BV["build-vectors<br/>kbm-build/1 target vector-database<br/>chunks.jsonl, vectors.parquet"]
+  BV["build-vectors<br/>kbm-build/1 target vector-database<br/>chunks.jsonl, vectors.parquet, titles.parquet"]
   EMB["embedding model<br/>ollama local, or openai / github-copilot hosted<br/>within --hosted-up-to"]
   PC["publish-check, site, mkdocs build"]
   PAGES["GitHub Pages"]
-  SRCH["search / evaluate CLI<br/>hybrid: FTS5 BM25 + cosine, fused by RRF"]
+  SRCH["search / evaluate CLI<br/>hybrid: FTS5 BM25 + cosine + titles, fused by RRF"]
   MCP["mcp<br/>stdio MCP, tool search"]
   SRV["serve<br/>HTTP /search and /me, Keycloak bearer"]
   RSITE["record-site, on the curator's machine"]
@@ -196,35 +206,37 @@ flowchart TD
 
 | Module | Lines | Role |
 | --- | --- | --- |
-| `cli.py` | 418 | argparse parser, one handler per subcommand. Exit codes: `0` done, `1` refused or failed (`BuildError`, `CatalystError`, `SourceError`, `ValidationError`, `ValueError`), `2` usage. Sets `PYDANTIC_AI_NO_BANNER=1`. Logging at WARNING, prefixed `catalyst-kb-engine:` |
+| `cli.py` | 426 | argparse parser, one handler per subcommand. Exit codes: `0` done, `1` refused or failed (`BuildError`, `CatalystError`, `SourceError`, `ValidationError`, `ValueError`), `2` usage. Sets `PYDANTIC_AI_NO_BANNER=1`. Logging at WARNING, prefixed `catalyst-kb-engine:` |
 | `catalyst.py` | 74 | `CatalystCLI`: runs `catalyst` in the project root (`new`, `view`, `list`, `where`, `status set`, `journal append`) with `--intent --command --tier [--as]`. `write_section()` rewrites one `## Heading` of an entity file in the criterion, then journals it |
 | `models.py` | 139 | Pydantic models and enums: `Basis` (Criterion/Documents), `DocumentBase` (Static/Dynamic), `Target` (Folders/Vector database), `Classification` (Public < Internal < Confidential < Restricted), `SourceKind` (Repository/Folder/Site/Criterion), `Visibility`, `Source`, `Folder`, `Layout`, `OnboardingPlan`. `PRIVATE_FLOOR = Internal`. A `criterion:` location means a Criterion source |
-| `onboarding.py` | 249 | The onboarding workflow as a `pydantic-graph` graph with four steps: basis and sources, location and storage, target, document base. Each is proposed by `DefaultProposer` (rules) or `AgentProposer` (a Pydantic AI agent, any model, 3 retries, **silent fallback to rules** on model failure) and decided by a `Decider` (the console) |
+| `onboarding.py` | 252 | The onboarding workflow as a `pydantic-graph` graph with four steps: basis and sources, location and storage, target, document base. Each is proposed by `DefaultProposer` (rules) or `AgentProposer` (a Pydantic AI agent, any model, 3 retries, **silent fallback to rules** on model failure) and decided by a `Decider` (the console) |
 | `record.py` | 188 | `record_onboarding()` (`catalyst new KB` plus one `KSOURCE` per source, and a `Structure` section). `read_knowledge_base()` (skips `Retired` sources). `read_plan()`. `record_build()` (`catalyst new KBUILD`, `Contents`, status `Built`) |
 | `build/folders.py` | 251 | The folders build, the `kbm-build/1` manifest writer, selection by ceiling, and refusal of unmarked documents |
 | `build/chunks.py` | 87 | Chunking by heading, about 4 characters per token, windows cut at paragraph or word boundaries with overlap |
-| `build/vectors.py` | 261 | The vector build: model choice, batched embedding (64 per call), unit-normalized vectors, Parquet writer, incremental reuse keyed by the SHA-256 of the exact embedding input, `OLLAMA_URL` default |
-| `search.py` | 224 | `BuildIndex`: in-memory SQLite FTS5 (`porter unicode61`; BM25 weights title 5, heading 3, text 1), numpy cosine, reciprocal-rank fusion (k=60, 50 candidates per ranking), per-document cap (default 1) |
-| `evaluate.py` | 73 | Recall@k and MRR per mode (keyword, vector, hybrid), misses reported by question ID only, and a `Verification` table for a `KBUILD-` |
+| `build/vectors.py` | 290 | The vector build: model choice, batched embedding (64 per call), unit-normalized vectors, Parquet writer, incremental reuse keyed by the SHA-256 of the exact embedding input, title vectors (since 0.18.0), `OLLAMA_URL` default |
+| `search.py` | 305 | `BuildIndex`: in-memory SQLite FTS5 (`porter unicode61`; BM25 weights title 5, heading 3, text 1), numpy cosine, reciprocal-rank fusion (k=60, 1,000 candidates per ranking), the title ranking, the build's search weights, per-document cap (default 1) |
+| `weights.py` | 63 | Since 0.17.0: parses and checks `Search weights` (`FR 0.7, STEP 0.7`), a weight from 0 to 1 per entity type |
+| `evaluate.py` | 86 | Recall@k and MRR per mode (keyword, vector, hybrid), misses reported by question ID only, and a `Verification` table for a `KBUILD-` |
 | `mcp_server.py` | 32 | stdio MCP server `catalyst-kb-engine` with one tool, `search(question, k=8, mode="hybrid")`. `k` is clamped to 1..50 |
-| `serve.py` | 57 | FastAPI app: `GET /me`, `GET /search?q=&k=&mode=`, auth via catalyst-users' `KeycloakAuth`. No OpenAPI or docs routes. Run by uvicorn, access log off |
+| `serve.py` | 59 | FastAPI app: `GET /me`, `GET /search?q=&k=&mode=`, auth via catalyst-users' `KeycloakAuth`. No OpenAPI or docs routes. Run by uvicorn, access log off |
+| `serve_auth.py` | 66 | `LoopbackOIDCClient` and `realm_auth()`: with the provider on loopback, a token got at the other loopback name of the same port and realm is introspected there (BUG-000047). Since 0.16.2 the issuer match of the introspected claims is catalyst-users' own (`config.same_issuer`, catalyst-users 0.11.0) |
 | `publish.py` | 101 | The `kbm-sources/1` list (`export_sources`, `load_sources`) and `publish_check` |
 | `published.py` | 148 | `record_site`: fetches `<site>/manifest.json` and `<site>/vectors/manifest.json` over **https only** and records them as `KBUILD-`s |
 | `site.py` | 86 | A public folders build turned into MkDocs pages: `index.md`, `guide/…`, `reference/<repo>.md`, `reference/<repo>/<path>.md` |
 | `sources/stage.py` | 282 | `read-sources`: stages criterion and repository documents, `--history`, incremental `--previous`, `read.json` |
 | `sources/criterion.py` | 146 | Reads a criterion through `catalyst list all --json` and `catalyst view <ID> --json` (parallel `--workers`), one document per entity or rule, with its own journal history. Leaves out `rules/Rules-of-Rules.md` (composed) |
-| `sources/visibility.py` | 263 | Parses repository URLs (https, http, ssh, git, `user@host:path`, Azure DevOps forms). Visibility comes from `gh repo view --json visibility`, Azure DevOps REST (`api-version=7.1`, optional `AZURE_DEVOPS_EXT_PAT`), or an anonymous `git ls-remote` with all credential sources stripped. Also holds `Projects.find` (checkout lookup) |
+| `sources/visibility.py` | 271 | Parses repository URLs (https, http, ssh, git, `user@host:path`, Azure DevOps forms). Visibility comes from `gh repo view --json visibility`, Azure DevOps REST (`api-version=7.1`, optional `AZURE_DEVOPS_EXT_PAT`), or an anonymous `git ls-remote` with all credential sources stripped. Also holds `Projects.find` (checkout lookup) |
 | `ignore.py` | 30 | `.catalystignore` semantics |
 
 Tests are in `tests/` (offline unit tests, plus `tests/integration/test_record_catalyst.py`). CI is
 `cantica-tech/catalyst-kb-engine:.github/workflows/ci.yml`. It runs on pushes to `development` and on PRs, with a
-Python 3.11 and 3.13 matrix and `uv==0.11.26`, actions pinned by SHA. The steps are `uv sync --locked`,
+Python 3.13 and (never blocking) 3.15 matrix and `uv==0.11.26`, actions pinned by SHA. The steps are `uv sync --locked`,
 `ruff check --no-cache`, `ruff format --check --no-cache` (ruff pinned at **0.16.10** in the dev group since 0.16.1,
-the cantica-tech standards' version), `uvx pyright`, `pytest -q`. The local `.python-version` is `3.11`. Since 0.16.1
+the cantica-tech standards' version), `uvx pyright`, `pytest -q`. The local `.python-version` is `3.13`. Since 0.16.1
 the tests run on `httpx2`. The integration test sets up on kernel ≥ 0.120.0 with `CATALYST_ALLOW_STATIC_IDENTITY=1`
 and a kernel release directory (`CATALYST_RELEASE`) or a checkout.
 
-### 3.2 Dependencies and extras (`pyproject.toml`, version 0.16.1, `requires-python >=3.11`, build backend `uv_build`)
+### 3.2 Dependencies and extras (`pyproject.toml`, version 0.20.0, `requires-python >=3.13`, build backend `uv_build`)
 
 | Install | Pulls | Needed for |
 | --- | --- | --- |
@@ -233,7 +245,7 @@ and a kernel release directory (`CATALYST_RELEASE`) or a checkout.
 | `[openai]` | `pydantic-ai-slim[openai]` | `ollama:`, `openai:` **and `github-copilot:`** model strings. All three use the OpenAI client, so `build-vectors` with Ollama needs this extra too |
 | `[search]` | `numpy>=1.26`, `pyarrow>=17` | `search`, `evaluate` |
 | `[mcp]` | `mcp>=2.3`, numpy, pyarrow | `mcp`. It imports `mcp.server.mcpserver.MCPServer`, the mcp 2.x name for the former `FastMCP` |
-| `[serve]` | `catalyst-users[fastapi] @ git+https://github.com/cantica-tech/catalyst-users@0.10.0` (since 0.16.1; 0.7.0 before; 0.11.0 pending), numpy, pyarrow, `uvicorn>=0.30` | `serve` |
+| `[serve]` | `catalyst-users[fastapi] @ git+https://github.com/cantica-tech/catalyst-users@0.11.1` (since 0.16.3; 0.11.0 in 0.16.2, 0.10.0 in 0.16.1, 0.7.0 before), numpy, pyarrow, `uvicorn>=0.30` | `serve` |
 
 `sentence-transformers:` models appear in the help text as an example, but no extra installs `sentence-transformers`.
 Install it yourself if you want to use one (not verified).
@@ -325,19 +337,22 @@ markdown, JSON, JSON Lines and Apache Parquet.
 ├── index.md                    ✓ every document: [title](docs/…) (classification) — one-line summary
 ├── docs/<topic>/<doc>.md       ✓ front matter + "hash: sha256:…" (of the body); effective classification
 ├── chunks.jsonl                —                               ✓ {id, path, title, heading, text, classification, source, url}
-└── vectors.parquet             —                               ✓ id (string), vector (fixed-size list<float32>), chunks.jsonl order
+├── vectors.parquet             —                               ✓ id (string), vector (fixed-size list<float32>), chunks.jsonl order
+└── titles.parquet              —                               ✓ path (string), vector: each document's title (since engine 0.18.0)
 ```
 
 `manifest.json` keys, in the order written: `format` (`"kbm-build/1"`), `target` (`"folders"` or
 `"vector-database"`), `knowledge_base`, `build` (the `KBUILD-` ID or `null`), `version`, `classification` (the
-highest effective level in the build), `ceiling`, `content_commit`, then for vectors `embedding`, `chunking` and
-optionally `incremental`, then `counts` (documents, pointers, `chunks` for vectors, `left_out`), `files`
+highest effective level in the build), `ceiling`, `content_commit`, then for vectors `embedding`, `chunking`,
+optionally `search`, `titles` and optionally `incremental`, then `counts` (documents, pointers, `chunks` for vectors, `left_out`), `files`
 (`{relative path: "sha256:<hex>"}` for every file except the manifest), and `built` (UTC ISO, `Z`).
 
 `embedding` = `{model, dimensions, where ("local" or the hosted service's name), normalized: true, distance:
 "cosine", input ("context"|"text"), document_prefix, query_prefix}`. `chunking` = `{max_tokens, overlap, by:
 "heading"}`. `incremental` = `{previous: <version>, reused, embedded}`, or `not_reused` with a reason when the
-previous build used another model, input or prefix.
+previous build used another model, input or prefix. `search` = `{weights: {<PREFIX>: <0 to 1>}}`, only when the build was
+given weights (0.17.0). `titles` = `{input: "title"}`: `titles.parquet` holds each title, embedded alone after
+`document_prefix` (0.18.0). A build made before these has neither key, and is searched without them.
 
 Rules a consumer can rely on:
 
@@ -377,25 +392,37 @@ equal the list's `knowledge_base`.
 ### 3.7 Search internals
 
 - **Keyword:** the question's words (`[\w-]{2,}`, lowercased, de-duplicated) are quoted and joined with `OR`, so
-  FTS5 never sees raw punctuation. Ranked by `bm25(chunks, 5, 3, 1)`, top 50.
+  FTS5 never sees raw punctuation. Ranked by `bm25(chunks, 5, 3, 1)`, top 1,000 (50 before 0.17.0).
 - **Vector:** `query_prefix + question` is embedded with the build's own model (from the manifest), normalized, and
-  ranked by dot product, top 50. A dimension mismatch is a `BuildError`.
-- **Hybrid** (the default): reciprocal-rank fusion, `Σ 1/(60+rank)`.
+  ranked by dot product, top 1,000 (50 before 0.17.0). A dimension mismatch is a `BuildError`.
+- **Titles** (since 0.18.0, hybrid only): documents are ranked by their title's cosine with the question, top 1,000.
+- **Hybrid** (the default): reciprocal-rank fusion of the keyword and vector rankings, `Σ 1/(60+rank)`. The title ranking
+  then adds `0.5/(60+rank)` to each document's **first** passage. Last, each passage's score is multiplied by its
+  entity type's weight, when the build records weights; a type not named weighs 1.
+- **Weights** come from the knowledge base's `Search weights` field (KBM 0.10.0), for example `FR 0.7, STEP 0.7, TEST
+  0.7`: the records derived from a requirement repeat its wording and push it down. They never touch `keyword` or
+  `vector` mode.
 - **Per-document cap** (default 1, `0` means no cap), applied before taking `k`.
 - **Output:** each passage has `rank, score, text, path, title, heading, classification, source, entity, criterion`.
   `entity` and `criterion` come from the document's front matter, so a criterion document cites its entity ID.
-- **Measured** on catalyst-docs' realm (52 questions, k=10): hybrid recall 0.865, MRR 0.569 since 0.15.0. Query
-  expansion with `llama3.2:3b` gained nothing reliable (abandoned).
+- **Measured** on catalyst-docs' realm (52 questions, k=10), hybrid: recall 0.865, MRR 0.569 with 0.15.0 on realm
+  0.2.1. On realm 0.2.2, which is two and a half times as large, taking 1,000 candidates raised recall from 0.788 to
+  0.827, the weights to 0.904 (MRR 0.588), and the titles kept that recall and raised MRR to 0.663; on 0.2.1, with both,
+  0.923 and 0.717. Query expansion with `llama3.2:3b` gained nothing reliable (abandoned).
 
 The hybrid search, step by step:
 
 ```mermaid
 flowchart LR
-  Q["question"] --> KW["keyword<br/>words quoted, joined with OR<br/>bm25 weights 5, 3, 1, top 50"]
-  Q --> VE["vector<br/>query_prefix + question embedded<br/>with the build's model, dot product, top 50"]
+  Q["question"] --> KW["keyword<br/>words quoted, joined with OR<br/>bm25 weights 5, 3, 1, top 1,000"]
+  Q --> VE["vector<br/>query_prefix + question embedded<br/>with the build's model, dot product, top 1,000"]
+  Q --> TI["titles<br/>the same question vector<br/>against each document's title"]
   KW --> RRF["reciprocal-rank fusion<br/>sum of 1/(60+rank)"]
   VE --> RRF
-  RRF --> CAP["per-document cap<br/>default 1"]
+  RRF --> TW["add 0.5/(60+rank) to each<br/>document's first passage"]
+  TI --> TW
+  TW --> WE["multiply by the entity type's<br/>search weight, if any"]
+  WE --> CAP["per-document cap<br/>default 1"]
   CAP --> K["top k passages<br/>citing path, heading, entity"]
 ```
 
@@ -473,7 +500,7 @@ Prints a summary with counts only: per source, visibility, documents, per-classi
 
 `catalyst-kb-engine export-sources KB OUT.json [--projects-dir DIR] [--project NAME=DIR]… [--project-root DIR]`
 writes `kbm-sources/1` with public sources only, each confirmed on its host, and prints `{"out",
-"public_sources"}`. A criterion source is resolved through its project's `catalyst.toml` `catalyst_repo_url`, so its
+"public_sources"}`. A criterion source is resolved through its project's `catalyst.toml` (`url` of `[criterion]`), so its
 checkout must be findable.
 
 ### 4.5 `repository` — what a URL is
@@ -513,8 +540,8 @@ Prints `{out, classification, documents, pointers, left_out[, build]}`.
 catalyst-kb-engine build-vectors REPOSITORY OUT --kb KB --version V --floor LEVEL [--ceiling LEVEL]
     [--hosted-up-to "Local only"|LEVEL] [--local-model M] [--hosted-model M]
     [--embed-input context|text] [--document-prefix P] [--query-prefix P] [--previous BUILD]
-    [--max-tokens 512] [--overlap 64] [--build KBUILD-…] [--content-commit SHA]
-    [--record [--location WHERE]] [--project-root DIR]
+    [--max-tokens 512] [--overlap 64] [--search-weights "FR 0.7, STEP 0.7"]
+    [--build KBUILD-…] [--content-commit SHA] [--record [--location WHERE]] [--project-root DIR]
 ```
 
 The flags shared with `build-folders` mean the same. The additional ones:
@@ -530,8 +557,10 @@ The flags shared with `build-folders` mean the same. The additional ones:
 | `--previous` | none | a previous vector build: reuse every vector whose exact input, model, input mode and prefix are unchanged |
 | `--max-tokens` | 512 | chunk size in tokens (×4 characters) |
 | `--overlap` | 64 | overlap in tokens |
+| `--search-weights` | none | since 0.17.0: the KB's `Search weights`, recorded in the manifest and used by every hybrid search of the build. A malformed value is refused before anything is read |
 
-Prints `{out, classification, documents, pointers, chunks, left_out, embedding[, incremental][, build]}`. A full
+Prints `{out, classification, documents, pointers, chunks, left_out, embedding[, search_weights], titles[, incremental][,
+build]}`. A full
 build of catalyst-docs' realm (931 documents, 6,925 chunks) takes about 46 minutes on the curator's machine (engine
 `docs/catalyst-docs-progress.md`). An
 incremental one takes seconds.
@@ -570,7 +599,8 @@ build and is never exposed beyond it.
   503. There are no `/docs`, `/redoc` or `/openapi.json` routes. Since 0.16.1 (the engine's BUG-000047), with the
   provider on loopback, `localhost` and `127.0.0.1` are one host: a token got at either name of the same port and realm
   is introspected at the name it was got from (Keycloak refuses a token at the other name). The provider still
-  decides; the token's claim only picks which of the two names to ask.
+  decides; the token's claim only picks which of the two names to ask. Since 0.16.2 the engine no longer checks the
+  introspected issuer itself: catalyst-users (0.11.0 and later) matches the loopback names as one.
 - Settings come from catalyst-users (Section 3.3). It listens on localhost unless `--host` says otherwise.
 
 A realm search over HTTP:
@@ -610,7 +640,8 @@ questions:
 ```
 
 `expect` holds entity IDs or document paths (with or without `docs/`). The output is `{k, questions, modes:
-{keyword|vector|hybrid: {recall_at_k, mrr, misses:[ids]}}}`. `--record` writes a Markdown table into the
+{keyword|vector|hybrid: {recall_at_k, mrr, misses:[ids]}}}`, with `search_weights` and `title_ranking`
+(`{documents, weight}`) when the build carries them. `--record` writes a Markdown table into the
 `KBUILD-`'s `Verification` section and journals it. An evaluation set drawn from private sources is private: keep it
 in the KB's criterion. catalyst-docs keeps its set in its criterion.
 
@@ -688,14 +719,14 @@ sequenceDiagram
 
 | Path | What |
 | --- | --- |
-| `catalyst.toml` | `project_name = "catalyst-docs"`, `module = "knowledge-base"`, `kernel_version = "0.121.0"`, `catalyst_repo_url` (its private `<project>-criterion` repository), `criterion_branch = "criterion"` |
+| `catalyst.toml` | in sections since 2026-12-26: `[project]` `name = "catalyst-docs"`; `[catalyst]` `kernel = "0.142.0"`, `module = "knowledge-base"`; `[criterion]` `url` (its private `<project>-criterion` repository), `branch = "criterion"` |
 | `KB.md` | the knowledge base card: classification Public, default Internal, hosted embedding Local only (`nomic-embed-text`), basis Documents, document base Dynamic, target Vector database (realm), Folders and Vector database (public), curator `<owner>`, the rule it serves, plus the source table |
 | `GUIDE-OUTLINE.md` | the guide's approved outline (owner, 2026-10-26): audience, voice, twelve pages, what each rests on |
 | `docs/guide/01…12-*.md` | the twelve guide pages (what catalyst is, getting started, the ten laws, rules/domains/criterion, day-to-day, people/roles/signing, working together, keeping up to date, modules, knowledge bases, analysing existing code, the Studio and the editor), each approved by the owner |
 | `docs/user-generated/` | opted out by `.catalystignore` ("not part of the project"). Holds a `project-map.md` |
 | `pointers/README.md`, `builds/README.md`, `docs/README.md` | placeholders. Builds are not kept in the repo: the site serves their manifests |
 | `site/sources.json` | the public sources list (`kbm-sources/1`) for the seven public sources: `catalyst`, `catalyst-software-engineering`, `catalyst-knowledge-base`, `catalyst-kb-engine`, `catalyst-users`, `catalyst-ui`, `standards` |
-| `mkdocs.yml` | MkDocs Material: `docs_dir: _pages`, `site_dir: _site`, `site_url: https://cantica-tech.github.io/catalyst-docs/`, nav (Home, Guide 01–12, Reference), plugins `search`, link validation set to `info` |
+| `mkdocs.yml` | MkDocs Material: `docs_dir: _pages`, `site_dir: _site`, `site_url: https://cantica-tech.github.io/catalyst-docs/`, nav (Home, Guide 01–12, Technical manual with its agent install guides, Reference), plugins `search`, link validation set to `info` |
 | `.github/workflows/pages.yml` | the build and deploy pipeline (Section 5.3) |
 | `.github/workflows/standards.yml` | since 2026-10-31: the cantica-tech standards' shared lint workflow (v0.1.2) — Markdown, YAML and workflows — on pull requests and pushes to `development` and `main`; locally `task --taskfile ../standards/Taskfile.standards.yml --dir . standards:lint` |
 | `docs/guide/manual/` | this technical manual (classification Public), in the site's navigation |
@@ -708,8 +739,9 @@ sequenceDiagram
   only and never published (`KB.md`).
 - **The public build**: built in Actions from `site/sources.json` and served by the site.
 - **The realm build**: built on the curator's machine, kept at `$HOME/.catalyst/projects/catalyst-docs/realm/`
-  (`sources/<version>` staging, `builds/<version>`), beside the criterion, never in it. Its 0.2.1 build held 931 documents
-  and 6,925 chunks (engine `docs/catalyst-docs-progress.md`).
+  (`sources/<version>` staging, `builds/<version>`), beside the criterion, never in it. Its 0.2.1 build (2026-10-26)
+  held 931 documents and 6,925 chunks; the latest, 0.2.3 (2026-12-15), holds 2,231 documents and 17,383 chunks, with
+  search weights and title vectors (read from each build's manifest on 2026-12-29).
 
 ### 5.3 The Pages workflow, step by step (`cantica-tech/catalyst-docs:.github/workflows/pages.yml`)
 
@@ -724,7 +756,7 @@ Triggers: push to `main`, a daily cron `17 5 * * *` (UTC), and `workflow_dispatc
 | # | Step | Command (summary) | Produces |
 | --- | --- | --- | --- |
 | 1 | checkout | `actions/checkout` (v4, by SHA), no persisted credentials | the repo at `$GITHUB_SHA` |
-| 2 | Python | `actions/setup-python` (v5, by SHA), 3.12 | — |
+| 2 | Python | `actions/setup-python` (v5, by SHA), 3.13 | — |
 | 3 | Install | `pip install "uv==$UV_VERSION"`, `uv tool install "$ENGINE"`, `uv tool install "mkdocs==$MKDOCS_VERSION" --with "mkdocs-material==$MKDOCS_MATERIAL_VERSION"` | `catalyst-kb-engine`, `mkdocs` on PATH |
 | 4 | Clone public sources | Python loop over `site/sources.json`: `git clone --depth 1 <location>.git _build/src/<name>` | shallow clones of GitHub's default branches, so unpushed work never reaches the site |
 | 5 | Read and build folders | `GH_TOKEN=${{ github.token }}`. `read-sources "$KB" _build/staging --sources site/sources.json --projects-dir _build/src --public-only`. `cp -R docs/guide _build/staging/docs/guide`. `build-folders _build/staging _build/public --kb "$KB" --version "${GITHUB_SHA::12}" --floor Public --ceiling Public --content-commit "$GITHUB_SHA"` | `_build/public` (folders build) |
@@ -748,7 +780,7 @@ sequenceDiagram
   participant D as Job deploy
   participant P as GitHub Pages
   T->>B: push to main, daily cron or workflow_dispatch
-  B->>B: checkout, Python 3.12, install the engine and mkdocs
+  B->>B: checkout, Python 3.13, install the engine and mkdocs
   B->>G: shallow clone of each source in site/sources.json
   B->>B: read-sources --public-only, copy docs/guide, build-folders Public
   B->>B: publish-check the folders build
@@ -762,14 +794,17 @@ sequenceDiagram
   D->>P: deploy-pages
 ```
 
-The live site (checked 2026-10-31) serves:
+The live site (checked 2026-12-29) serves:
 
-- `manifest.json`: folders target, version `a1785ae342dd`, 296 documents, Public/Public.
-- `vectors/manifest.json`: 296 documents, 2,579 chunks, `ollama:nomic-embed-text`, 768 dimensions, incremental with
-  2,528 reused and 51 embedded.
-- `vectors/catalyst-vectors.tar.gz`: about 9.6 MB.
+- `manifest.json`: folders target, version `fec075ab64a9`, 360 documents, Public/Public.
+- `vectors/manifest.json`: 360 documents, 3,895 chunks, `ollama:nomic-embed-text`, 768 dimensions, incremental with
+  every chunk reused and none embedded.
+- `vectors/catalyst-vectors.tar.gz`: about 14 MB.
 
-Recent runs take about 40 s to 2.5 min. One full re-embed took 22 min 40 s.
+The version is `main`'s commit of 2026-12-03: the guide and this manual on the site are as of that day until
+`development` is merged into `main` again, while the reference pages follow the source repositories daily.
+
+Recent runs take about 1.7 to 3.6 min. One full re-embed took 22 min 40 s (2026-10-31).
 
 ### 5.4 Recording what the site serves (`record-site`, `KBUILD-` records)
 
@@ -817,11 +852,11 @@ Ordered steps. "Depends on" names other chapters' components.
 
 | # | Step | Depends on | Optional? |
 | --- | --- | --- | --- |
-| 1 | Base tools: git, `gh` (signed in), Python 3.11+, `uv` | — | no |
+| 1 | Base tools: git, `gh` (signed in), Python 3.13+, `uv` | — | no |
 | 2 | Ollama and `nomic-embed-text` | — | no for catalyst-docs. Not needed with a hosted model |
 | 3 | catalyst CLI and runtime, `catalyst agent install` | kernel chapter | needed for anything that records (`--record`, onboarding, `record-site`, criterion sources) |
 | 4 | catalyst-users with the identity provider (Keycloak) running, signer set up | catalyst-users chapter | needed for signed records and for `serve` |
-| 5 | The knowledge-base module (KBM 0.6.1) available to `catalyst init` | KBM chapter | needed for a governed KB project |
+| 5 | The knowledge-base module (KBM 0.11.0, which needs kernel 0.130.0 or later) available to `catalyst init` | KBM chapter | needed for a governed KB project |
 | 6 | Install catalyst-kb-engine | 1 | no |
 | 7 | First KB build (standalone list, or governed) | 2 or a hosted model, 6 (+3, 4, 5 if governed) | — |
 | 8 | catalyst-docs: open its criterion, enable Pages, publish, `record-site` | 3–6, GitHub admin on the repo | — |
@@ -856,7 +891,7 @@ flowchart LR
 
 ```sh
 git --version; gh --version; gh auth login; gh auth status
-python3 --version                    # 3.11+ for the engine
+python3 --version                    # 3.13+ for the engine
 curl -LsSf https://astral.sh/uv/install.sh | sh   # uv; CI pins 0.11.26
 ```
 
@@ -881,7 +916,7 @@ curl -fsS http://localhost:11434/api/tags | python3 -c 'import json,sys;print([m
 As a tool, at a tag, with every extra:
 
 ```sh
-uv tool install "catalyst-kb-engine[vectors,openai,search,mcp,serve] @ git+https://github.com/cantica-tech/catalyst-kb-engine@0.16.1"
+uv tool install "catalyst-kb-engine[vectors,openai,search,mcp,serve] @ git+https://github.com/cantica-tech/catalyst-kb-engine@0.20.0"
 catalyst-kb-engine --help
 ```
 
@@ -1019,10 +1054,11 @@ tarball in step 8, `--title`/`--intro`, and the `nav`. The tarball name `catalys
 R=$HOME/.catalyst/projects/catalyst-docs/realm
 # every public repo checked out, plus every criterion's project checkout (with catalyst.toml), under one dir
 cd <catalyst-docs checkout>
-catalyst-kb-engine read-sources <KB-id> $R/sources/0.3.0 --projects-dir ~/src --previous $R/sources/0.2.1
+catalyst-kb-engine read-sources <KB-id> $R/sources/0.3.0 --projects-dir ~/src --previous $R/sources/0.2.3
 catalyst-kb-engine build-vectors $R/sources/0.3.0 $R/builds/0.3.0 --kb <KB-id> --version 0.3.0 \
     --floor Public --ceiling Restricted --local-model ollama:nomic-embed-text --embed-input context \
-    --document-prefix "search_document: " --query-prefix "search_query: " --previous $R/builds/0.2.1 --record
+    --document-prefix "search_document: " --query-prefix "search_query: " --search-weights "FR 0.7, STEP 0.7, TEST 0.7" \
+    --previous $R/builds/0.2.3 --record
 catalyst-kb-engine evaluate <criterion>/knowledge-bases/evaluations/<KB-id>.yaml --build $R/builds/0.3.0 \
     --record KBUILD-…
 ```
@@ -1030,7 +1066,7 @@ catalyst-kb-engine evaluate <criterion>/knowledge-bases/evaluations/<KB-id>.yaml
 - **Timing:** a full read is about 2.5 min, CPU-bound on `catalyst view`. An incremental read is about 18 s. A full
   embed is about 46 min, and an incremental one takes seconds.
 - **Ceiling:** the ceiling shown, `Restricted`, means "the highest" (design 01 §5.1).
-- **Verify:** the evaluate output shows hybrid `recall_at_k` around 0.86 at k 10, and `KBUILD-` `Verification`
+- **Verify:** the evaluate output shows hybrid `recall_at_k` around 0.90 at k 10, and `KBUILD-` `Verification`
   holds the table.
 
 ### 7.8 Serve the realm search (behind catalyst-users)
@@ -1038,7 +1074,7 @@ catalyst-kb-engine evaluate <criterion>/knowledge-bases/evaluations/<KB-id>.yaml
 ```sh
 export CATALYST_USERS_SERVER=http://localhost:8080          # the same host string as the token's issuer
 export CATALYST_USERS_API_CLIENT_SECRET=…                   # from the provider; never print it
-catalyst-kb-engine serve --build $HOME/.catalyst/projects/catalyst-docs/realm/builds/0.2.1 &
+catalyst-kb-engine serve --build $HOME/.catalyst/projects/catalyst-docs/realm/builds/0.2.3 &
 curl -s -H "Authorization: Bearer $(catalyst-users token --system)" localhost:8765/me      # 200 {"signer":…}
 curl -s -H "Authorization: Bearer $(catalyst-users token --system)" "localhost:8765/search?q=ten+laws&k=3"
 curl -s -o /dev/null -w '%{http_code}\n' localhost:8765/search?q=x                          # 401
@@ -1050,8 +1086,9 @@ Gotchas (from `docs/catalyst-docs-progress.md`):
   overrides `IAM/settings.json` and drops the system account's password command.
 - Use the same host string (`localhost` or `127.0.0.1`) for the token and the service, because Keycloak builds the
   issuer from it. Since engine 0.16.1 a loopback provider accepts a token got at either loopback name.
-- Since catalyst-users 0.11.0 an override naming settings.json's own provider keeps the system account; the engine
-  still pins 0.10.0, so the first gotcha holds until it moves to 0.11.0.
+- Since catalyst-users 0.11.0 an override naming settings.json's own provider keeps the system account
+  (BUG-000049). The engine pins catalyst-users 0.11.1 since 0.16.3, so the first gotcha applies only to an engine
+  older than 0.16.2, or to a `CATALYST_USERS_SERVER` naming another provider.
 
 ### 7.9 Wire the MCP search into an agent
 
@@ -1209,16 +1246,21 @@ through a client, the Copilot embedding path.
 
 ## 10. Oddities, version skew, open items
 
-**Version skew (2026-11-01):**
+**Version skew (2026-12-29):**
 
 | Where | Engine | Kernel | KBM |
 | --- | --- | --- | --- |
-| `cantica-tech/catalyst-kb-engine` (latest tag) | 0.16.1 | 0.121.0 (its deployment) | — |
-| catalyst-docs `pages.yml` | 0.16.1 | 0.121.0 (`catalyst.toml`) | 0.6.1 |
-| catalyst-users pinned by engine `[serve]` | — | — | — (catalyst-users 0.10.0; the CLI is 0.11.0) |
+| `cantica-tech/catalyst-kb-engine` (latest tag) | 0.20.0 | 0.142.0 (its deployment) | — |
+| catalyst-docs `pages.yml` | 0.16.1 | 0.142.0 (`catalyst.toml`) | 0.11.0 is current |
+| catalyst-kb-container (bundled) | 0.16.3 | 0.122.0 | 0.7.0 |
+| catalyst-users pinned by engine `[serve]` | — | — | — (catalyst-users 0.11.1; the latest is 0.12.0) |
 
-The 2026-10-31 skew (Pages on engine 0.12.0, catalyst-docs at kernel 0.114.0, `[serve]` on catalyst-users 0.7.0) is
-closed. What remains: the engine and catalyst-mcp move to catalyst-users 0.11.0.
+The 2026-11-01 skew is closed: the engine moved to catalyst-users 0.11.0 (0.16.2), then 0.11.1 (0.16.3), and
+catalyst-mcp
+to 0.11.0 (its 0.4.2). The 2026-12-10 lag of catalyst-docs' deployment is closed too. What remains: `pages.yml` still
+installs engine 0.16.1, so the public vector database has no `titles.parquet` and a hybrid search of it ranks without
+titles; the container bundle carries an older engine, kernel and module; and catalyst-users 0.12.0 (role provisioning by
+owner, `deploy bundle`) is not pinned by the engine yet, which needs none of it.
 
 **Oddities and gotchas:**
 
@@ -1231,7 +1273,7 @@ closed. What remains: the engine and catalyst-mcp move to catalyst-users 0.11.0.
 - ~~**Stale placeholders:** `KB.md`'s "Contents" block and `docs/README.md` said "none yet" for `docs/`.~~ Since
   2026-10-31 they list the guide and its manual (`pointers/` is still "none yet", truthfully).
 - **Superseded open item:** the progress log's "Open for the owner: the public build is not recorded as a `KBUILD-`"
-  is resolved by `record-site` (README), but the log still lists it.
+  is resolved by `record-site` (README), but the log still lists it (checked 2026-12-29).
 - **Tarball name:** `record-site` hard-codes the vectors tarball name `catalyst-vectors.tar.gz`.
 - **README install line:** the engine README's install line (`uv tool install "catalyst-kb-engine[…]"`) assumes
   PyPI. Use the git URL.
@@ -1244,7 +1286,7 @@ closed. What remains: the engine and catalyst-mcp move to catalyst-users 0.11.0.
 
 - Design 01 is complete. The "exact next step" in `docs/catalyst-docs-progress.md` is operational: run `serve` again
   as needed.
-- Search-quality misses are mostly vocabulary (7 of 52 in hybrid). Any further change is to be measured the same way.
+- Search-quality misses are mostly vocabulary (7 of 52 in hybrid with 0.15.0, 5 with the weights and titles). Any further change is to be measured the same way.
   Query expansion was abandoned.
 - Entity-level classification inside criteria (catalyst design `30`) would replace the "source visibility is the
   floor" rule with the higher of the two (design 01 §6).
@@ -1253,7 +1295,10 @@ closed. What remains: the engine and catalyst-mcp move to catalyst-users 0.11.0.
   to know").
 - ~~catalyst-docs' CI trails the engine (0.12.0) and its deployment trails the kernel (0.114.0).~~ Done on
   2026-10-31/11-01: the Pages workflow builds with engine 0.16.1 and the deployment is at kernel 0.121.0.
-- The engine's `[serve]` and its tests to catalyst-users 0.11.0 (pending).
+- ~~The engine's `[serve]` and its tests to catalyst-users 0.11.0.~~ Done in 0.16.2 (0.11.0), then 0.16.3 (0.11.1).
+- Move `pages.yml` to engine 0.20.0, so the public vector database gains its title vectors. ~~catalyst-docs' deployment
+  to kernel 0.133.0.~~ Done: it is at 0.142.0.
+- Merge `development` into `main`, so the site serves this edition of the guide and the manual (Section 5.3).
 
 **Unverified in this chapter:** the timings quoted from the progress log, the Ollama model size, the
 `claude mcp add` wiring and every command that writes to a criterion. These were read from code, not executed.

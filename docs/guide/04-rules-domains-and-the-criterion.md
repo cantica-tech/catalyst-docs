@@ -53,6 +53,9 @@ checked alike.
    ID stays valid for ever, so every reference to it, in code, tests or old commits, still resolves. Retiring a rule
    never closes the work that targeted it, and closing work never retires a rule.
 
+A rule document changes only through the kernel's `/rule` command: `/rule create`, `/rule amend` and `/rule retire`,
+each journaled, and refused to a signer without the rule grant (`cmd:rule`, the Rule Steward's by default).
+
 Numbers are never reused, not even a number that was only ever mentioned. The CLI counts every ID the journal names as
 taken.
 
@@ -76,7 +79,8 @@ The criterion is the project's whole record. It lives in catalyst's home, never 
 ├── definitions/           what each type is for, one versioned file per type
 ├── workflows/             WORKFLOW-: repeatable procedures
 ├── reconciliations/       RECON-: diverging versions, decided by people
-├── IAM/                   who signs: the pointer to catalyst-users, the signers ledger
+├── guides/                each module's writing guides, rendered once and frozen (`catalyst guide`)
+├── IAM/                   who signs: the pointer to catalyst-users, the signers ledger, gates
 ├── development/journal/   the journal, one file per person, machine and month
 └── bin/catalyst.pyz       the CLI this criterion runs
 ```
@@ -93,6 +97,7 @@ only by migration. `catalyst check` reports a hand edit to either.
 - `catalyst list rules`, `catalyst list REQ`: what exists, filtered by any field.
 - `catalyst view <ID>`: one entity or rule, its fields, its links both ways, and its own history.
 - `catalyst graph`: every rule, domain and artifact with its links.
+- `catalyst impact <ID>`: what an entity rests on and what rests on it, transitively.
 - `catalyst backlog`: open work, missing links, and idle rules no work targets.
 
 ## Where to go next

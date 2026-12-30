@@ -1,5 +1,5 @@
 ---
-title: "30 — The catalyst CLI: complete command-line reference (kernel 0.121.0)"
+title: "30 — The catalyst CLI: complete command-line reference (kernel 0.133.0)"
 classification: Public
 ---
 
@@ -26,7 +26,23 @@ re-run). The two releases changed: the exit codes (no deployment is `4`, §2.3);
 the commands that ask (§2.7: `criterion protect`, `hook install`); `init` (§3.1);
 `runtime prune` (§3.4); `agent run` and `task` (§4.2, §4.9); `hook start` (§4.4);
 `id next --peek` (§6.1); `identity login --password` (§6.4); `user`/`role` (§6.5);
-`view` with several IDs (§8); `share create` (§10). The parser lives in
+`view` with several IDs (§8); `share create` (§10).
+
+Refreshed again on 2026-12-10 for kernels **0.122.0** to **0.133.0** (0.133.0
+released 2026-12-09; software-engineering module 4.2.0), from the same two
+sources and the live parser (`catalyst <command> --help` walked over the whole
+tree: 64 top-level commands, 126 leaf commands). Those releases added `setup`
+(§3.8), `gate` (§5.9), `monitor`, `review` and `signal` (§5.10),
+`identity single|multi|rebind|start` (§6.6, §6.4), `module audit` (§10.3) and
+`guide` (§10.7), and changed: `init`'s proposal, providers and gates (§3.1);
+`migrate`'s `reference` step (§3.6); the agents `agent install` wires and its
+backups (§4.1); `agent run`'s Gemini and Copilot streams (§4.2); `hook start
+--format vibe` (§4.4); the commit hook's signals (§4.6); the guards `check` and
+`status set` apply (§5.1, §9.4); `unrecorded --strict` and `waits_for_monitor`
+(§5.5); `identity status`'s `session` and `verified` (§6.4); `role document`
+(§6.5); `new` for a type a module's command creates (§9.1); `analysis --json` on
+the writing verbs (§9.15); the kernel's and modules' roles (§2.5). Appendices A
+and B are re-copied from `CLI.md`'s generated tables. The parser lives in
 `cantica-tech/catalyst:scripts/catalyst/__main__.py` (`build_parser()`); each
 command's implementation is in the module named in its section. The hand-written
 reference shipped with every deployment is
@@ -36,6 +52,21 @@ and JSON-schema table are **generated from the parser** by
 tables never disagree. Where this chapter and `CLI.md` differ, this chapter was
 checked against the code (and the differences are listed in
 [§11 Known inconsistencies](#11-known-inconsistencies-and-surprising-behaviours)).
+
+Added on 2026-12-26 for kernel **0.139.0**, and only this: how concurrent work
+merges and who decides it (REQ-000144, REQ-000145): the grant `propose` checks
+(§2.5, §9.10), authors at a gate (§9.8), `merge table` and `merge report`
+(§9.16), and what `share` and `serve` merge or refuse (§10.4, §10.6). The other
+changes of 0.134.0 to 0.139.0 are not in this chapter or its appendices yet;
+[chapter 31](31-cli-cheat-sheet.md) names every command.
+
+Added on 2026-12-27 for kernel **0.141.0**, and only this: concurrent work merges
+part by part, and what is wrong only together opens a case (REQ-000146): §9.16,
+§10.4 and §10.5, with the new `criterion combined`.
+
+Added on 2026-12-29 for kernel **0.142.0**, and only this: an admin turns the merge
+table on, and roles then decide who changes a part (REQ-000149): §9.16 and
+§10.4, with `merge on`, `merge off` and `--propose`.
 
 **Conventions used here.**
 
@@ -72,13 +103,13 @@ checked against the code (and the differences are listed in
    - 2.10 [File map: home, criterion, project](#210-file-map-home-criterion-project)
    - 2.11 [Network and git side effects at a glance](#211-network-and-git-side-effects-at-a-glance)
 3. [Commands: install, machine and project setup](#3-commands-install-machine-and-project-setup)
-   - `init`, `open`, `where`, `runtime install|status|prune`, `move`, `migrate`, `workspace init|status`
+   - `init`, `open`, `where`, `runtime install|status|prune`, `move`, `migrate`, `workspace init|status`, `setup`
 4. [Commands: agents, hooks, MCP, tasks](#4-commands-agents-hooks-mcp-tasks)
    - `agent install|uninstall|status|run|runs`, `hook start|stop|commit-msg|install`, `mcp`, `task`
 5. [Commands: checks, verification and reports](#5-commands-checks-verification-and-reports)
-   - `check`, `validate`, `index regen`, `trace`, `unrecorded`, `report`, `audit`, `badge`
+   - `check`, `validate`, `index regen`, `trace`, `unrecorded`, `report`, `audit`, `badge`, `gate`, `monitor`, `review`, `signal list|add|settle`
 6. [Commands: IDs, identity and people](#6-commands-ids-identity-and-people)
-   - `id next|next-rule`, `userid gen`, `identity configure|login|logout|whoami|status|link`, `user ...`, `role ...`
+   - `id next|next-rule`, `userid gen`, `identity configure|login|logout|whoami|status|start|link`, `user ...`, `role ...`, `identity single|multi|rebind`
 7. [Commands: the journal](#7-commands-the-journal)
    - `journal append|adopt|verify|restore|show|redact|pin`
 8. [Commands: read-only views](#8-commands-read-only-views)
@@ -86,7 +117,7 @@ checked against the code (and the differences are listed in
 9. [Commands: writing verbs and governance](#9-commands-writing-verbs-and-governance)
    - `new`, `rename`, `edit`, `status set`, `link`, `unlink`, `restore`, `repair derived`, `approve`, `landing init`, `propose`, `reconcile`, `try`, `freeze|unfreeze`, `definition migrate`, `analysis ...`
 10. [Commands: framework sync, modules, sharing and the server](#10-commands-framework-sync-modules-sharing-and-the-server)
-    - `sync plan|apply`, `recompose`, `module list|install|available|upgrade|verify`, `share ...`, `criterion ...`, `serve ...`, `members`
+    - `sync plan|apply`, `recompose`, `module list|install|available|upgrade|verify|audit`, `share ...`, `criterion ...`, `serve ...`, `members`, `guide list|show|for|migrate`
 11. [Known inconsistencies and surprising behaviours](#11-known-inconsistencies-and-surprising-behaviours)
 12. [Slash commands (`CODE-OF-CONDUCT.md` §4), `catalyst spec` and `Taskfile.common.yml`](#12-slash-commands-code-of-conductmd-4-catalyst-spec-and-taskfilecommonyml)
 13. [The repository's own tooling: `Taskfile.yml`, `scripts/`, CI](#13-the-repositorys-own-tooling-taskfileyml-scripts-ci)
@@ -125,12 +156,13 @@ resolves to `<checkout>/framework/kernel`.
 
 | Tool | Needed for | Notes |
 |---|---|---|
-| Python ≥ 3.11 | everything | `pyproject.toml` `requires-python = ">=3.11"`; uses `tomllib`. Stdlib only. |
+| Python ≥ 3.13 | everything | `pyproject.toml` `requires-python = ">=3.13"`; uses `tomllib`. Stdlib only. |
 | `git` | everything that reads the journal, hashes blobs, IDs, history | `OSError` from a missing git → exit `1`. |
-| `uv` (optional) | `runtime install` builds a relocatable venv with `uv venv --relocatable --python ">=3.11"` | Without uv, Python's `venv` module is used. |
+| `uv` (optional) | `runtime install` builds a relocatable venv with `uv venv --relocatable --python 3.13` | Without uv, Python's `venv` module is used. |
 | `gh` (optional) | `share push` / `criterion push` opening a pull request; `criterion protect --yes`; `share create --protect` | Without it, the branch is pushed and the PR URL to open is printed. |
 | `task` (Task, taskfile.dev) | `catalyst task` | `catalyst task` exits `1` if `task` is not on `PATH`. |
 | Agent CLIs (`claude`, `copilot`, `gemini`) | `agent run`, `agent install claude-code` (uses `claude mcp add`) | `agent run` exits `2` if the agent's CLI is not on `PATH`. |
+| Docker (optional) | `setup --repository local` (Forgejo, since 0.132.0), `identity start` (catalyst-users, since 0.127.0) | `identity start` logs exit `127` when `docker` is missing. |
 | `pycryptodome==3.23.0` | `catalyst serve` membership ledger only | Server host only (`requirements-dev.txt`). |
 | A catalyst-users identity provider (Keycloak) | every writing verb (signatures), `init` | See [§2.5](#25-who-signs-identity---as-grants). |
 
@@ -142,7 +174,7 @@ resolves to `<checkout>/framework/kernel`.
 1. Takes the start directory: `$PWD` if it resolves to the real cwd (so a path
    through a symlink is kept), else `os.getcwd()`.
 2. Unless the first argument is `mcp`, walks up from the start directory to the
-   first directory holding `catalyst.toml` (regex-read for `project_name` or `name`)
+   first directory holding `catalyst.toml` (regex-read for `name`, or `project_name` in a file an older catalyst wrote)
    or a legacy `*.catalyst` JSON pointer.
 3. If found: execs `<CATALYST_HOME>/projects/<name>/criterion/.venv/bin/python -m catalyst <args>`
    (`Scripts\python.exe` on Windows). Else, if `<dir>/.criterion/bin/catalyst.pyz`
@@ -279,7 +311,7 @@ tells the outcomes apart by the code, never by parsing stderr. The contract
 | `0` | Success. | Also: `check`, `hook stop`, `hook commit-msg` outside any project (so a fresh clone or CI runner is not failed); `hook stop` when it does not block; `hook start` always; `inbox` whether or not anything waits; `criterion status` always; `report` always. |
 | `1` | Failure: a check found errors (or warnings under `--strict`), an argument's value was refused once checked, the signer was refused, a git operation failed, or the environment did not allow it (`agent run` with no adapter for the agent, or the agent's CLI not on `PATH`). The reason is on stderr. | Every caught `IdError`, `JournalError`, `CriterionError`, `AnalysisError`, `ShareError`, `OSError` in `main()`; every `SystemExit("catalyst: ...")` (string exits print to stderr and exit 1). |
 | `2` | A **usage error** only, and a blocking `hook stop`. | Any argparse usage error (unknown option, missing argument, bad choice) and the arguments a command refuses itself: `init` with neither or both of `--module`/`--no-module`, no reachable `--kernel` or no user name; <code>module install&#124;upgrade</code> without a reachable kernel; `workspace init` without a user name; `id next --count 0`, or `--peek` with `--count`; `--working-copy` given to a command that finds the project itself; `agent run` of a command §4 does not have. **Also** `hook stop` when it blocks (Claude Code's protocol: exit 2 + stderr). |
-| `3` | Not done for lack of the user's assent (law L3, INV-4): the command printed what it would do; re-run with `--yes` once the user agrees. | `share push`, `share create`, `criterion push`, `criterion create <url>`, the first `--url` of <code>criterion push&#124;sync</code>, `criterion protect` and `hook install` (since 0.120.0), `serve landing connect`, `serve members open`. On an interactive terminal these ask `Publish? [y/N]` instead (a "no" also exits `3`). |
+| `3` | Not done for lack of the user's assent (law L3, INV-4): the command printed what it would do; re-run with `--yes` once the user agrees. | `share push`, `share create`, `criterion push`, `criterion create <url>`, the first `--url` of <code>criterion push&#124;sync</code>, `criterion protect` and `hook install` (since 0.120.0), `gate --protect` (since 0.126.0), `init` and `setup` (since 0.132.0), `serve landing connect`, `serve members open`. On an interactive terminal these ask `Publish? [y/N]` instead (a "no" also exits `3`). |
 | `4` | **No deployment** (since 0.121.0). | `DeploymentNotFound` / `WorkingCopyMissing`: no `catalyst.toml` (or legacy pointer) at or above the directory or `--project` (`where`, `open`, `move`, `migrate`, `task`, `share join`, `criterion join` and every command that needs one), an unreachable criterion (`where` and `open` report it and exit `1`), or `--working-copy` naming no working copy. |
 
 Before 0.121.0, "no deployment" exited `2` like a usage error, and `move`,
@@ -353,7 +385,13 @@ resolves a **signer** through `scripts/catalyst/ids.py:resolve_signer()` →
    `issuer` (a `url` + `realm` pointer is read, warned about by `check`, and
    rewritten by `catalyst migrate --apply`). No verified identity → the command
    fails, signs nothing (exit `1`) and points to `catalyst identity login`.
-   Read-only verbs keep working.
+   Read-only verbs keep working. Since 0.122.0 (BUG-000059) a writing verb
+   refreshes an expired access token first; when the session has lapsed it says
+   on stderr whose session lapsed and that the system account signs instead
+   (and `hook start` says the same). In a **single-user** criterion (since
+   0.126.0, fw-IDENTITY-000016) there is no provider: the signer is the local
+   account the operating system verifies, on the account and machine
+   `IAM/identity.json` binds, with every grant (§6.6).
 3. `--as <name>` only **names** that verified identity (username, name, subject or
    ledger userid, case-insensitive). It can never sign for someone else: a mismatch
    is refused (`you sign only as yourself`, fw-IDENTITY-000002). With the tests'
@@ -365,7 +403,9 @@ resolves a **signer** through `scripts/catalyst/ids.py:resolve_signer()` →
    `localhost` and at `127.0.0.1` keeps one line.
 5. With a command name, the signer's **grants** from the provider must allow it:
    `cmd:<command>` or `cmd:*` (and `reconcile:<full|propose>` for reconciliation).
-   `catalyst.toml`'s `role_check = "warn"` turns a refusal into a stderr warning.
+   `catalyst.toml`'s `role_check = "warn"` turns a refusal into a stderr warning
+   (on this machine only: since 0.139.0 a `catalyst serve` server checks the
+   grants itself and ignores the setting).
    A role's name grants nothing; only its grants count.
 6. A per-machine read-only **snapshot** of the identity (username, name, groups,
    roles, grants) is written to `$CATALYST_HOME/identity/<hash>.snapshot.json` at
@@ -407,7 +447,7 @@ one, else the command it serves, as below (the table gives the fallback):
 
 | Verb | Grant checked |
 |---|---|
-| `new` | `create` (or `create-<type>` aliases) |
+| `new` | `create` (or `create-<type>` aliases); for a type whose module declares `created_by: /<command>` (since 0.122.0), that command's grant too, and that command's alone with `created_by_exclusive: true` (since 0.124.0) |
 | `status set` | `status` |
 | `restore` | `journal-restore` |
 | `rename`, `edit`, `link`, `unlink` | their own §4 command's (`create` up to 0.119.2) |
@@ -421,8 +461,31 @@ one, else the command it serves, as below (the table gives the fallback):
 | `identity configure` | `identity` |
 | `id next`, `id next-rule`, `repair derived` | `create` (since 0.120.0; none before) |
 | `approve` | `status` (since 0.120.0), and the gate's role |
-| `propose`, `reconcile` | `reconcile` (since 0.120.0), and the reconciliation level |
+| `propose`, `reconcile <case> propose`, and `close` of your own open proposal | none since 0.139.0 (BUG-000101): the reconciliation level alone, `propose` or `full` (`reconcile` too from 0.120.0 to 0.138.2) |
+| `reconcile` with any other verb, or `close` of any other case | `reconcile` (since 0.120.0), and the level `full` |
 | `landing init` | `share` (since 0.120.0); it still requires an admin |
+| `signal settle --how code` | `journal` (since 0.126.0) |
+| `signal settle --how rule\|dismiss` | `rule`, the rule grant (since 0.126.0) |
+| `monitor`, `signal add` | no grant: a Criterion Admin of the criterion, an Admin, or the jōshi (since 0.126.0) |
+| `gate --decline` | no grant: the artifact's owner (its Assignee, else its signer) |
+| `identity single` | `cmd:*` (an admin becomes the jōshi); `identity multi\|rebind`: the jōshi only |
+
+**Roles (since 0.130.0, REQ-000134, fw-IDENTITY-000020).** Each role belongs to
+its owner. The kernel's roles template
+(`cantica-tech/catalyst:framework/kernel/templates/roles.template.json`) holds
+only the overarching roles, and they grant only the kernel's commands:
+Contributor (`create`, `status`, `adopt`, `journal`, `run-analysis`;
+reconciliation `propose`), Rule Steward (those plus `rule`, `freeze`,
+`migrate-definition`, `reconcile`; `full`), Release Manager (`sync-framework`,
+`share`, `reconcile`, `status`, `journal`; `full`), Observer (none), Admin and
+Criterion Admin (`*`; `full`). The rule grant is the Rule Steward's by
+default. A module declares its own roles in `module.yaml` `roles` (`id`,
+`name`, `actions`, `reconciliation`), granting only its own commands: the
+software-engineering module's Product Owner, Scrum Master, Tech Lead, Developer,
+QA and Stakeholder grant its `/create-*`, `/roadmap` and `/show-backlog`
+(`cantica-tech/catalyst-software-engineering:module.yaml`). A person holds a
+kernel role for the kernel's verbs. `catalyst role document` prints both
+(§6.5).
 
 **Network:** because the identity is verified at each signature, **every writing
 verb contacts the identity provider** (token refresh/introspection). With the
@@ -483,6 +546,12 @@ and exit `3` (a terminal asks). Before, `protect` exited `0` and `hook install`
 wrote into `.git/` unasked. `share create`'s preview says `catalyst.toml` is
 staged in the project.
 
+Since 0.126.0 `gate --protect` asks too (its plan, then `--yes`), and since
+0.132.0 so do `init` (its proposal: the project, the module, the installer, the
+providers and the three pull-request gates) and `setup` (what it would ready on
+the machine); a script or CI that ran `init` adds `--yes`
+(`cantica-tech/catalyst:CHANGELOG.md` 0.132.0).
+
 Commands that still write into `.git/` or the product index without a `--yes`
 gate (rely on the agent asking first): `criterion create` without URL,
 `journal pin` (writes a ref).
@@ -524,6 +593,8 @@ by another process — retry, or remove it if no catalyst command is running`.
 | `CATALYST_USERS_SERVER`, `_REALM`, `_CLIENT_ID`, `_API_CLIENT_ID`, `_API_CLIENT_SECRET`, `_TIMEOUT`, `_CATALYST_CLIENT`, `_POINTER` | vendored catalyst-users core (`identity/config.py`) | Override the provider connection settings (defaults: `http://localhost:8080`, realm `catalyst`, client `catalyst-cli`, API client `catalyst-api`, timeout 10 s, catalyst client `catalyst`). |
 | `CATALYST_ALLOW_STATIC_IDENTITY` | provider, `init` | `1` allows the `static` identity provider, which **verifies nobody** — tests and scratch CI deployments only. Without a provider, `init` then installs with a static Admin made from `--user`. `check` warns about a static pointer. |
 | `CODEX_HOME` | `agent install codex` | Where Codex's `config.toml` is (default `~/.codex`). |
+| `VIBE_HOME` | `agent install vibe` (since 0.128.0) | Where Mistral Vibe's `config.toml` and `hooks.toml` are (default `~/.vibe`). |
+| `CLINE_MCP_SETTINGS_PATH` | `agent install cline` (since 0.128.0) | Cline's MCP settings file (default `~/.cline/data/settings/cline_mcp_settings.json`). |
 | `XDG_CONFIG_HOME`, `APPDATA` | `agent install vscode` | VS Code user directory on Linux/Windows (macOS: `~/Library/Application Support/Code/User`). |
 | `PWD` | deployment discovery, launcher | Keeps a symlinked path as the shell sees it. |
 | `GIT_TERMINAL_PROMPT` | set to `0` by `serve landing` git calls | No interactive git credential prompt on the server. |
@@ -547,6 +618,9 @@ by another process — retry, or remove it if no catalyst command is running`.
 | `identity/<hash>.json`, `<hash>.snapshot.json` | OIDC tokens (owner-only) and the identity snapshot | `identity login`, every signature |
 | `users/` | catalyst-users settings, `config.toml`, system-account credentials | catalyst-users (`catalyst-users setup`) |
 | `credentials` | Tokens for `catalyst serve` servers, by URL | `share login` |
+| `profile.toml` | The machine's repository provider (`repository`, and `provider_api` for `local`), the default `init` proposes (since 0.132.0) | `setup` |
+| `services/forgejo/data/` | The local Forgejo's data (container `catalyst-forgejo`) | `setup --repository local` |
+| `services/catalyst-users/logs/runs.log` | One JSON line per start of catalyst-users, the last the latest (since 0.127.0) | `identity start`, `identity status` |
 | `scratch/<name>-<stamp>-<pid>/` | `try` scratch clones (removed unless `--keep`) | `try`, `--preview`, `--forewarned` |
 | `serve/serve.db` | A `catalyst serve` server's SQLite database | `serve` |
 
@@ -568,6 +642,8 @@ are the module's):
 | `IAM/landing.json` (optional) | Landing policy. |
 | `IAM/membership.fingerprints.jsonl` | Written by a `catalyst serve` server once a day. |
 | `definitions/<type>.md`, `definitions/README.md` | Frozen entity definitions (INV-23). |
+| `guides/<name>.md` | A module's guide, rendered once from its versioned template, frozen after that (since 0.129.0; §10.7). |
+| `IAM/gates.json` `pull_requests.off` | The rule ids of the pull-request gates (ii) and (iii) turned off at `init` (since 0.132.0). |
 | `workflows/`, `analyses/` (+ `analyses/reports/<ID>/`), `reconciliations/` (+ `<RECON-id>.proposed`) | Kernel entity folders, each with its index `<folder>.md`, `README.md`, `templates/`. |
 | `modules/<id>/`, `modules/modules.json` | Installed modules and their record (id, version, source, commit, sha256). |
 | `development/journal/<actor>@<machine>/<YYYY-MM>.jsonl` | The journal (sharded). A legacy `development/journal.jsonl` may also exist. |
@@ -579,15 +655,17 @@ are the module's):
 | `.git/catalyst/` | Local state ([§2.8](#28-local-state-locks-and-caches)). |
 | `refs/catalyst/journal` (git ref) | Pins every journaled blob so `git gc` keeps it. |
 
-**The project.** Only `catalyst.toml` (flat TOML, no tables, never a path). Keys
-(`scripts/project_file.py:KEYS`): `project_name`, `format` (`1.0-rc`),
+**The project.** Only `catalyst.toml` (one section per subject; never a path; the flat
+layout from before 0.140.0 is no longer read since 0.141.0). Keys, by field (`scripts/project_file.py:KEYS`,
+`FORMAT.md` §1 for each one's section): `project_name`, `format` (`1.0-rc`),
 `kernel_version`, `module` (the first installed module), `agent`, `workspace`,
 `role_check` (`enforce`|`warn`), `embed_origins`, `analysis_passes` (`1`|`2`),
 `governance` (`suspended` stops `hook stop` from blocking), `share`
-(`git`|`serve`|`local`), `share_url`, `repoed`, `catalyst_repo`,
+(`git`|`serve`|`local`), `share_url`, `product_provider`, `product_provider_api`,
+`criterion_provider`, `criterion_provider_api` (since 0.132.0),
 `catalyst_repo_url`, `criterion_branch`, `created_by`, `created`, `updated`,
 `journal_since` (baseline commit for unrecorded-change detection), `strict_journal`.
-Legacy keys read but never written: `name`, `framework_version`, `agent-source`,
+Legacy keys read but never written: `repoed`, `catalyst_repo` (since 0.139.0), `name`, `framework_version`, `agent-source`,
 `identity`, `identity_issuer`, `identity_client`.
 
 catalyst also writes into the **project's `.git/`** (never a commit or branch):
@@ -642,6 +720,10 @@ flowchart LR
 | `journal pin --share` | fetch + push `refs/catalyst/journal` (criterion and product) | the pin ref only | the pin ref |
 | `journal redact` | — | — | rewrites the pin ref (one commit, no history) |
 | `module available` | `git ls-remote` | — | — |
+| `setup --repository local --yes` | Docker pulls and starts Forgejo | — | — |
+| `identity start` | `docker compose up -d`, then polls the realm | — | — |
+| `monitor --branch <b>` | git fetch of `<b>` (not with `--no-fetch`) | — | — |
+| `gate --protect --yes`, `gate --from-provider` | the product's provider API | branch protection (`--protect`) | — |
 | `module install <url>`, `module upgrade`, `sync --module <url>` | shallow `git clone` to a temp dir | — | — |
 | `agent run` | whatever the agent does | — | — |
 | `serve` | listens (default 127.0.0.1:8765) | `serve landing` pushes topic branches `landing/<signer>/...` and opens PRs | — |
@@ -659,6 +741,11 @@ catalyst [--project <dir>] init --name <name> (--module <id> | --no-module)
          [--identity-issuer <url> [--identity-client <id>] [--catalyst-client <id>]]
          [--user <name>] [--git-username <u>] [--rule-doc <file>:<prefix> ...]
          [--test-locations <text>] [--agent <id>] [--no-runtime] [--at <dir>]
+         [--mode duke|duchess|jōshi]
+         [--provider github|gitlab|forgejo|git] [--provider-api <url>]
+         [--criterion-provider github|gitlab|forgejo|git] [--criterion-provider-api <url>]
+         [--gate-criterion-prs on|off] [--gate-merge-moves on|off] [--gate-merge-checks on|off]
+         [--yes]
 ```
 
 **Purpose.** Install catalyst into a project — only ever on the user's explicit
@@ -684,9 +771,24 @@ Implementation: `__main__.py:cmd_init` → `scripts/catalyst/init.py:init`.
 | `--no-runtime` | off | Do not fill the criterion's `.venv` now (`catalyst runtime install`/`open` later). |
 | `--at DIR` | — | **Legacy**: build the criterion in agent-owned space behind a git-ignored `.criterion` symlink and a `<name>.catalyst` pointer. cantica-tech/catalyst's own CI stopped using it in 0.120.0 (BUG-000052). |
 | `--userid` | — | Fixes the first userid, for reproducible examples/tests (documented in the help since 0.120.0, BUG-000054). |
+| `--mode duke\|duchess\|jōshi` (also `joshi`) | multi-user | Since 0.126.0 (fw-IDENTITY-000016): a single-user criterion; this machine's local account is its one person, the jōshi, with every right, and no catalyst-users. Refused with `--identity-issuer`. See §6.6. |
+| `--provider github\|gitlab\|forgejo\|git` | `origin`'s public host (github.com, gitlab.com, codeberg.org), else the profile's `catalyst setup` choice, else plain git when `origin` is on another host, else nothing | Since 0.132.0: the product repository's provider, recorded as `product_provider`. A self-hosted server is never guessed from its URL. |
+| `--provider-api URL` | — | A self-hosted product provider's REST root (`<server>/api/v1`), recorded as `product_provider_api`. |
+| `--criterion-provider …`, `--criterion-provider-api URL` | the product's | The criterion repository's provider, recorded as `criterion_provider`, `criterion_provider_api`. |
+| `--gate-criterion-prs on\|off` | `on` | Gate (i): the criterion's changes land through pull requests. `off` writes `IAM/landing.json` with the `standard` policy and `pull_requests: false`, so `criterion push` lands after the check alone. |
+| `--gate-merge-moves on\|off` | `on` | Gate (ii): a merged product pull request proposes status moves. `off` lists the module's default `propose` rule ids in `IAM/gates.json` `pull_requests.off`. |
+| `--gate-merge-checks on\|off` | `on` | Gate (iii): `catalyst gate` checks product pull requests. `off` lists the module's default `block` rule ids there. A module installed later brings its own rules, on. |
+| `--yes` | off | Since 0.132.0: apply the proposal. Without it `init` installs nothing, prints the proposal and exits `3` (an interactive terminal asks instead). |
+
+**Proposal (since 0.132.0, REQ-000125 Requirement 3).** Before anything is
+written, `init` prints its proposal: the project, the module, the installer, the
+product's and the criterion's repository providers and the three pull-request
+gates, each with where its value came from. Without `--yes` it stops there with
+exit `3`; the agent shows it to the user and re-runs with `--yes` once they
+agree (law L3). A script or CI that ran `init` adds `--yes`.
 
 **Steps (in order).** Validate the arguments (above); without `--module`/`--no-module`
-it installs nothing and lists the modules found (exit `2`). Then:
+it installs nothing and lists the modules found (exit `2`). Then, with `--yes`:
 compose `CODE-OF-CONDUCT.md`, `rules/Rules-of-Rules.md`, `ACCESS-CONTROL.md`,
 `Taskfile.common.yml` (placeholders `{{RULES_DIR}}`, `{{RULE_DOCS_LIST}}`,
 `{{TEST_LOCATIONS}}` resolved, meta-rule IDs signed by the installer); create every
@@ -707,7 +809,10 @@ before, the journal was left untracked and each file was recorded with
 before == after. The runtime is filled under the vendored CLI's own label, as
 `open` does (BUG-000055), so one build no longer fills two runtimes; `init`
 vendors the `catalyst.pyz` it runs from, a runtime's included. A project
-`.criterion` holding only `.ledger/` is moved into the criterion.
+`.criterion` holding only `.ledger/` is moved into the criterion. Since 0.129.0
+it also renders each module guide into `guides/<name>.md` (§10.7), and since
+0.132.0 it records the providers in `catalyst.toml` and writes what a gate
+turned off needs.
 
 The same steps as a flow:
 
@@ -750,6 +855,8 @@ cd ~/src/acme && python3 ~/src/catalyst/dist/catalyst.pyz init \
   --module software-engineering --module-dir ~/src/catalyst-software-engineering \
   --rule-doc business-rules:br --agent claude-code \
   --identity-issuer https://id.example.com/realms/catalyst
+# prints the proposal (providers, gates) and exits 3; once the user agrees,
+# the same command with --yes:
 # - composed CODE-OF-CONDUCT.md, rules/Rules-of-Rules.md, ACCESS-CONTROL.md, Taskfile.common.yml
 # - ... - wrote catalyst.toml (the only file catalyst adds to the project) ...
 # Next: `catalyst agent install <agent>` once per machine, then the first rules ...
@@ -838,7 +945,7 @@ catalyst runtime prune [--yes] [--json]
   (re)writes the launcher `$CATALYST_HOME/bin/catalyst`, and, in a home-store
   project, copies the runtime into `<criterion>/.venv`. In a legacy deployment it
   says to run `catalyst migrate --apply` first. Prints `put <bin> on PATH`. Exit `1`
-  on a build failure (no uv and Python < 3.11, etc.).
+  on a build failure (no uv and Python < 3.13, etc.).
 - `status`: `version`, `home`, `runtimes` (all installed), `launcher`,
   `launcher_installed`, `criterion`, `criterion_runtime`
   (`spec/runtime-status.schema.json`). Always exit `0`.
@@ -877,7 +984,7 @@ refusal (name in use, nothing to move), printing one `- step` line per action.
 
 ```text
 catalyst [--project <dir>] migrate [--kernel <dir|zip>] [--since <version>]
-         [--apply [--template <TYPE|all> ...] [--no-runtime]]
+         [--apply [--template <TYPE|all> ...] [--sections] [--no-runtime]]
          [--decline <TYPE|all> ...] [--as <user>] [--intent <why>] [--json]
 ```
 
@@ -889,13 +996,28 @@ up (`scripts/catalyst/migrate.py`). Without `--apply` it writes nothing and list
   lacking the template the kernel/module ships today, to add as
   `TEMPLATE-<T>-v<N+1>` with a catalog row (a copy already held under any version
   counts as held);
+- `reference` (auto, since 0.128.0, REQ-000131, fw-STRUCTURE-000037): each living
+  Markdown file of the criterion that still names a path under `.criterion/`, to
+  rewrite to `$HOME/.catalyst/projects/<name>/criterion/`. Looked for in every
+  run, whatever the kernel. History is left as written (the journal, the ledger,
+  every `migrations/`, `DEPLOYMENT.md`'s dated lines, closed entities, superseded
+  template versions), as are generated indexes and the files a sync owns; a bare
+  `.criterion`, the `.criterion/<path>` notation, a mention in a rule document or a
+  deployed definition is a `judgment` step instead;
+- `journal` (auto, since 0.140.0, BUG-000107): the criterion's files that an install by
+  0.139.0 or older did not journal, given their first recorded state once. A file
+  changed or added by hand is listed for a person instead;
+- `sections` (auto since 0.141.0; in 0.140.0 taken only with `--sections`): a flat
+  `catalyst.toml`, written in sections. No other command but `sync` reads one. It is
+  yours while the file contradicts itself: `--apply` then takes no step at all;
 - `judgment` (you): steps the migrations since the last sync (or `--since`)
   leave to a person, with their qualifier. Never taken.
 
 | Option | Meaning |
 |---|---|
 | `--kernel` | A checkout's `framework/kernel` or a kernel release (dir or zip). From a checkout it defaults to the checkout's own; otherwise without it, templates and migrations are not compared (a note says so). |
-| `--apply` | Takes the layout + kernel template steps (+ module templates named by `--template`), journaled as one `catalyst migrate` entry. Idempotent. |
+| `--apply` | Takes the layout + kernel template steps, since 0.140.0 the `journal` step (+ module templates named by `--template`) and, since 0.128.0, the `reference` steps, journaled as one `catalyst migrate` entry. Idempotent. |
+| `--sections` | In 0.140.0, with `--apply`: also writes a flat `catalyst.toml` in sections. Since 0.141.0 `--apply` always does, journaled and not committed, and this option is accepted and changes nothing. Refused, before any step, when the file contradicts itself (`repoed = true` with no URL, server or git remote). |
 | `--template TYPE` | With `--apply`: also add this module type's new template (prefix, template name, or `all`). Repeatable. |
 | `--decline TYPE` | Record (journaled) that you do not want this module template; it is no longer offered until the module ships a different one. Cannot be combined with `--apply` (exit `1`). |
 | `--since VERSION` | List the judgment steps of every migration after this kernel. |
@@ -923,6 +1045,33 @@ Members then also see the workspace's rules, domains and signers read-only, and
 inherit its identity pointer when they have none. `status` lists folders and which
 are members (`spec/workspace-status.schema.json`). `init` with no user name → exit `2`.
 
+### 3.8 `catalyst setup`
+
+```text
+catalyst setup [--repository hosted|local|git] [--yes]
+```
+
+Since 0.132.0 (REQ-000125 Requirement 3, design 35 §3). Readies this machine,
+once, safe to re-run; needs no deployment. Today it readies the repository
+provider; the other parts of design 34's `setup` are still to come (REQ-000123).
+Implementation: `__main__.py:cmd_setup`.
+
+| `--repository` | What the machine's default becomes |
+|---|---|
+| `hosted` | The provider is read from each remote's URL; a self-hosted one is named at `init` (`--provider`, `--provider-api`). |
+| `local` | Forgejo in Docker on this machine (`codeberg.org/forgejo/forgejo:17.0.2`, container `catalyst-forgejo`, HTTP on port 3000, SSH on 2222, data in `$CATALYST_HOME/services/forgejo/data`), so pull requests, reviews and checks, and every gate with them, work locally. It creates the container when missing, starts it when stopped, and leaves it running otherwise. |
+| `git` | Plain git: a bare repository on disk or over SSH. |
+
+The choice is recorded in `$CATALYST_HOME/profile.toml` (`repository`, and
+`provider_api` for `local`); each `catalyst init` proposes it for a project
+whose `origin` names no public host. Without `--repository` the profile's choice
+is used; with neither, it prints the three answers and exits `3`. It checks
+first and does only what is missing: something to do is printed and exits `3`
+until `--yes` (a terminal asks); nothing to do prints `✓ repository …` and exits
+`0`. No provider token is written into the profile; it stays in the provider's
+own CLI or the OS keychain (`cantica-tech/catalyst:framework/kernel/CLI.md`,
+"`catalyst setup`").
+
 ---
 
 ## 4. Commands: agents, hooks, MCP, tasks
@@ -930,8 +1079,9 @@ are members (`spec/workspace-status.schema.json`). `init` with no user name → 
 ### 4.1 `catalyst agent install|uninstall <agent>`, `catalyst agent status`
 
 ```text
-catalyst agent install   (claude-code|copilot|vscode|cursor|codex|gemini)
-catalyst agent uninstall (claude-code|copilot|vscode|cursor|codex|gemini)
+catalyst agent install   (claude-code|copilot|vscode|cursor|codex|gemini|vibe|qwen|junie|grok|devin|kimi
+                          |kiro|antigravity|amp|cline|augment|zed)
+catalyst agent uninstall <the same agents>
 catalyst agent status [--json]
 ```
 
@@ -941,16 +1091,23 @@ Wires catalyst into an agent **at user level, never in a project**
 
 | Agent | What `install` writes |
 |---|---|
-| `claude-code` | `claude mcp remove --scope user catalyst` then `claude mcp add --scope user catalyst -- $CATALYST_HOME/bin/catalyst mcp` (stored in `~/.claude.json`); in `~/.claude/settings.json`: `hooks.Stop` → `catalyst hook stop`, `hooks.SessionStart` → `catalyst hook start --quiet`. If `claude` is not on `PATH`, the MCP command to run by hand is printed. |
+| `claude-code` | `claude mcp remove --scope user catalyst` then `claude mcp add --scope user catalyst -- $CATALYST_HOME/bin/catalyst mcp` (stored in `~/.claude.json`); in `~/.claude/settings.json`: `hooks.Stop` → `catalyst hook stop`, `hooks.SessionStart` → `catalyst hook start --quiet`, and since 0.138.0 `hooks.PostToolUse` → `catalyst hook edit`. If `claude` is not on `PATH`, the MCP command to run by hand is printed. |
 | `copilot` | `~/.copilot/mcp-config.json` `mcpServers.catalyst` (`type: local`, `tools: ["*"]`); `~/.copilot/hooks/catalyst.json` (catalyst's own file: `sessionStart` → `hook start --format json` (30 s), `agentStop` → `hook stop --format json` (120 s), bash and powershell). VS Code's agent reads these hooks too. |
 | `vscode` | The VS Code user profile's `mcp.json` `servers.catalyst` (`type: stdio`). No hooks (use `copilot` for those). |
 | `cursor` | `~/.cursor/mcp.json` `mcpServers.catalyst`; `~/.cursor/hooks.json` `hooks.sessionStart` → `hook start --format cursor`, `hooks.stop` → `hook stop --format cursor`. |
 | `codex` | `[mcp_servers.catalyst]` table in `$CODEX_HOME/config.toml` (default `~/.codex`); `$CODEX_HOME/hooks.json` `hooks.Stop` → `hook stop --format json` and, since 0.120.0 (BUG-000048), a session-start hook → `hook start --quiet`. |
 | `gemini` | `~/.gemini/settings.json` `mcpServers.catalyst` and `hooks.AfterAgent` → `hook stop --format gemini`. Gemini connects to no MCP server in an untrusted folder. |
+| `vibe` (since 0.128.0) | Mistral Vibe: a `[[mcp_servers]]` table in `config.toml`, and `[[hooks]]` tables `session_start` → `hook start --format vibe` and `post_agent` → `hook stop --format gemini` in `hooks.toml`, both in `$VIBE_HOME`, else `~/.vibe`. |
+| `qwen`, `junie`, `devin` (since 0.128.0) | Qwen Code (`~/.qwen/settings.json`), JetBrains Junie (`~/.junie/mcp/mcp.json`, `~/.junie/config.json`), Devin Desktop and CLI, formerly Windsurf (`~/.config/devin/mcp_config.json`, `config.json`): the MCP server and Claude Code's hook shape, `SessionStart` → `hook start --format json`, `Stop` → `hook stop`. |
+| `grok` (since 0.128.0) | Grok Build: `[mcp_servers.catalyst]` in `~/.grok/config.toml`, the same two hooks in `~/.grok/hooks/catalyst.json`. |
+| `kimi` (since 0.128.0) | Kimi Code: `~/.kimi-code/mcp.json`, and `[[hooks]]` tables `SessionStart` → `hook start --quiet` and `Stop` in `config.toml`. |
+| `kiro`, `antigravity`, `amp`, `cline`, `augment`, `zed` (since 0.128.0) | The MCP server only (`~/.kiro/settings/mcp.json`; `~/.gemini/config/mcp_config.json`; `amp.mcpServers` in `~/.config/amp/settings.json`; `$CLINE_MCP_SETTINGS_PATH`, else `~/.cline/data/settings/cline_mcp_settings.json`; `~/.augment/settings.json`; `context_servers` in `~/.config/zed/settings.json`): their hooks cannot block a turn or are not documented, so the session runs `catalyst hook start` and `catalyst check` itself. |
 
-Rules: only catalyst's entries change (recognised by the launcher path in them);
+Rules: only catalyst's entries change (recognised by the launcher path in them,
+in JSON and TOML files alike since 0.128.0);
 a file that holds something of yours is backed up once as `<file>.before-catalyst`,
-one catalyst created never is (since 0.130.0); a file that is not plain JSON is
+one catalyst created never is (since 0.129.0, BUG-000068: install then uninstall
+leaves a machine as it was); a file that is not plain JSON is
 never rewritten — the snippet to add is printed and the command fails (exit `1`).
 `uninstall` removes catalyst's entries and the objects they leave empty, and a file
 catalyst created, with the directories it leaves empty, once nothing of yours is
@@ -978,8 +1135,14 @@ arguments is still taken as catalyst's.
 | Adapter | Command line | Measured |
 |---|---|---|
 | `claude-code` | `claude -p <prompt> --output-format stream-json --verbose` | events, tool calls, token usage, `cost_usd` |
-| `copilot` | `copilot -p <prompt>` | text only; `end.measured: false` |
-| `gemini` | `gemini -p <prompt>` | text only; `end.measured: false` |
+| `copilot` | `copilot -p <prompt> --output-format json` (since 0.125.0) | its JSONL session events: replies, tool calls, denied permissions, turns, duration; `end` made when it exits, `ok` on exit `0` with no `session.error` and nothing denied; `measured: false` unless it wrote token usage (`assistant.usage`); `cost_usd` null (Copilot bills premium requests, not dollars) |
+| `gemini` | `gemini -p <prompt> --output-format stream-json` (since 0.125.0, owner decision B2) | replies (chunks joined into one text per reply), tool calls and results, a tool its policy refused (`policy_violation`) as `denied` (the run is then not `ok`), token usage and duration; no cost, so `cost_usd` is null |
+
+Up to 0.124.0 both Copilot and Gemini ran in plain `-p` mode and only their
+printed text was passed on (`end.measured: false`). A line an adapter cannot
+read is skipped. A run whose agent reported no tokens keeps `measured: false` in
+the run log, and its summary says "tokens not reported" instead of zeros
+(`cantica-tech/catalyst:CHANGELOG.md` 0.125.0).
 
 Events (`spec/run-event.schema.json`): `start`, `session`, `text`, `tool`,
 `tool_result`, `end` (`ok`, `turns`, `usage{input,output,cache_read,cache_write}`,
@@ -1004,7 +1167,7 @@ This user's run log for the project, oldest first, with a total cost line
 ### 4.4 `catalyst hook start`
 
 ```text
-catalyst [--project <dir>] hook start [--format text|json|cursor] [--quiet]
+catalyst [--project <dir>] hook start [--format text|json|cursor|vibe] [--quiet]
 ```
 
 The agent's session-start hook (`cmd_hook_start`). Prints the `catalyst open`
@@ -1020,10 +1183,17 @@ it runs a full `check` and records the baseline in
 - `text`: plain text (Claude Code legacy form).
 - `json`: `{"hookSpecificOutput": {"hookEventName": "SessionStart", "additionalContext": <text>}}` (Codex, Copilot, Gemini, Claude Code).
 - `cursor`: `{"additional_context": <text>}`.
+- `vibe` (since 0.128.0): the text as
+  `hook_specific_output.additional_context` (Mistral Vibe).
+  `json` also serves Qwen Code, Junie, Devin and Grok Build.
 - `--quiet`: record the baseline, print nothing (Claude Code: the MCP server's
   instructions already carry the laws) — except, since 0.120.0 (REQ-000109), one
   line when no one is logged in, saying who would sign the session's entries:
   the system account or nobody. That check reads local files only.
+
+Since 0.122.0 it says when the logged-in person's session has lapsed and the
+system account signs instead; since 0.129.0 the report names each module guide's
+globs (§10.7), as the `catalyst mcp` server's instructions do.
 
 Always exits `0`; prints nothing outside a project.
 
@@ -1105,35 +1275,55 @@ non-blocking).
 catalyst [--project <dir>] hook commit-msg <message_file> [--route]
 ```
 
-A git `commit-msg` hook (`trace.py:check_message`). Passes (exit `0`) when the
-message cites an artifact or rule ID that resolves in the deployment — full
-(`REQ-000012-Ab3xR9pQ`, `br-AUTH-000003-Ab3xR9pQ`) or short (`REQ-000012`,
-`br-AUTH-000003`) — or the subject starts `chore:`/`chore(<scope>):` (any case;
-a module may declare other commit prefixes per tier). Lines starting `#` are
-ignored; a merge in progress (`MERGE_HEAD`) passes; outside a deployment or with
-the criterion unreachable it passes. Otherwise exit `1` with `commit refused —
-cites no artifact or rule ID (or mark it chore:)` or `... IDs that resolve to
-nothing`.
+A git `commit-msg` hook. **Since 0.126.0** (REQ-000129, fw-STRUCTURE-000035,
+000036, ADR-000051) it reviews the staged change in each deployment that
+governs a staged file (the source's, never the criterion's) and writes
+catalyst's signals into the message as git trailers, replacing only its own
+(`__main__.py:_commit_signals`, `signals.py`):
 
-A traced message is then checked for **staged files no journal entry records**: a
-warning during the beta (`format = "1.0-rc"`), a refusal from format `1.0` or with
-`strict_journal = true`. Advice printed: `catalyst journal append --file <path>`
-first, or `catalyst journal adopt HEAD` after. Bypass once: `git commit --no-verify`.
+```text
+Catalyst-Note: -1 onboards 3 file(s): +src/new.py, ~src/app.py, -src/old.py
+Catalyst-Warning: 0 [ITEM-000999] is cited, but resolves to nothing in this deployment
+Catalyst-Break: 1 [no-finished-item] cites ITEM-000012-Ab3xR9pQ, which was Done
+```
 
-What the installed hook decides for one commit:
+The number is the signal's value: a note (`-1`) informs and is always written
+for a change to the source; a warning (`0`) asks for a look; a break (`1`) says a
+rule does not hold (a block rule of the pull-request gate, §5.9). The subject is
+in brackets. A commit needs **no ID and no `chore:`** any more: its note traces it
+(`trace` and the gate's `cites` rule accept it). A break stops the commit (exit
+`1`) only for a signer holding the rule grant (`cmd:rule`, the Rule Steward's by
+default, or `cmd:*`), who is told the ways out (change the code, amend or create
+a rule with `/rule`) or acknowledges it with a `Catalyst-Ack: <why>` line;
+anyone else commits with the break in the message, for the holders of the rule
+grant to settle (`catalyst signal settle`, §5.10). With nothing of the source
+staged, the hook writes nothing and lets the commit through. A merge in progress
+(`MERGE_HEAD`) passes; outside a deployment it passes. Such commits are then
+onboarded by `catalyst monitor` (§5.10).
+
+**Before 0.126.0** the hook (`trace.py:check_message`) passed only a message
+citing an artifact or rule ID that resolves — full (`REQ-000012-Ab3xR9pQ`) or
+short (`REQ-000012`) — or a subject starting `chore:`/`chore(<scope>):`, and
+refused anything else with exit `1`; a traced message was then checked for
+staged files no journal entry records (a warning during the beta, a refusal from
+format `1.0` or with `strict_journal = true`). Bypass once: `git commit
+--no-verify`; `catalyst trace` and `catalyst gate` in CI still see the commit.
+
+What the installed hook decides for one commit (since 0.126.0):
 
 ```mermaid
 flowchart TD
-    A["git commit runs hook commit-msg --route"] --> B["Each staged file goes to the deployment owning it, each checks the message with its own CLI, all must pass"]
-    B --> C{"Outside a deployment, criterion unreachable, or a merge in progress?"}
+    A["git commit runs hook commit-msg --route"] --> B["Each staged file goes to the deployment owning it; each reviews its own staged files"]
+    B --> C{"Outside a deployment, or a merge in progress?"}
     C -- yes --> P["Pass (exit 0)"]
-    C -- no --> D{"Cites a resolving artifact or rule ID, or starts chore:?"}
-    D -- no --> R["exit 1: commit refused"]
-    D -- yes --> E{"Staged files no journal entry records?"}
-    E -- none --> P
-    E -- some --> F{"format 1.0, or strict_journal = true?"}
-    F -- no --> W["Warning (beta), pass"]
-    F -- yes --> R2["Refuse: journal append first, or journal adopt after"]
+    C -- no --> D{"Anything of the source staged?"}
+    D -- no --> P
+    D -- yes --> E["Write Catalyst-Note, -Warning, -Break trailers into the message"]
+    E --> F{"Any break?"}
+    F -- no --> P
+    F -- yes --> G{"Signer holds the rule grant and no Catalyst-Ack: line?"}
+    G -- no --> P2["Pass, the break recorded in the message"]
+    G -- yes --> R["exit 1: change the code, /rule, or add Catalyst-Ack:"]
 ```
 
 `--route` (what the installed hook calls, from the repository top): each staged
@@ -1179,6 +1369,8 @@ newest installed runtime.
 **Instructions** (on `initialize`): a generic paragraph ("catalyst governs
 projects that have a catalyst.toml ...") plus the deployment's laws (as
 `hook start` prints them) when the server's start directory is in a project.
+Since 0.129.0 they also name each module guide's globs, so the agent runs
+`catalyst guide for <path>` before writing such a file (§10.7).
 
 **Prompts.** One per command of the composed `CODE-OF-CONDUCT.md` §4 (kernel and
 modules), read at request time; description = the command's one-line summary;
@@ -1280,6 +1472,33 @@ Every check a deployment can run on itself, in one pass (`scripts/catalyst/check
 10. **Integrity** when the criterion's HEAD is a merge (`criterion integrity`,
     cached per HEAD in `.git/catalyst/integrity/`).
 
+Added since 0.121.0 (`cantica-tech/catalyst:CHANGELOG.md`):
+
+- **Guards** (since 0.133.0, REQ-000135): an artifact already in a guarded state
+  that fails one of its type's guards is a warning, as before; a guard may now end
+  with the words `since <YYYY-MM-DD>`, and `check` skips it for an artifact whose journal
+  shows it entered its state before that date, or never records it entering it,
+  so a guard a module adds does not flag work closed before it existed. The new
+  `subsections_have: <section> / <label>` guard needs every `###` subsection of
+  `## <section>` to carry a `- **<label>**:` item holding a link or a code span (a
+  section with no subsection passes). Every **malformed guard** (an unknown
+  condition, a `since` that is not a date, a `subsections_have` without its `/`) is
+  an error; before 0.133.0 only a malformed `holds` was reported
+  (`framework/kernel/MODULE-SPECIFICATION.md`, `guards`). The
+  software-engineering module 4.2.0 uses both
+  (`subsections_have: "Functional requirements / Tests since 2026-12-10"`).
+- **Unrecorded changes** (since 0.132.2, BUG-000078): a commit whose message
+  carries the commit hook's commit-note waits for the source's monitor; it is
+  reported as waiting, naming `catalyst monitor` (not `journal adopt`), and only
+  ever as a warning.
+- **Pull-request gate rules** (since 0.126.0): a malformed `block` or `propose`
+  rule, a module's or `IAM/gates.json`'s, is an error (§5.9).
+- **Roles** (since 0.130.0): a warning for a role in the criterion's roles
+  template held outside its owner (`scripts/catalyst/roles.py`).
+- **Single-user** (since 0.126.0): a malformed single-user pointer, and anyone
+  else's journal entry or ledger line after the switch, are errors; the binding
+  itself is never checked, so a CI runner checks the criterion anywhere.
+
 It records its result in `.git/catalyst/last-check.json` (the status line).
 Output: the findings then `catalyst check passed|FAILED (<scope>): N error(s), M
 warning(s)` where scope is e.g. `module software-engineering` or `modules a, b` or
@@ -1343,13 +1562,17 @@ table) have no generated index. Never edit an index by hand (law L6).
 catalyst [--project <dir>] trace [<range>] [--pattern-only]
 ```
 
-Checks that every commit in a git range traces, by the commit-msg rule. `<range>`:
+Checks that every commit in a git range traces: it cites an artifact or rule ID
+that resolves, is a `chore:`, or (since 0.126.0) carries the commit hook's
+commit-note (`Catalyst-Note`). `<range>`:
 anything `git log` takes (default `HEAD~1..HEAD`; `HEAD` = whole history). Merges
 skipped; with a deployment, a commit changing files but none it governs is skipped;
 a commit changing no file is checked. Prints `ERROR <sha> '<subject>': <reason>`
 per untraced commit, then a summary. With a deployment and `journal_since`, also
 `WARNING|ERROR unrecorded-change: ...` per commit after the baseline (fails only at
-error level). `--pattern-only`: no deployment needed, accepts any well-formed full
+error level); a commit carrying a commit-note is always a `WARNING` naming
+`catalyst monitor`, which onboards it (since 0.132.2, BUG-000078).
+`--pattern-only`: no deployment needed, accepts any well-formed full
 or six-digit short ID without resolving; the repository is the cwd (or
 `--project`). Exit `1` on any failure or a bad range.
 
@@ -1361,15 +1584,22 @@ release zipapp with `--pattern-only`.
 ### 5.5 `catalyst unrecorded`
 
 ```text
-catalyst [--project <dir>] unrecorded [<range>] [--json]
+catalyst [--project <dir>] unrecorded [<range>] [--strict] [--json]
 ```
 
 Lists non-merge product commits after `journal_since` that change a governed file
 to a blob that was not its latest journaled `after` at that commit (a hand revert
 counts), unless adopted. `<range>` narrows further. One line per commit (sha,
 author, subject, files) then a count; `--json`: `[{commit, author, subject,
-files:[{path,before,after}]}]`. Exit `1` only when something is found at error
-level, on a bad range, for a `--working-copy`, without `journal_since` and without
+files:[{path,before,after}], waits_for_monitor}]`. Since 0.132.2 (BUG-000078) a
+commit whose message carries the commit hook's commit-note waits for the
+source's monitor (`waits_for_monitor: true`): its line names `catalyst monitor`
+instead of `journal adopt`, the count says how many wait, and without
+`--strict` it is a warning even at error level. `--strict` (since 0.122.0,
+BUG-000060) checks at error level whatever the format: a release gate, nothing
+leaves with a commit the journal does not record, a waiting one included. Exit
+`1` only when something is found at error level, on a bad range, for a
+`--working-copy`, without `journal_since` and without
 a range, or when the baseline commit is missing from this clone (shallow
 checkout). Resolve with `/adopt` (`journal adopt` or revert).
 
@@ -1411,6 +1641,113 @@ An SVG `label | value` badge: `check` (default): `passing` (green), amber with
 warnings, red with the error count; `chain`: share of live rules something rests
 on (green ≥80%, amber ≥50%). To stdout or `--out`. It reads `check` state; intended
 for a CI job to publish.
+
+### 5.9 `catalyst gate`
+
+```text
+catalyst [--project <dir>] gate [<range>] [--rules] [--json]
+catalyst [--project <dir>] gate --proposals [--branch <b>] [--from-provider] [--json]
+catalyst [--project <dir>] gate --decline <merge> <artifact> --intent <why> [--branch <b>] [--from-provider] [--as <user>]
+catalyst [--project <dir>] gate --protect [--branch <b>] [--up-to-date] [--yes]
+```
+
+Since 0.126.0: pull requests as gates (REQ-000125, design 35 §4,
+fw-STRUCTURE-000031), through GitHub, GitLab or Forgejo behind one interface.
+Source: `cantica-tech/catalyst:framework/kernel/CLI.md`, "`catalyst gate`".
+
+**Checking a range** (gate iii). `<range>` (default `HEAD~1..HEAD`) and the
+commits checked are `trace`'s: merges skipped, and with a working copy commits
+that change no governed file. One `ERROR <sha> '<subject>': <rule>: <reason>`
+line per rule a commit breaks, then a summary naming the rules applied. Exit `1`
+if any is broken, if the rules are malformed, or on a bad range. Since 0.132.1
+(BUG-000077) the gate and the commit hook agree on an acknowledged break: a
+commit's `Catalyst-Ack:` is shown with its break, which still fails until a
+holder of the rule grant settles it (`signal settle --how rule|dismiss`, §5.10);
+a settled break prints as `SETTLED …` and passes, and an artifact cited both in
+full and by its short ID counts as one break. `--json`:
+`{passed, checked, rules, breaches, problems}`, each breach with `acknowledged`
+and `settled` (since 0.132.1). Run it in any provider's CI as a required check
+(`catalyst gate "$BASE_SHA..$HEAD_SHA"`).
+
+**The rules** come from each installed module's `module.yaml`
+(`pull_requests: {block: [...], propose: [...]}`), overlaid by `IAM/gates.json`'s
+`pull_requests` section: a rule with a default's `id` replaces it, a new `id`
+adds one, `off: [<id>, …]` turns defaults off (what `init --gate-merge-moves off`
+and `--gate-merge-checks off` write, since 0.132.0). A `block` rule's `check` is
+`cites` (every commit cites an artifact or rule ID, or is marked as a tier that
+needs none) or `cited-state` (no artifact a commit cites was, for one of the
+rule's `types`, in one of its `states` when the commit was made). A `propose`
+rule (`id`, `type`, `to`) is what a merge proposes for each artifact of `type`
+its commits cite. `--rules` lists the rules in force and where each comes from
+(`module:<id>` or `project`), exit `1` while any is malformed.
+
+**Merge proposals** (gate ii). `--proposals` lists the moves merges on the main
+branch (`--branch`, else the remote's default, else `main` or `master`) after
+`journal_since` propose; nothing moves (law L4): the artifact's owner (its
+`Assignee`, else its signer) confirms with `catalyst status set`, or declines
+with `--decline <merge> <artifact> --intent <why>`, journaled so that merge never
+proposes it again; only the owner may decline. `--from-provider` also reads the
+pull requests the provider lists as merged (squash and rebase merges leave no
+merge commit). `--proposals --json`: `spec/gate-proposals.schema.json`; the inbox
+lists the same moves (kind `merge-proposal`).
+
+**Protecting the branch.** `--protect` makes the gate a required check
+(`catalyst-gate`) on the product's main branch through its provider, with pull
+requests required. Without `--yes` it prints what it would send and exits `3`.
+Since 0.131.0 (BUG-000076) a pull request's branch need not hold the protected
+branch's tip; `--up-to-date` requires it (GitHub `strict`, Forgejo
+`block_on_outdated_branch`; on GitLab the project's merge method decides, and the
+plan says so). catalyst writes no CI job into the project (law L5): the
+project's own CI runs a job named `catalyst-gate`.
+
+### 5.10 `catalyst monitor`, `catalyst review`, `catalyst signal`
+
+Since 0.126.0 (REQ-000129, fw-STRUCTURE-000035, 000036, ADR-000051): hand-made
+source changes onboarded on their own. The commit hook writes signals into each
+source commit (§4.6); these commands onboard, review and settle them. Source:
+`cantica-tech/catalyst:framework/kernel/CLI.md`, "Hand-made source changes".
+
+```text
+catalyst monitor --branch <b> [--no-fetch] [--review] [--as <user>] [--json]
+catalyst review <commit> [--json]
+catalyst signal list [--all] [--json]
+catalyst signal add <commit> --kind warning|break [--subject <rule>] --text <what, where> [--as <user>]
+catalyst signal settle <commit> --how code|rule|dismiss [--by <commit|rule>] --intent <why> [--as <user>]
+```
+
+- **`monitor`** onboards the commits of the source's branch `<b>` after the
+  baseline that the journal does not record: each is adopted (`journal adopt`,
+  signed by whoever runs it, the commit's author kept as `commit_author`), with a
+  `signal` entry recording its trailers and the monitor's own findings. Since
+  0.127.0 (STEP-000170) `--branch` is required: `origin`'s branch, fetched first
+  (`--no-fetch`: as last fetched), when the source has it, else the local branch;
+  a branch that exists nowhere is refused. In a multi-user criterion only a
+  Criterion Admin of it or an Admin runs it; in a single-user one, its jōshi.
+  `--review` then has the agent review each onboarded commit (`/review-changes`
+  through `agent run`, §4.2).
+- **`review`** prints what an agent judges a commit with: its governed changes
+  and diff (the first 60,000 characters), the signals it carries, and the rules
+  its files serve, found through their journal history, with their text; with
+  none known, the domains to read (`spec/review.schema.json`). Reads only.
+- **`signal add`** records a warning or break found after the commit (the
+  monitor's review), for whoever monitors the source. The kernel's
+  `/review-changes <commit>` procedure uses it; it never changes code or rules
+  and never settles.
+- **`signal list`** prints the warnings and breaks not settled (`--all`: also
+  the settled ones). Reads only.
+- **`signal settle`** settles a commit's warnings and breaks, journaled:
+  every settlement checks the `journal` grant and needs an `--intent` (the
+  parser shows it as optional; `signals.py:settle` refuses without one). `code`
+  (the code was brought back in line; `--by` the fixing commit) needs nothing
+  more; `rule` (a rule was amended or created, `--by` the rule) and `dismiss` (not
+  a real break) also need the rule grant, and only they clear a break for
+  `catalyst gate`. Since 0.132.1 `<commit>` is any revision (`HEAD`, a branch)
+  or a SHA prefix, and a commit the monitor never onboarded has the warnings and
+  breaks its message carries recorded first.
+
+The inbox lists them as `commit-warning` and `commit-break` for holders of the
+rule grant, a noted commit not yet onboarded as `unrecorded-commit`, and what the
+shared criterion has that this one lacks as `criterion-behind` (since 0.126.0).
 
 ---
 
@@ -1478,8 +1815,11 @@ catalyst [...] identity login   [--issuer <url> [--client <id>]] [--password [--
 catalyst [...] identity logout  [--issuer <url> [--client <id>]]
 catalyst [...] identity whoami  [--issuer <url> [--client <id>]] [--json] [--as <user>]
 catalyst [...] identity status  [--issuer <url> [--client <id>]] [--json]
+catalyst [...] identity start   [--dir <checkout>] [--issuer <url>] [--wait <s>] [--last]
 catalyst [...] identity link <user> [--as <user>]
 ```
+
+(`identity single|multi|rebind`, for single-user criteria: §6.6.)
 
 The deployment's pointer to catalyst-users and this person's login
 (`__main__.py:cmd_identity`, `scripts/catalyst/provider.py`, the vendored
@@ -1492,24 +1832,31 @@ cantica-tech/catalyst-users first, then re-vendored with `scripts/vendor_identit
 | `login` | Device flow: prints `Open <verification URI>` and `confirm the code <code>`, waits, stores tokens owner-only, discards the old snapshot, then prints `whoami`. With `--password` (since 0.120.0, REQ-000107, fw-IDENTITY-000002): a password login through the provider's password client, the password from `--password-command` (its first line), else one line of standard input, else asked without echo — never an argument. Tokens go to catalyst-users' own credentials file when this machine's catalyst-users is set up for the same provider, spelled the same, with the same login client (one login for both tools, REQ-000108; that file holds one login at a time), else to `$CATALYST_HOME/identity/<hash>.json`, one file per provider (canonical issuer) and client. | provider | home |
 | `logout` | Revokes the session, deletes tokens and snapshot; warns if revocation failed. With a shared login, a logout from either tool ends both. | provider | home |
 | `whoami` | Verified now: username, name, issuer, subject, userid (`(none yet: given at your first signature)`), groups, roles, grants, reconciliation level, criteria administered (`spec/identity-whoami.schema.json`). Inside a deployment it is the deployment's signer (rewrites the snapshot). | provider | snapshot |
-| `status` | Provider, issuer, whether tokens are stored. No network. Always exit `0`. | — | — |
+| `status` | Provider, issuer, `logged_in` (tokens stored) and, since 0.122.0 (BUG-000059), `session` from the tokens' expiry, read without the network: `active`, `refreshable`, `expired` (access and refresh tokens both expired: "logged in, session expired — run catalyst identity login"), `none`. Since 0.123.0 it also asks the provider, when tokens are stored and it is reachable, whether it confirms the login through the person's own session (never the system account): `verified` = `yes` (with `username`), `no`, `unreachable`, `not_checked` (`spec/identity-status.schema.json`). Since 0.127.0 it also logs a catalyst-users start made by hand (see `start`). Always exit `0`. | provider (`verified` only) | — |
+| `start` | Since 0.127.0 (REQ-000130, fw-IDENTITY-000018): starts catalyst-users on this machine, `docker compose up -d` run without a shell in its checkout (`--dir`, else the last logged start's; one with no `compose.yaml` beside `keycloak/realm-catalyst.json` is refused), then waits up to `--wait` seconds (default 90, `0` not at all) for the realm: `--issuer`, else the deployment's, else `http://localhost:8080/realms/catalyst`. Needs no deployment. Every start is logged in `$CATALYST_HOME/services/catalyst-users/logs/runs.log`, one JSON object per line, the last the latest (`at`, `how`, `user`, `cwd`, `config`, `command`, `exit` — `127`: docker missing —, `started_at`, `ready`, `error`); a start made outside catalyst is appended by `start` and `status` as `how: observed`, its `command` null. `--last` prints the latest logged start and starts nothing. Exit `0` once started and ready (or not waited for), `1` otherwise. | Docker, the realm | home |
 | `link` | Keep a retired user's userid (name, username or userid) as yours, once (migration 0.106.0); appends a ledger line. | provider | criterion |
 
 With `--issuer`, `login`/`logout`/`whoami`/`status` work outside any deployment
 (e.g. before `init`). Since 0.120.0 the identity core in `scripts/catalyst/identity/`
 is catalyst-users **0.11.0** (it was 0.7.0), providers are matched by canonical
 issuer, and a token file kept under the pre-0.120.0 `url` pointer shape is no
-longer read: log in once more. Known gap (2026-11-01): `identity status` can say
-logged in while a writing verb (and `whoami`) falls back to the system account,
-when the login has lapsed; it is to be fixed in the next kernel round. Without `--issuer` inside a deployment with no pointer:
+longer read: log in once more. The gap noted on 2026-11-01 (`identity status`
+saying logged in while a writing verb fell back to the system account after the
+login lapsed) was fixed in 0.122.0 (BUG-000059): `session` and, since 0.123.0,
+`verified` above. The identity core is vendored from catalyst-users 0.12.0 since
+0.131.0 (`cantica-tech/catalyst:CHANGELOG.md`). In a single-user criterion,
+`login` has nothing to log in to (exit `1`), `logout` nothing to end, `status`
+and `whoami` show the mode and the binding, and `configure` and `link` refuse
+(use `identity multi`). Without `--issuer` inside a deployment with no pointer:
 `IAM/identity.json is missing: catalyst identity configure --issuer <url>` (exit 1).
 `--as` on `whoami`/`link` only selects among the static test backend's people.
 
-### 6.5 `catalyst user ...`, `catalyst role ...` (always refuse)
+### 6.5 `catalyst user ...`, `catalyst role ...` (always refuse, but `role document`)
 
 ```text
 catalyst user <anything>
 catalyst role <anything>
+catalyst role document
 ```
 
 Kept for the `/user` and `/role` slash commands; since design 29 they **always**
@@ -1521,6 +1868,53 @@ the same way: their options, the code behind them and
 `spec/user|role.schema.json` are gone (up to 0.119.2 the old `add`, `remove`,
 `modify`, `assign-role` options were parsed but unused). Listing people:
 `catalyst list user`.
+
+**`catalyst role document`** (since 0.123.0, REQ-000118; reshaped in 0.130.0,
+REQ-000134) is the one verb that works: read-only, no grant, it prints the roles
+document to give `catalyst-users roles provision` (`__main__.py`, `args.rest[:1]
+== ["document"]`). Since 0.130.0 that is the kernel's overarching roles (its
+roles template: Contributor, Rule Steward, Release Manager, Observer, Admin,
+Criterion Admin), then each installed module's own roles (`roles` in
+`module.yaml`), in install order, each tagged with its `owner` (`kernel` or the
+module's id). A module entry naming a kernel role, an id another installed module
+declares, or no role of its own (no `name`: the grant form 0.123.0 to 0.129.0
+took, `{id, actions}` adding a module's commands to a kernel role) is reported on
+stderr and left out (fw-IDENTITY-000014, fw-IDENTITY-000020). See §2.5 for the
+roles and their grants.
+
+### 6.6 Single-user criteria
+
+```text
+catalyst [...] identity single [--mode duke|duchess|jōshi] [--as <user>] [--intent <why>]
+catalyst [...] identity multi  [--issuer <url>] [--provider keycloak|static] [--client <id>]
+                               [--catalyst-client <id>] [--intent <why>]
+catalyst [...] identity rebind [--new-account] [--intent <why>]
+```
+
+Since 0.126.0 (REQ-000128, fw-IDENTITY-000016, ADR-000050). A single-user
+criterion has one person, the jōshi, holding every right, with no catalyst-users
+at all. The owner may call the mode `duke` or `duchess` (or write `joshi`): each
+is a proxy for the role `jōshi`, with the same rights. The jōshi is the local
+account running catalyst, verified by the operating system, and only on the
+account (its username, and its uid where the system has one) and the machine (a
+hash of its id) `IAM/identity.json` binds. Install one with `catalyst init
+--mode …` (§3.1). Source: `cantica-tech/catalyst:framework/kernel/CLI.md`,
+"Single-user criteria: the jōshi".
+
+| Subcommand | What it does |
+|---|---|
+| `single` | Makes a multi-user criterion single-user. The verified signer running it, who must hold `cmd:*` there, becomes the jōshi and keeps their userid; the others stay in the ledger as history and sign no more. The pointer it replaces is kept as `previous`. On a single-user criterion it changes only the title (default `jōshi`). Journaled. |
+| `multi` | Moves a single-user criterion to catalyst-users: the previous pointer when no `--issuer` is given. The jōshi, verified here, logs in to the provider first (`catalyst identity login --issuer <url>`); their provider identity keeps the jōshi's userid, as the jōshi's own ledger line or a new one that `succeeds` it. An identity that already signs under another userid is refused. Then make them the criterion's admin in catalyst-users. Journaled. |
+| `rebind` | Ties the jōshi to the account and machine running catalyst now, journaled with both bindings. Another OS username needs `--new-account`. |
+
+While single-user, every signature is the jōshi's, with grants `cmd:*` and
+`reconcile:full`, the role `jōshi`; on another account or machine nothing is
+signed (the refusal names `identity rebind`). `catalyst approve` lets the jōshi
+approve their own version under any gate, and `catalyst reconcile <case> accept`
+lets them accept their own proposal; both entries carry
+`single_user_assent: true` (law L4's single-user exception) and count for nothing
+once the criterion is multi-user. `share create --driver serve` and `members`
+refuse: a single-user criterion is never served.
 
 ---
 
@@ -1659,7 +2053,7 @@ meta-rule as written in the handbook (`rr-META-015`).
 | `backlog` | `backlog [--json]` | Open items per type/status (open = not a closed state), open items missing a required link, rules no open item targets, `coverage` of active rules. |
 | `graph` | `graph [--json]` | `rules`, `domains`, `artifacts` (with `links`, `mentions`, row items), `types` (fields, states, grounding). |
 | `impact` | <code>impact &lt;id&gt; [--up&#124;--down] [--depth N] [--json]</code> | `upstream` / `downstream` transitively, each with `depth` and `via{id,field,on}`; prose mentions listed apart. Unknown → `1`. |
-| `inbox` | `inbox [--json]` | What waits for a person, kinds `unrecorded-commit`, `unrecorded-change`, `reconciliation`, `analysis`, `approval`, `proposal`, `overdue`, each with `evidence` and `settle` commands. Always `0`. `--working-copy`: last four kinds. |
+| `inbox` | `inbox [--json]` | What waits for a person, kinds `unrecorded-commit`, `unrecorded-change`, `reconciliation`, `analysis`, `approval`, `proposal`, `overdue`, and since 0.126.0 `merge-proposal`, `commit-warning` and `commit-break` (for holders of the rule grant) and `criterion-behind`, each with `evidence` and `settle` commands. Always `0`. `--working-copy`: last four kinds. |
 | `approvals` | `approvals <id> [--json]` | Each gate covering the entity: counted approvals for its current version, missing count. |
 | `landing show` | `landing show [--json]` | The landing policy in force (`IAM/landing.json`, else the kernel's `standard`) and its source; rules as <code>match -&gt; one pull request per &lt;group&gt;, &lt;review&gt;, merge &lt;auto&#124;admin&gt;</code>. |
 | `definition list` | `definition list [--json]` | Each deployed `definitions/<type>.md`: slug, version, description. |
@@ -1685,7 +2079,22 @@ ID, Name, Filename (from the title), initial status, dates, `Signed-off-by` and 
 given fields (references as comma-separated IDs, each checked to exist), registers
 it in the index, journals. Refuses a missing required field (`HK needs --field
 Targets=…, --field Domain=…`), a reference that does not resolve, an initial status
-a gate covers, or a grant that does not allow `create`/`create-<type>`. The
+a gate covers, or a grant that does not allow `create`/`create-<type>`.
+
+**A type a module's command creates** (since 0.122.0, REQ-000113,
+fw-STRUCTURE-000026). A module may declare, per type in `module.yaml`,
+`created_by: /<command>`. For such a type the kernel composes no generic
+`/create <type>` part, `catalyst new <PREFIX>` refuses unless it runs with
+`--command /<command>` (which that command's procedure passes) and names the
+command, that command's grant also allows the creation, and `catalyst spec
+create <type>` gives the command's procedure. Since 0.124.0 (REQ-000119)
+`created_by_exclusive: true` makes that command's grant (`cmd:<command>` or
+`cmd:*`) the only one that counts: neither `cmd:create` nor a `create-<type>`
+alias. The software-engineering module 4.2.0 declares `created_by` for `BUG`
+(`/create-bug`), `REQ` (`/create-req`), `TEST`, `STEP`, `FEAT` and `ADR`; the
+knowledge-base module declares `KB` (`/kb-setup`) and `KBUILD` (`/kb-build`)
+exclusive (`cantica-tech/catalyst-software-engineering:module.yaml`,
+`cantica-tech/catalyst-knowledge-base:module.yaml`). The
 sections below the field table are left for the agent to write (then `journal
 append` the edit, or use `edit --section`). Output: `<ID>  <file>`.
 
@@ -1720,8 +2129,14 @@ catalyst [...] status set <id> <status> [--force] [--through] [--as] [--intent] 
 ```
 
 Sets `Status`, checked against the type's statuses, declared transitions, the
-module's guards (`holds: <condition>`), an active governing `WORKFLOW-` (its
-`## Transitions` rows: From/To/Role/When), and approval gates.
+module's guards, an active governing `WORKFLOW-` (its `## Transitions` rows:
+From/To/Role/When), and approval gates. The refusal names each failing guard
+condition: `children_closed: <field>`, `nonempty: <field>`,
+`section_written: <heading>`, `holds: <condition>`, and since 0.133.0
+(REQ-000135) `subsections_have: <section> / <label>`, which names each `###`
+subsection of `## <section>` with no `- **<label>**:` item holding a link or a
+code span. A guard ending in `since <YYYY-MM-DD>` is applied by `status set` as
+any other; only `check` dates it (§5.1).
 
 - `--force`: writes a value outside the statuses or past a failing **guard**
   (recorded in the journal). Never passes a gate or a governing workflow.
@@ -1775,7 +2190,10 @@ a gate covers the rules of a domain, or a type entering a state (optionally `whe
 a condition holds), and needs N approvals from one role. `approve` writes one
 journal entry (action `approve`, no file changed) naming the gate and the entity's
 current blob. Refused: gate does not cover it; signer inactive or lacking the role;
-signer is the **author** of that version; second approval by the same person.
+signer is an **author** of that version; second approval by the same person.
+Since 0.139.0 a version can have several authors: everyone a merge combined
+(`authors` on its entry), and everyone who recorded that same version, so taking
+someone's version to settle a conflict, or restoring it, leaves them its author too.
 Changing the text voids earlier approvals. Output says how many are still missing.
 On a proposal case, it approves the proposed version.
 
@@ -1799,7 +2217,7 @@ catalyst [...] propose <id> --from <file|-> [--title <t>] [--as] [--intent] [--t
 Opens a `RECON-` case with `Trigger: proposal`: base = the entity file's current
 blob, proposed content kept at `reconciliations/<RECON-id>.proposed`; the entity is
 untouched. A rule is proposed as its whole rule document. Needs a `propose` or
-`full` reconciliation level. Re-running `propose` on the case (via `reconcile
+`full` reconciliation level, and no grant since 0.139.0 (BUG-000101). Re-running `propose` on the case (via `reconcile
 <case> propose --from`) revises it against a new base.
 
 ### 9.11 `catalyst reconcile`
@@ -1861,7 +2279,11 @@ defaults to the checkout's (required from a zipapp).
 The four-eyes analysis of existing code (`ANALYSIS-PLAYBOOK.md`, `/run-analysis`;
 `scripts/catalyst/analysis.py`): an `ANALYSIS-` record in `analyses/`, reports in
 `analyses/reports/<ID>/`. Each phase journals the record and its reports
-(grant `run-analysis`); a skipped phase is refused (exit `1`).
+(grant `run-analysis`); a skipped phase is refused (exit `1`). Since 0.125.0
+(REQ-000121) the writing verbs `start`, `record`, `diff`, `reconcile`, `decide`,
+`close` and `abandon` take `--json` and print one object
+(`spec/analysis-change.schema.json`): the verb, the analysis's phase after it, its
+warnings, what it did, and the analysis as `analysis status --json` reports it.
 
 | Subcommand | Synopsis | Effect |
 |---|---|---|
@@ -1892,6 +2314,71 @@ stateDiagram-v2
     Closed --> [*]
     Abandoned --> [*]
 ```
+
+### 9.16 `catalyst merge table` / `merge on` / `merge off` / `merge report`
+
+```text
+catalyst [...] merge on|off [--yes] [--as <admin>] [--intent <why>] [--json]
+catalyst [...] merge table [<TYPE>] [--json]
+catalyst [...] merge report [--since <date>] [--json]
+```
+
+Since 0.139.0 (ADR-000053, REQ-000145); `merge on` and `merge off` since 0.142.0
+(REQ-000149). `table` and `report` only read. The merge table says
+which role **decides** each part of an entity (its title, a field, a `##`
+section) and which may **write** it. A module declares the lines of its own
+types in `module.yaml` `merge`; a criterion replaces or adds one in
+`IAM/merge.json`:
+
+```json
+{
+  "format": 1,
+  "rules": [
+    { "type": "REQ", "part": "section:Summary",
+      "decides": ["product-owner", "tech-lead"] }
+  ]
+}
+```
+
+- `merge table`: the lines in force and where each is from (kernel, module or
+  criterion), and whether the table is on. It names the roles that hold no
+  `create` grant: they change an entity only where a line in force names them.
+- `merge report`: for each file two sides changed at once, what the table would
+  have decided, part by part, then where a person decided otherwise and the
+  parts no line covers. It reads what the journal has recorded since 0.139.0
+  (`role_ids`, `versions`, `stopped`), so earlier merges are not in it.
+
+Since 0.141.0 the report also says who was asked about a part both sides changed,
+and whether they kept the shared version or which `RECON-` case holds both
+(`asked` with `--json`).
+
+**Turning it on** (since 0.142.0). Off, which is the default, the table decides
+nothing. `merge on`, an admin's, shows the lines that would decide and exits `3`
+without `--yes`; `merge off` stops it. A line that changes later, by a module's
+new version or by hand, waits for a new `merge on`, and `check` warns meanwhile.
+While it is on, `edit`, `link`, `unlink`, `rename` and `restore` ask it about
+anyone but an admin:
+
+| Your roles, on the part you change | What happens |
+|---|---|
+| One decides it | The change is made; the journal records the role (`decided_as`) |
+| One writes it | It becomes a proposal, whatever your reconciliation level |
+| None, and the entity is yours | It becomes a proposal |
+| None, and it is not yours | Refused, naming who decides; `propose` still offers it |
+| No line in force covers the part | As with the table off |
+
+- The first two need no `create` grant, on that part only. `restore` keeps its own.
+- A change that touches several parts has the strictest outcome.
+- A proposal is decided by whoever decides **every** part it changes, or by an
+  admin. They need no other grant or level, and a `full` level alone no longer
+  decides such a part. Nobody accepts their own. `inbox` lists yours first.
+- What was changed by hand is checked when it is published (§10.4).
+
+**The table settles no merge**, on or off: when two people who may both change a
+part do so at once, the second is asked (§10.4). `check` reports a
+malformed line, or one naming an unknown type, field or role, as a
+`merge table:` error. Schemas: `spec/merge-table.schema.json`,
+`spec/merge-report.schema.json`.
 
 ---
 
@@ -1924,6 +2411,14 @@ versions, and the kernel and module **migrations** between the versions.
 then refreshes the criterion's `.venv` to the vendored CLI (a failure is a warning:
 run `catalyst open`). Output ends with `Next: the migrations' judgment steps above,
 a DEPLOYMENT.md history line, then catalyst check.`
+
+Since 0.129.0 `apply` also renders a missing module guide into `guides/<name>.md`
+(never overwriting a deployed one, §10.7), and writes and journals the project's
+pointer only when it changes (BUG-000069: a release bump that had already set
+`kernel_version` stopped the sync half-applied). Since 0.130.0 the migration
+writes the roles template's next version, each role under its owner, keeping the
+criterion's own roles (judgment steps: upgrade the modules, provision the roles
+again, give each person a kernel role).
 
 Safety: locally edited command files or kernel documents are reported, never
 overwritten; a recompose conflict stops the sync before anything is written; files no
@@ -1969,6 +2464,7 @@ catalyst [...] module verify [<id>] [--json]
 catalyst [...] module available <id> [--json]
 catalyst [...] module install <dir|zip|git URL[@ref]> [--kernel <dir>] [--as] [--intent] [--json]
 catalyst [...] module upgrade <id> [<dir|zip|git URL[@ref]>] [--kernel <dir>] [--base-kernel <dir>] [--plan] [--as] [--intent] [--json]
+catalyst module audit <module checkout> [--kernel <dir>] [--warnings] [--json]
 ```
 
 `scripts/catalyst/modules.py`. The record `modules/modules.json` holds per module:
@@ -1988,11 +2484,25 @@ commit (git source), sha256 of the deployed tree (text normalised to LF).
   `--kernel` is not the deployed version; a merge would conflict; a URL/ref looks
   like an option; or it collides with the kernel or an installed module (id, entity
   prefix/folder/definition, namespace, meta-rule ID, slash command, tier id, a
-  different grounding type). `--kernel` unreachable → exit `2`.
+  different grounding type). `--kernel` unreachable → exit `2`. Since 0.129.0 it
+  also refuses a module whose guides are wrong or share a name with an installed
+  module's (`MODULE-SPECIFICATION.md` §6.7), and renders its guides; since 0.130.0
+  it refuses a module whose role id the kernel or an installed module already
+  holds.
 - `upgrade`: moves one module through `sync plan|apply` (`--plan` = plan only;
   `--base-kernel` defaults to `--kernel`; the kernel stays). Without a source, the
   recorded repository is fetched. Hidden pass-through options `--cli`,
   `--commands-dir`.
+- `audit` (since 0.130.0, REQ-000134, fw-IDENTITY-000020): a module's standard
+  role-ownership audit, run on the module's checkout; needs no deployment and
+  reads only. Errors (exit `1`): a `roles` entry with no `name` (the old grant
+  form), one whose id the kernel holds, one granting a `/command` that is not the
+  module's own; a kernel role, or another catalogued module's role found checked
+  out beside it, named in the module's files. Warnings (`--warnings` prints them):
+  a one-word role name of another owner as a capitalised word. Its `migrations/`
+  and `CHANGELOG.md` are history and not read. The kernel's side is
+  `scripts/check_kernel_purity.py`, which reports a module's role named in the
+  kernel.
 
 `install` and `upgrade` side by side:
 
@@ -2019,8 +2529,8 @@ the union; the first module's invariants sit at the criterion root
 ```text
 catalyst [...] share info [--json]
 catalyst [...] share status [--fetch] [--json]
-catalyst [...] share pull
-catalyst [...] share push -m <message> [--as] [--no-pr] [--yes] [--json]
+catalyst [...] share pull [--take-shared <code>] [--dispute <code>]
+catalyst [...] share push -m <message> [--as] [--no-pr] [--take-shared <code>] [--dispute <code>] [--propose] [--yes] [--json]
 catalyst [...] share create <url> [--driver git|serve] [--branch criterion] [--protect] [--as] [--yes]
 catalyst [--project <dir>] share join [<url>]
 catalyst share login <server-url> [--token <t>]
@@ -2034,11 +2544,39 @@ Driver (`scripts/catalyst/store.py`): `catalyst.toml` `share` (`git`, `serve` wi
 |---|---|---|---|
 | `info` | driver, remote, branch, capabilities (`pull, push, pull-request, integrity, protect`) | server URL | `local`: `(nothing: local only)` |
 | `status` | unpublished changes, ahead/behind (`--fetch` first) | vs. last-seen server batch | `0` |
-| `pull` | `criterion sync` (fast-forward; refuses with local work) | writes changed files, appends others' shards; stops when a file changed on both sides (a `RECON-` for a human) | `1` on refusal; `local` says how to share |
-| `push` | `criterion push`: preview → assent → topic branch `<user>/<UTC stamp>`, commit, rebase onto the shared branch (after fetching others' pins), regenerate indexes (+ journal entry if a union merge changed one), `check` + `integrity`, push with lease, share pins, `gh pr create` (unless `--no-pr`) | sends changed files + new blobs as one all-or-nothing batch | `3` without `--yes` (non-TTY); nothing to publish → `0`; `local` → `1` with `share create` advice |
+| `pull` | `criterion sync` (fast-forward; refuses with local work) | writes changed files, appends others' shards; merges what both sides changed by part | `1` on refusal; `3` when a part is asked about, nothing written; `local` says how to share |
+| `push` | `criterion push`: preview → assent → topic branch `<user>/<UTC stamp>`, commit, rebase onto the shared branch (after fetching others' pins), regenerate indexes (+ journal entry if a union merge changed one), `check` + `integrity`, push with lease, share pins, `gh pr create` (unless `--no-pr`) | sends changed files + new blobs as one all-or-nothing batch | `3` without `--yes` (non-TTY), and when a part is asked about; nothing to publish → `0`; `local` → `1` with `share create` advice |
 | `create` | `criterion create <url>`: `.gitattributes`, CI workflow, `bin/catalyst.pyz.sha256`, push, record `repoed`, `catalyst_repo_url`, `criterion_branch` in `catalyst.toml` (**staged**); `--protect` = `criterion protect --yes` | `--driver serve --as <user>`: writes `share = "serve"`, `share_url` (journaled, staged), pushes every file | `3` without `--yes` |
 | `join` | clone `catalyst_repo_url` (or `<url>`) into the home store on the shared branch (or update); refuses a same-named criterion with another remote; fills runtime | empty criterion filled by a pull | `catalyst open` does the same |
 | `login` | — | stores the token (from `--token` or one stdin line) in `$CATALYST_HOME/credentials` | no token → exit `1` |
+
+Since 0.139.0 both drivers merge what catalyst generates (indexes, fields derived
+from references, the signers ledger) by what each side added and removed. What
+people wrote on both sides merges by part since 0.141.0:
+
+- A part (title, field, section, rule) that one side changed lands.
+- A part both changed is asked about: nothing is published or written, exit `3`,
+  and each part is printed with both versions and a code. `--take-shared <code>`
+  keeps the shared version; `--dispute <code>` opens a `RECON-` case holding both.
+  Both options repeat. The code stands for those two versions: once either
+  changes, the question is a new one. The person answers, never an agent (L4).
+- What has no parts (`IAM/`, templates, a file one side removed) still stops, and
+  the stop is journaled once per set of versions (`action: "conflict"`).
+- Work that is fine alone and wrong together lands, and a `RECON-` case names both
+  changes (`together` with `share push --json`). An error is refused by the check
+  instead; a server, which has accepted the push by then, opens the case for it too.
+
+Where the merge table is on (since 0.142.0, §9.16), a push also looks at what was
+changed by hand:
+
+- A part others decide, or a `Status` that neither `status set` nor an accepted
+  proposal moved, is asked about: nothing is published, exit `3`. With `--propose`
+  it becomes a proposal for whoever decides it, and the rest is published
+  (`proposed` with `share push --json`).
+- The preview names what a role of yours decides.
+- A change to `IAM/merge.json` by anyone but an admin is refused.
+- A server checks again, and refuses what the client did not settle. Through git
+  alone the check is advice: who may push to the repository can go around it.
 
 A `share push` with the git driver, from the agent's first call to the pull request:
 
@@ -2101,8 +2639,9 @@ sequenceDiagram
 catalyst [...] criterion status [--fetch]
 catalyst [...] criterion create [<url>] [--branch criterion] [--yes]
 catalyst [--project <dir>] criterion join [--url <url>]
-catalyst [...] criterion push -m <message> [--as] [--no-pr] [--url <url>] [--yes]
+catalyst [...] criterion push -m <message> [--as] [--no-pr] [--url <url>] [--take-shared <code>] [--dispute <code>] [--yes]
 catalyst [...] criterion sync [--url <url>] [--yes]
+catalyst [--working-copy ...] criterion combined [--since <rev>] [--open] [--as] [--json]
 catalyst [--working-copy ...] criterion integrity [--head HEAD] [--parent <rev> ...]
 catalyst [...] criterion protect [--yes]
 ```
@@ -2123,12 +2662,19 @@ legacy, kept "for one minor"; `move --to-home` converts.
 - `join [--url]`: bring a shared criterion to this machine (home store clone, or
   legacy submodule init on the shared branch). No assent gate (local only).
 - `push`: as `share push` (git). A local-only deployment is first published to
-  `--url` (asked on a TTY; else exit `1` naming `--url`; assent needed). Rebase
-  conflicts abort: nothing pushed; resolve by hand or withdraw your side and open a
-  `RECON-` case — never auto-resolve. A remote topic branch holding commits you lack
+  `--url` (asked on a TTY; else exit `1` naming `--url`; assent needed). A part both
+  sides changed is asked about (§10.4). A conflict in what has no parts aborts:
+  nothing pushed; resolve by hand or withdraw your side and open a `RECON-` case. A remote topic branch holding commits you lack
   (a reviewer's suggestion) is refused: pull first.
 - `sync`: fast-forward to `origin/<shared>`; refuses with uncommitted changes or
-  commits no remote branch contains.
+  commits no remote branch contains. Since 0.141.0 it says what the merges it
+  brought in made wrong together, as `combined` does.
+- `combined` (0.141.0): what two pull requests, open at the same time and merged one
+  after the other, made wrong together, still so and named by no case. It looks at
+  the latest 10 such merges, or at those after `--since`. `--open` opens a signed
+  `RECON-` case for each, for `push` to publish. The next push of whoever landed
+  second does it anyway. Exit `0`; `1` when `--open` could not open one. A squashed
+  or rebased pull request leaves no merge and is not seen.
 - `integrity`: exit `1` if a merge lost any journal line, entity/rule ID or index
   row recorded by a parent (default parents of `--head`; aliases count as kept).
   Reads git objects directly; used by the criterion's CI on pull requests.
@@ -2142,7 +2688,9 @@ refreshed by `push`) runs on `pull_request_target` with read-only permissions:
 checks the base out as `gate/`, verifies `gate/bin/catalyst.pyz` against
 `bin/catalyst.pyz.sha256`, checks the PR merge result out as `change/` (data only)
 and runs `python3 gate/bin/catalyst.pyz --working-copy . check` and
-`... criterion integrity`. Job name `catalyst`. Merge-safe storage:
+`... criterion integrity`. After a merge it also runs `criterion combined`, whose
+findings are warnings and never fail the run (0.141.0). Job name `catalyst`.
+Merge-safe storage:
 `.gitattributes` marks journal shards and generated indexes `merge=union`
 (`rules/rules.md` is hand-maintained and conflicts normally); a host's merge button
 ignores `union`, so re-run `push` to rebase.
@@ -2167,7 +2715,10 @@ Product CI with a home-store criterion:
 - env:
     CATALYST_HOME: ${{ runner.temp }}/catalyst
   run: |
-    read -r name url branch < <(python3 -c 'import tomllib; d = tomllib.load(open("catalyst.toml", "rb")); print(d["project_name"], d["catalyst_repo_url"], d.get("criterion_branch") or "criterion")')
+    read -r name url branch < <(python3 -c 'import tomllib
+    d = tomllib.load(open("catalyst.toml", "rb"))
+    c = d["criterion"]
+    print(d["project"]["name"], c["url"], c.get("branch") or "criterion")')
     git clone -q -b "$branch" "$url" "$CATALYST_HOME/projects/$name/criterion"
     python3 "$CATALYST_HOME/projects/$name/criterion/bin/catalyst.pyz" trace "$range"
 ```
@@ -2265,6 +2816,14 @@ Host-side subcommands (run where the server's database is):
   `merge: auto` once checks pass; otherwise waits (`waiting-review`,
   `waiting-admin`, `check-failed`); a file changed on the shared branch since →
   `conflict`, batches held for a human. `landing list`; `landing retry <n>`.
+  Since 0.139.0 a group sharing a file with an open landing stays `held` until
+  that one is merged or closed. Once the server can sign its own entries
+  (`members open`), it merges indexes and the signers ledger itself, and a conflict
+  on a document opens a `RECON-` case.
+- **What a push must satisfy** (since 0.139.0, provider tokens): the signer's
+  grants must allow the command of each new entry, whatever the client's
+  `role_check`, and an entry may record only roles its signer holds. Someone
+  whose outdated client let them write without the grant is now refused.
 
 One landing tick:
 
@@ -2285,6 +2844,33 @@ flowchart TD
 (`share = "serve"` required, else exit `1`): `list`, or `add|remove|adopt
 <username> --reason`. Admins only.
 
+### 10.7 `catalyst guide`
+
+```text
+catalyst [...] guide list [--json]
+catalyst [...] guide show <name> [--json]
+catalyst [...] guide for <path> [--json]
+catalyst [...] guide migrate <name> <version> [--as <user>] [--intent <why>] [--json]
+```
+
+Since 0.129.0 (REQ-000132, fw-STRUCTURE-000039, `MODULE-SPECIFICATION.md` §6.7).
+A module's guide says how to write one kind of file. A module declares it in
+`module.yaml` under `guides:` (a `version`, the `applies_to` globs, optionally the
+module's `command`) and ships it as versioned templates,
+`guides/<name>/TEMPLATE-GUIDE-<NAME>-v<N>.md`, with the placeholders `{{agent}}`,
+`{{project}}`, `{{guide}}` and `{{version}}`. `init`, `module install` and
+`sync apply` render a missing guide into the criterion's `guides/<name>.md`,
+frozen after that; nothing of a guide is written into the project.
+
+| Subcommand | What it does |
+|---|---|
+| `list` | Each guide the installed modules declare: its module, the version deployed and the latest shipped, its globs, and the module's command that writes such a file. |
+| `show <name>` | The deployed guide, as rendered. |
+| `for <path>` | The guides for writing `<path>` (relative to the current directory, or absolute), to follow while writing it. Prints nothing for a file no guide matches; exit `0` both ways. The session start and the `catalyst mcp` server's instructions name each guide's globs, so an agent asks only before such a file. |
+| `migrate <name> <version>` | Re-renders the deployed guide from that template version of its module, journaled as `catalyst guide migrate`; needs the `migrate-definition` grant, and refuses a version the module does not ship or the one already deployed. A sync never overwrites a deployed guide (law L6). |
+
+Source: `cantica-tech/catalyst:framework/kernel/CLI.md`, "Guides".
+
 ---
 
 ## 11. Known inconsistencies and surprising behaviours
@@ -2292,7 +2878,8 @@ flowchart TD
 Checked against the code at 0.119.2; useful when something "doesn't do what the
 doc says". Re-read on 2026-11-01 against kernels 0.120.0 and 0.121.0
 (`cantica-tech/catalyst:CHANGELOG.md`): a struck item is fixed, with the release
-and the bug or requirement that fixed it.
+and the bug or requirement that fixed it. Re-read on 2026-12-10 against kernels
+0.122.0 to 0.133.0 and the live parser: items 24 to 28 are new.
 
 1. ~~**`id next` reserves numbers.** `CLI.md` said `id next` "allocates nothing".~~
    Fixed in 0.120.0 (BUG-000054): `CLI.md` and the help say each call reserves.
@@ -2353,15 +2940,31 @@ and the bug or requirement that fixed it.
     "/catalyst:<cmd>"` resolves the MCP prompt was still not verified live;
     `catalyst agent run <command>` sends the procedure text itself and remains the
     dependable route.
-21. **New, 0.120.0: `identity status` and the signer can disagree.** When a login
+21. ~~**New, 0.120.0: `identity status` and the signer can disagree.** When a login
     has lapsed, `identity status` says logged in while a writing verb (and
-    `whoami`) falls back to the system account. Open; planned for the next kernel
-    round.
+    `whoami`) falls back to the system account.~~ Fixed in 0.122.0 (BUG-000059):
+    `identity status` adds `session`, and since 0.123.0 `verified` (§6.4).
 22. **New, 0.120.0: a token kept under the old pointer shape is not read.** After
     migration 0.120.0 rewrites `IAM/identity.json` to the issuer shape, log in once
     more.
 23. **New, 0.121.0: callers that tested `2` for "no deployment" must test `4`.**
     No caller in the fleet did, when the change was made.
+24. **New, 0.132.0: `init` without `--yes` installs nothing.** It prints its
+    proposal and exits `3`; a script or CI that ran `init` adds `--yes`.
+25. **`CLI.md`'s exit-code table lags the commands that ask.** Its `3` row does not
+    name `init`, `setup` (0.132.0) or `gate --protect` (0.126.0), though each
+    exits `3` without `--yes` (`__main__.py`, `NEEDS_ASSENT`; their own `CLI.md`
+    sections say so). §2.3 here names them.
+26. **`CLI.md`'s `hook commit-msg` section still states the pre-0.126.0 rule**
+    (an ID or `chore:`, else exit `1`), while its "Hand-made source changes"
+    section and the code (`__main__.py:_commit_signals`) write signals and stop
+    only a holder of the rule grant on a break (§4.6). Its `hook start` heading
+    also omits `--format vibe`, which its text and the parser have.
+27. **`signal settle --intent` is optional in the parser but required by the
+    code** (`signals.py:settle` refuses "say why (--intent)").
+28. **`catalyst role --help` hides `role document`.** The parser takes `rest`
+    ("anything: the refusal is the same"); `document` is recognised in
+    `cmd_people` before the refusal, so the one working verb is not in the help.
 
 ---
 
@@ -2395,7 +2998,7 @@ flowchart LR
     PAR["check_command_parity.py"] -. checks .-> TF
 ```
 
-Kernel commands (0.119.2):
+Kernel commands (0.119.2; `/rule` and `/review-changes` added in 0.126.0, as the kernel's `rules-of-development.template.md` §4 lists them at 0.133.0):
 
 | Command (aliases) | Purpose | CLI it drives |
 |---|---|---|
@@ -2404,6 +3007,8 @@ Kernel commands (0.119.2):
 | `/create <type> <title>` (`/create-<type>`) | Create an artifact of a module-declared type; each type is a *part* with its own procedure. | `catalyst new <PREFIX> --title ... --field ...` |
 | `/list <type> [--filter ...]` | List artifacts, rules, users, roles, templates (`--type <family>`), or `all`. | `catalyst list` |
 | `/freeze <item>` | Protect from `/sync-framework`. | `catalyst freeze` / `unfreeze` |
+| <code>/rule create&#124;amend&#124;retire &lt;rule-id&#124;doc-prefix DOMAIN&gt; …</code> (since 0.126.0) | Create a rule in its document, amend its text or retire it in place; the only way a rule document changes, under the rule grant (`cmd:rule`). | `catalyst id next-rule`, `journal append`, `signal settle --how rule` |
+| `/review-changes <commit>` (since 0.126.0) | Review a source commit made by hand against the rules its files serve, recording breaks and warnings; run by the source's monitor. | `catalyst review`, `signal add` (`monitor --review` runs it) |
 | `/migrate-definition <type> <version>` | Move a frozen definition forward (INV-23). | `catalyst definition migrate --kernel <release>` |
 | <code>/share info&#124;status&#124;pull&#124;push &lt;msg&gt;&#124;create &lt;url&gt; [--protect]&#124;join [&lt;url&gt;]</code> | Share the criterion; `push`/`create` only on the user's yes. | `catalyst share ...` (exit 3 → ask → `--yes`) |
 | <code>/reconcile &lt;RECON-id&gt; accept&#124;accept-with-edits&#124;reject&#124;propose &lt;text&gt;&#124;close</code> | Decide a reconciliation case (level-gated). | `catalyst reconcile` |
@@ -2418,10 +3023,11 @@ Kernel commands (0.119.2):
 Every artifact-changing command ends the same way (§4 preamble): `catalyst index
 regen` → `catalyst journal append --command /<name> ...` (one entry, all files) →
 `catalyst check` (unless the agent's Stop hook runs `hook stop`). Product commits
-cite the artifact or rule ID, or start `chore:`.
+cite the artifact or rule ID, or start `chore:`; since 0.126.0 a commit carrying
+the commit hook's commit-note traces too (§4.6).
 
 Module commands are appended after these. For example the software-engineering
-module (3.4.1) adds `/roadmap add|update|merge|remove` (`/roadmap-add`, ...),
+module (3.4.1 when this was written; 4.2.0 at kernel 0.133.0) adds `/roadmap add|update|merge|remove` (`/roadmap-add`, ...),
 `/show-backlog`, and the `/create` parts `bug`, `req`, `test`, `feature`, `step`,
 `adr`, `house-keeping`, `decision` (aliases `/create-bug`, `/create-req`,
 `/create-requirement`, ...). Those are documented in the modules chapter.
@@ -2528,6 +3134,9 @@ touches a deployed project's Taskfile.
 | `gen_docs.py` | `python3 scripts/gen_docs.py [--check]` | Regenerates marked sections: `CLI.md` (`cli-index`, `cli-options`, `cli-json`), `FORMAT.md` (`kernel-types`, `project-keys`), `SYNCHRONIZE.md` (`migrations`), `MODULE-SPECIFICATION.md` (`manifest-fields`, `etd-fields`, `etd-field-definitions`, `etd-workflow`). Also fails on: `--flag`s in `CLI.md` prose no command has, project-file keys read but unregistered, invariants without enforcement notes, `--json` commands without a schema. `--check` writes nothing (exit 1 if stale). Run after any parser change. |
 | `package_release.py` | `python3 scripts/package_release.py [--publish-dir DIR] [--push] [--unreleased] [--module <id> ...] [--no-kernel]` | Since 0.121.0 (REQ-000112, fw-STRUCTURE-000016) it writes nothing into a module repository: each catalogued module (sibling `../catalyst-<id>/`, at its version's tag unless `--unreleased`) is zipped with `manifest.json` into this checkout's ignored `catalyst/modules/<id>/v<ver>/`; a manifest's `entry` names the module's UI bundle only when the release ships one. Zips `framework/kernel/` + `bin/catalyst.pyz` into `catalyst/kernel/v<ver>/` (unless `--no-kernel`); `--publish-dir` copies releases into a distribution checkout's `catalyst/` and refreshes READMEs (`--push` commits and pushes that directory alone). Nothing is pushed without `--push`. `build_cli()` builds the zipapp. Up to 0.120.0 module zips were also committed onto each module's `main`. |
 | `vendor_identity.py` | `python3 scripts/vendor_identity.py <catalyst-users checkout> <tag>` | Re-vendors catalyst-users' stdlib core into `scripts/catalyst/identity/` from the tag (imports rewritten), writes `VERSION`; `tests/test_catalyst_identity_vendored.py` checks it. |
+| `check_cheat_sheet.py` | `python3 scripts/check_cheat_sheet.py [--sheet <file>] [--json]` | Walks the parser and fails (exit `1`), listing them, when a leaf command is named nowhere in catalyst-docs' chapter 31 cheat sheet (the sibling `../catalyst-docs` checkout's by default); exit `2` when the page cannot be read. |
+| `ci_range.py` | `python3 scripts/ci_range.py --event … --sha … --before … --base … --head …` | Since 0.123.0: the commit range a push or pull request adds, shared by the Deployment Rules workflow's `journal` job and its trace step. |
+| `retry_stalled.py` | `python3 scripts/retry_stalled.py <jobs.json> <run attempt> <run conclusion>` | Whether `retry-stalled.yml` retries a finished run once: only its first attempt, when every job that did not pass is a macOS job cancelled or timed out (one that never got a runner). Prints `retry: <why>` or `no retry: <why>`. |
 | `capture_golden_corpus.py` | `python3 scripts/capture_golden_corpus.py --project <root> --name <name> [--out tests/fixtures]` | Deterministic `<name>-golden-corpus.tar.gz` + `.json` snapshot of a deployment (criterion + pointer, no git history, ledger or restore points) for migration/UI parity tests. Private data: gitignored, never committed. |
 
 How `package_release.py` lays the release out (`task release`, `task release:publish`):
@@ -2545,7 +3154,7 @@ flowchart LR
 
 ### 13.3 CI workflows (`.github/workflows/`)
 
-- `tests.yml` — pytest on Ubuntu, macOS, Windows × Python 3.11 and 3.13, with
+- `tests.yml` — pytest on Ubuntu, macOS, Windows × Python 3.13 (3.15 in `tests-optional.yml`, never blocking), with
   cantica-tech/catalyst-knowledge-base at a pinned tag as a fixture
   (`CATALYST_KB_MODULE`, `CATALYST_REQUIRE_FIXTURES=1`).
 - `deployment-rules.yml` — clones every module in `framework/modules/catalog.md`,
@@ -2556,12 +3165,21 @@ flowchart LR
   `check_kernel_purity.py` with `CATALYST_MODULES_DIR`; runs `catalyst trace` on the
   pushed/PR range (force pushes: `origin/main..sha`).
 - `standards.yml` — cantica-tech/standards' shared lint workflow.
+- Since 0.123.0 `deployment-rules.yml` has a `journal` job: it clones the private
+  criterion named in `catalyst.toml` with a read-only deploy key (secret
+  `CRITERION_DEPLOY_KEY`) and runs `catalyst unrecorded --strict` and a full
+  `catalyst trace` over the pushed or pull request's range (failing a pull request
+  into `main` or `release`, warning elsewhere; without the secret it checks
+  nothing). Since 0.131.0 its `catalyst-gate` job runs `catalyst gate` on every pull
+  request, the status check `catalyst gate --protect` makes required.
+- `retry-stalled.yml` — re-runs a run whose job never got a runner
+  (`scripts/retry_stalled.py` decides).
 
 ---
 
 ## 14. Appendix A: every command and its options
 
-Generated from the CLI's own parser (copied from `cantica-tech/catalyst:framework/kernel/CLI.md`, whose tables `scripts/gen_docs.py --check` verified as current for 0.121.0; re-copied on 2026-11-01). `catalyst <command> --help` says the same.
+Generated from the CLI's own parser (copied from `cantica-tech/catalyst:framework/kernel/CLI.md`, whose tables `scripts/gen_docs.py --check` verified as current for 0.133.0; re-copied on 2026-12-10). `catalyst <command> --help` says the same.
 
 ### 14.1 Command index
 
@@ -2570,7 +3188,8 @@ Every command and its options, from the CLI itself; sections 3–10 describe eac
 | Command | What it does | Options |
 |---|---|---|
 | `catalyst validate` | validate the traceability chain against the ETDs | `--json`, `--strict` |
-| `catalyst init` | install catalyst into this project (explicit only, INV-2) | `--agent`, `--at`, `--catalyst-client`, `--git-username`, `--identity-client`, `--identity-issuer`, `--kernel`, `--module`, `--module-dir`, `--name`, `--no-module`, `--no-runtime`, `--rule-doc`, `--test-locations`, `--user`, `--userid` |
+| `catalyst init` | install catalyst into this project (explicit only, INV-2) | `--agent`, `--at`, `--catalyst-client`, `--criterion-provider`, `--criterion-provider-api`, `--gate-criterion-prs`, `--gate-merge-checks`, `--gate-merge-moves`, `--git-username`, `--identity-client`, `--identity-issuer`, `--kernel`, `--mode`, `--module`, `--module-dir`, `--name`, `--no-module`, `--no-runtime`, `--provider`, `--provider-api`, `--rule-doc`, `--test-locations`, `--user`, `--userid`, `--yes` |
+| `catalyst setup` | ready this machine: the repository provider init proposes (design 35 §3) | `--repository`, `--yes` |
 | `catalyst check` | run every check: structure, chain, journal, indexes | `--json`, `--strict` |
 | `catalyst hook stop` | end-of-turn hook: block the stop with the failures | `--format`, `--strict` |
 | `catalyst hook commit-msg <message_file>` | git commit-msg hook: the message must trace to the chain | `--route` |
@@ -2579,8 +3198,9 @@ Every command and its options, from the CLI itself; sections 3–10 describe eac
 | `catalyst report` | usage report: actors, tiers, traced commits, open artifacts | `--json`, `--since` |
 | `catalyst audit` | the audit pack: each rule's chain and the record's integrity | `--html`, `--json` |
 | `catalyst badge` | a README badge: an SVG of check's result or of the rules in use | `--metric`, `--out` |
-| `catalyst unrecorded <range>` | commits whose product changes the journal does not record | `--json` |
+| `catalyst unrecorded <range>` | commits whose product changes the journal does not record | `--json`, `--strict` |
 | `catalyst trace <range>` | check that every commit in a range cites an artifact or rule ID | `--pattern-only` |
+| `catalyst gate <range>` | pull requests as gates: fail a range of commits that break the block rules (fw-STRUCTURE-000031) | `--as`, `--branch`, `--decline`, `--from-provider`, `--intent`, `--json`, `--proposals`, `--protect`, `--rules`, `--up-to-date`, `--yes` |
 | `catalyst recompose` | merge kernel/module template changes into the deployed documents, keeping local edits (three-way) | `--base-kernel`, `--base-module`, `--check`, `--force`, `--kernel`, `--module-dir` |
 | `catalyst spec <command> <part>` | print only what one command needs from CODE-OF-CONDUCT §4 | `--budget`, `--general`, `--json` |
 | `catalyst id next <prefix>` | next <PREFIX>-NNNNNN-<userid> for an entity type | `--as`, `--count`, `--json`, `--peek` |
@@ -2609,20 +3229,30 @@ Every command and its options, from the CLI itself; sections 3–10 describe eac
 | `catalyst link <id> <field> <ids>` | cite IDs in a reference field, keeping the back-reference | `--as`, `--command`, `--forewarned`, `--intent`, `--json`, `--preview`, `--tier` |
 | `catalyst unlink <id> <field> <ids>` | stop citing IDs in a reference field, dropping the back-reference | `--as`, `--command`, `--forewarned`, `--intent`, `--json`, `--preview`, `--tier` |
 | `catalyst user <rest>` | people are catalyst-users' (design 29): refuses and says where to change them | — |
-| `catalyst role <rest>` | roles are catalyst-users' (design 29): refuses and says where to change them | — |
+| `catalyst role <rest>` | roles are catalyst-users' (design 29): refuses and says where to change them; `role document` prints the roles to provision there | — |
 | `catalyst freeze <item>` | protect an item from /sync-framework (.frozen) | `--as`, `--intent`, `--json` |
 | `catalyst unfreeze <item>` | remove an item from .frozen | `--as`, `--intent`, `--json` |
 | `catalyst definition list` | each deployed definition: its slug, version and description | `--json` |
 | `catalyst definition migrate <entity> <version>` | move definitions/<type>.md to a version that exists (INV-23) | `--as`, `--intent`, `--json`, `--kernel` |
+| `catalyst guide list` | each guide: its module, deployed and latest version, globs and command | `--json` |
+| `catalyst guide show <name>` | print a deployed guide | `--json` |
+| `catalyst guide for <path>` | the guides for writing a file; nothing for a file no guide matches | `--json` |
+| `catalyst guide migrate <name> <version>` | re-render a deployed guide from another template version (L6) | `--as`, `--intent`, `--json` |
 | `catalyst sync plan` | list what a sync would change, and the migrations to run | `--as`, `--base-kernel`, `--cli`, `--commands-dir`, `--intent`, `--json`, `--kernel`, `--module` |
 | `catalyst sync apply` | do the mechanical half of /sync-framework, then journal it | `--as`, `--base-kernel`, `--cli`, `--commands-dir`, `--intent`, `--json`, `--kernel`, `--module` |
+| `catalyst monitor` | onboard the source's new commits with their signals (a Criterion Admin's, an Admin's or the jōshi's) | `--as`, `--branch`, `--json`, `--no-fetch`, `--review` |
+| `catalyst review <commit>` | what an agent reviews a source commit with: its diff and the rules it serves | `--json` |
+| `catalyst signal list` | the warnings and breaks nobody settled | `--all`, `--json` |
+| `catalyst signal add <commit>` | record a warning or a break found for a commit after it was made (the review) | `--as`, `--kind`, `--subject`, `--text` |
+| `catalyst signal settle <commit>` | settle a commit's warnings and breaks, journaled | `--as`, `--by`, `--how`, `--intent` |
 | `catalyst inbox` | what waits for a person, with its evidence and what settles it (read-only) | `--json` |
 | `catalyst impact <id>` | what an entity rests on and what rests on it, transitively (read-only) | `--depth`, `--down`, `--json`, `--up` |
 | `catalyst module list` | each installed module: id, version, source, commit, hash (no network) | `--json` |
 | `catalyst module install <source>` | install a module into a deployment that has none (seeded as init does) | `--as`, `--intent`, `--json`, `--kernel` |
 | `catalyst module available <id>` | the releases at the module's recorded repository (the network) | `--json` |
-| `catalyst module upgrade <id> <source>` | move the installed module to another release, through <code>sync plan&#124;apply</code> | `--as`, `--base-kernel`, `--cli`, `--commands-dir`, `--intent`, `--json`, `--kernel`, `--plan` |
+| `catalyst module upgrade <id> <source>` | move the installed module to another release, through `sync plan\|apply` | `--as`, `--base-kernel`, `--cli`, `--commands-dir`, `--intent`, `--json`, `--kernel`, `--plan` |
 | `catalyst module verify <id>` | recompute each module's hash and compare it with the record (exit 1 on a difference) | `--json` |
+| `catalyst module audit <path>` | a module checkout's role-ownership audit: its own roles only, no kernel or other module role named (exit 1 on an error; no deployment needed) | `--json`, `--kernel`, `--warnings` |
 | `catalyst where` | the project's criterion: the home store, or a legacy working copy | `--json` |
 | `catalyst agent install <agent>` | add catalyst to the agent's user-level configuration | — |
 | `catalyst agent uninstall <agent>` | remove catalyst's entries from it | — |
@@ -2635,17 +3265,17 @@ Every command and its options, from the CLI itself; sections 3–10 describe eac
 | `catalyst runtime status` | runtimes, launcher and the criterion's runtime version | `--json` |
 | `catalyst runtime prune` | remove the runtimes no criterion in catalyst's home uses (a dry run without --yes) | `--json`, `--yes` |
 | `catalyst move` | move a legacy deployment into $HOME/.catalyst, or rename a project | `--as`, `--name`, `--no-runtime`, `--to-home` |
-| `catalyst migrate` | what this deployment is behind on (legacy layout, templates, judgment steps); --apply takes the mechanical part | `--apply`, `--as`, `--decline`, `--intent`, `--json`, `--kernel`, `--no-runtime`, `--since`, `--template` |
+| `catalyst migrate` | what this deployment is behind on (legacy layout, templates, .criterion paths, judgment steps); --apply takes the mechanical part | `--apply`, `--as`, `--decline`, `--intent`, `--json`, `--kernel`, `--no-runtime`, `--since`, `--template` |
 | `catalyst workspace init <file>` | create the meta criterion and make the folders with a catalyst.toml members | `--catalyst-client`, `--git-username`, `--identity-client`, `--identity-issuer`, `--kernel`, `--user` |
 | `catalyst workspace status <file>` | the workspace's criterion and which folders are members | `--json` |
 | `catalyst index regen` | rewrite every <folder>/<folder>.md index | `--check`, `--diff` |
-| `catalyst analysis start <scope>` | open an analysis: scope, mode, code state, inventory | `--as`, `--mode`, `--name`, `--passes` |
-| `catalyst analysis record <id> <file>` | store one independent pass's findings (JSON) | `--as`, `--pass`, `--replace` |
-| `catalyst analysis diff <id>` | match the two passes: agreed, conflicting, A-only, B-only | `--as` |
-| `catalyst analysis reconcile <id> <file>` | store the reconciler's list (every finding accounted for) | `--as` |
-| `catalyst analysis decide <id> <finding> <verdict>` | record the user's decision on one reconciled finding | `--artifact`, `--as`, `--reason` |
-| `catalyst analysis close <id>` | close once every finding is decided and accepted ones exist | `--as` |
-| `catalyst analysis abandon <id>` | stop an analysis, with the reason | `--as`, `--reason` |
+| `catalyst analysis start <scope>` | open an analysis: scope, mode, code state, inventory | `--as`, `--json`, `--mode`, `--name`, `--passes` |
+| `catalyst analysis record <id> <file>` | store one independent pass's findings (JSON) | `--as`, `--json`, `--pass`, `--replace` |
+| `catalyst analysis diff <id>` | match the two passes: agreed, conflicting, A-only, B-only | `--as`, `--json` |
+| `catalyst analysis reconcile <id> <file>` | store the reconciler's list (every finding accounted for) | `--as`, `--json` |
+| `catalyst analysis decide <id> <finding> <verdict>` | record the user's decision on one reconciled finding | `--artifact`, `--as`, `--json`, `--reason` |
+| `catalyst analysis close <id>` | close once every finding is decided and accepted ones exist | `--as`, `--json` |
+| `catalyst analysis abandon <id>` | stop an analysis, with the reason | `--as`, `--json`, `--reason` |
 | `catalyst analysis status <id>` | an analysis's phase and what it still needs | `--json` |
 | `catalyst analysis list` | every analysis in brief, newest first | `--json` |
 | `catalyst reconcile <case> <verb>` | decide a reconciliation case (role-gated: full, propose, none) | `--as`, `--forewarned`, `--from`, `--intent`, `--preview`, `--text` |
@@ -2655,28 +3285,33 @@ Every command and its options, from the CLI itself; sections 3–10 describe eac
 | `catalyst open` | make the project ready on this machine (join, runtime) and say where it stands | `--agent`, `--fetch`, `--json` |
 | `catalyst share info` | the driver, where the shared copy is, what it can do | `--json` |
 | `catalyst share status` | this criterion against its shared copy | `--fetch`, `--json` |
-| `catalyst share pull` | bring in what the shared copy has (refuses with unpublished work) | — |
-| `catalyst share push` | publish this criterion's changes (git: a topic branch and a pull request) | `--as`, `--json`, `--message`, `--no-pr`, `--yes` |
+| `catalyst share pull` | bring in what the shared copy has (refuses with unpublished work) | `--dispute`, `--take-shared` |
+| `catalyst share push` | publish this criterion's changes (git: a topic branch and a pull request) | `--as`, `--dispute`, `--json`, `--message`, `--no-pr`, `--propose`, `--take-shared`, `--yes` |
 | `catalyst share create <url>` | publish a local-only criterion for the first time (git, or a server) | `--as`, `--branch`, `--driver`, `--protect`, `--yes` |
 | `catalyst share join <url>` | bring a shared criterion to this machine (a project with catalyst.toml) | — |
 | `catalyst share login <url>` | keep this user's token for a catalyst serve server (in catalyst's home) | `--token` |
 | `catalyst serve token <action> <who>` | issue, list or revoke the tokens users sign with | — |
 | `catalyst serve key <action>` | the master key of the membership ledger: init, escrow, recover (fw-IDENTITY-000013) | `--holder`, `--key-command`, `--out`, `--reason`, `--share`, `--threshold` |
-| `catalyst serve landing <action> <target>` | where the server lands what it accepted: connect, tick, list, retry (fw-STRUCTURE-000024) | `--branch`, `--forge`, `--json`, `--name`, `--token-command`, `--yes` |
+| `catalyst serve landing <action> <target>` | where the server lands what it accepted: connect, tick, list, retry (fw-STRUCTURE-000024) | `--api`, `--branch`, `--forge`, `--json`, `--name`, `--token-command`, `--yes` |
 | `catalyst serve members <action>` | the membership ledger: open, check, fingerprint (fw-IDENTITY-000012) | `--json`, `--reason`, `--yes` |
 | `catalyst members <action> <member>` | a served criterion's members, through its server: list, add, remove, adopt (design 32) | `--json`, `--reason` |
 | `catalyst criterion status` | the working copy against the shared branch | `--fetch` |
 | `catalyst criterion create <url>` | version the working copy for sharing; with a URL, publish it as the .criterion submodule | `--branch`, `--yes` |
 | `catalyst criterion join` | check out a shared deployment in a clone of the product | `--url` |
-| `catalyst criterion push` | commit, rebase, check, push a topic branch, open a pull request | `--as`, `--message`, `--no-pr`, `--url`, `--yes` |
+| `catalyst criterion push` | commit, rebase, check, push a topic branch, open a pull request | `--as`, `--dispute`, `--message`, `--no-pr`, `--propose`, `--take-shared`, `--url`, `--yes` |
 | `catalyst criterion sync` | fast-forward to the shared branch (refuses with local work) | `--url`, `--yes` |
+| `catalyst criterion combined` | what pull requests merged one after the other made wrong together | `--as`, `--json`, `--open`, `--since` |
 | `catalyst criterion integrity` | fail if a merge lost any ID, index row or journal line | `--head`, `--parent` |
 | `catalyst criterion protect` | branch protection for the shared branch (GitHub) | `--yes` |
 | `catalyst identity configure` | point the deployment at catalyst-users (writes IAM/identity.json) | `--as`, `--catalyst-client`, `--client`, `--intent`, `--issuer`, `--link`, `--provider` |
 | `catalyst identity login` | log in with a code shown in your browser (the device flow), or --password | `--client`, `--issuer`, `--json`, `--password`, `--password-command`, `--username` |
 | `catalyst identity logout` | revoke your session and delete your tokens | `--client`, `--issuer` |
 | `catalyst identity whoami` | who catalyst-users says you are: userid, groups, roles, grants (verified now) | `--as`, `--client`, `--issuer`, `--json` |
-| `catalyst identity status` | the provider, and whether you are logged in (no network) | `--client`, `--issuer`, `--json` |
+| `catalyst identity status` | the provider, whether you are logged in, and whether the provider confirms it when reachable | `--client`, `--issuer`, `--json` |
+| `catalyst identity single` | make the criterion single-user (fw-IDENTITY-000016): you, an admin here, become its one person, the jōshi, tied to this account and machine | `--as`, `--intent`, `--mode` |
+| `catalyst identity multi` | move a single-user criterion to catalyst-users: the jōshi, logged in there, keeps their userid | `--catalyst-client`, `--client`, `--intent`, `--issuer`, `--provider` |
+| `catalyst identity rebind` | tie a single-user criterion's jōshi to this account and machine (journaled, both named) | `--intent`, `--new-account` |
+| `catalyst identity start` | start catalyst-users (`docker compose up -d` in its checkout), wait for its realm, and log the run in $CATALYST_HOME/services/catalyst-users/logs/runs.log (fw-IDENTITY-000018) | `--dir`, `--issuer`, `--last`, `--wait` |
 | `catalyst identity link <user>` | keep a retired user's userid as yours, once (migration 0.106.0) | `--as` |
 | `catalyst userid gen` | draw a new unique userid (INV-26) | — |
 
@@ -2704,6 +3339,17 @@ Every argument and option, with its default and choices.
 |  | `--identity-issuer` `IDENTITY_ISSUER` | catalyst-users: the provider's issuer URL people sign through (design 29); log in first with `catalyst identity login --issuer <url>` |
 |  | `--identity-client` `IDENTITY_CLIENT` | its public client with the device grant (default: catalyst-cli) |
 |  | `--catalyst-client` `CATALYST_CLIENT` | the client whose roles are catalyst grants (default: catalyst) |
+|  | `--mode` `MODE` | single-user (fw-IDENTITY-000016): this machine's local account is the one person, the jōshi, with every right; no catalyst-users (one of `duke`, `duchess`, `jōshi`, `joshi`) |
+|  | `--provider` `PROVIDER` | the product repository's provider, recorded in catalyst.toml (default: origin's public host, else the profile's `catalyst setup` choice) (one of `github`, `gitlab`, `forgejo`, `git`) |
+|  | `--provider-api` `PROVIDER_API` | a self-hosted product provider's REST root (`<server>/api/v1`) |
+|  | `--criterion-provider` `CRITERION_PROVIDER` | the criterion repository's provider (default: the product's) (one of `github`, `gitlab`, `forgejo`, `git`) |
+|  | `--criterion-provider-api` `CRITERION_PROVIDER_API` | a self-hosted criterion provider's REST root |
+|  | `--gate-criterion-prs` `GATE_CRITERION_PRS` | gate (i): the criterion's changes land through pull requests (default: on) (one of `on`, `off`) |
+|  | `--gate-merge-moves` `GATE_MERGE_MOVES` | gate (ii): a merged product pull request proposes status moves (default: on) (one of `on`, `off`) |
+|  | `--gate-merge-checks` `GATE_MERGE_CHECKS` | gate (iii): `catalyst gate` checks product pull requests (default: on) (one of `on`, `off`) |
+|  | `--yes` | apply the proposal (without it: printed, exit 3) |
+| `catalyst setup` | `--repository` `REPOSITORY` | hosted (read from each remote's URL), local (Forgejo in Docker here) or git (plain git); default: the profile's (one of `hosted`, `local`, `git`) |
+|  | `--yes` | apply what is missing (without it: printed, exit 3) |
 | `catalyst check` | `--strict` | treat warnings as errors |
 |  | `--json` | machine-readable output (JSON on stdout) |
 | `catalyst hook stop` | `--strict` | block on warnings too, not only on errors |
@@ -2711,7 +3357,7 @@ Every argument and option, with its default and choices.
 | `catalyst hook commit-msg` | `<message_file>` | the file git passes the hook, holding the commit message |
 |  | `--route` | from the repository top: hand the message to each deployment owning a staged file |
 | `catalyst hook install` | `--yes` | the user agreed: write the hook (INV-4) |
-| `catalyst hook start` | `--format` `FORMAT` | plain text (Claude Code), additionalContext JSON (Codex, Copilot, Gemini), Cursor's (one of `text`, `json`, `cursor`; default `text`) |
+| `catalyst hook start` | `--format` `FORMAT` | plain text (Claude Code), additionalContext JSON (Codex, Copilot, Gemini), Cursor's, Mistral Vibe's (one of `text`, `json`, `cursor`, `vibe`; default `text`) |
 |  | `--quiet` | record the session's baseline (from the hook input) and print only the warning that no one is logged in: for an agent whose session already carries the laws |
 | `catalyst report` | `--since` `SINCE` | only history from this date/time on (ISO 8601) |
 |  | `--json` | machine-readable output (JSON on stdout) |
@@ -2720,9 +3366,22 @@ Every argument and option, with its default and choices.
 | `catalyst badge` | `--metric` `METRIC` | what the badge shows: the deployment's check result, or how many live rules have work resting on them (one of `check`, `chain`; default `check`) |
 |  | `--out` `FILE` | write the SVG there (default: stdout) |
 | `catalyst unrecorded` | `<range>` | git revision range (default: every commit after the baseline) |
+|  | `--strict` | exit 1 on any unrecorded commit, whatever the deployment's format (a release gate, BUG-000060) |
 |  | `--json` | machine-readable output (JSON on stdout) |
 | `catalyst trace` | `<range>` | git revision range (default: HEAD~1..HEAD) |
 |  | `--pattern-only` | no working copy (e.g. CI of a local-only deployment): accept any well-formed ID |
+| `catalyst gate` | `<range>` | git revision range (default: HEAD~1..HEAD) |
+|  | `--rules` | list the rules in force and where each comes from |
+|  | `--proposals` | list the moves merges on the main branch propose (gate ii) |
+|  | `--decline` | the artifact's owner declines the move a merge proposes for it, journaled (L4) |
+|  | `--protect` | make the gate a required check (catalyst-gate) on the product's main branch, through its provider |
+|  | `--up-to-date` | --protect: also require a pull request's branch to hold the protected branch's tip (off by default) |
+|  | `--branch` `BRANCH` | --proposals, --decline, --protect: the product branch (default: the main one) |
+|  | `--yes` | --protect: the user agreed (INV-4) |
+|  | `--from-provider` | --proposals, --decline: also the pull requests the product's provider lists as merged (squash, rebase) |
+|  | `--intent` `INTENT` | --decline: why (repeatable; journaled) |
+|  | `--as` `AS_USER` | --decline: you, as logged in (fw-IDENTITY-000002) |
+|  | `--json` | machine-readable output |
 | `catalyst recompose` | `--base-kernel` `BASE_KERNEL` | framework/kernel the deployment was composed from (the old version) |
 |  | `--base-module` `BASE_MODULE` | the module directory it was composed from |
 |  | `--kernel` `KERNEL` | the new framework/kernel |
@@ -2892,6 +3551,16 @@ Every argument and option, with its default and choices.
 |  | `--as` `AS_USER` | you, as logged in: names only the verified identity, never another person (fw-IDENTITY-000002) |
 |  | `--intent` `INTENT` | why (repeatable; journaled) |
 |  | `--json` | machine-readable output (JSON on stdout) |
+| `catalyst guide list` | `--json` | machine-readable output (JSON on stdout) |
+| `catalyst guide show` | `<name>` | the guide's name, e.g. instruction-files |
+|  | `--json` | machine-readable output (JSON on stdout) |
+| `catalyst guide for` | `<path>` | the file about to be written, from the current directory or absolute |
+|  | `--json` | machine-readable output (JSON on stdout) |
+| `catalyst guide migrate` | `<name>` | the guide's name, e.g. instruction-files |
+|  | `<version>` | a template version the guide's module ships |
+|  | `--as` `AS_USER` | you, as logged in: names only the verified identity, never another person (fw-IDENTITY-000002) |
+|  | `--intent` `INTENT` | why (repeatable; journaled) |
+|  | `--json` | machine-readable output (JSON on stdout) |
 | `catalyst sync plan` | `--kernel` `KERNEL` | the target kernel: framework/kernel of a catalyst checkout, or a kernel-vX.Y.Z.zip |
 |  | `--module` `MODULE` | the target module: its directory, release zip, or git URL[@ref] |
 |  | `--base-kernel` `BASE_KERNEL` | the kernel the deployment was composed from (default: found next to the zip, or the git tag) |
@@ -2908,6 +3577,25 @@ Every argument and option, with its default and choices.
 |  | `--as` `AS_USER` | you, as logged in: names only the verified identity, never another person (fw-IDENTITY-000002) |
 |  | `--intent` `INTENT` | why (repeatable; journaled) |
 |  | `--json` | machine-readable output (JSON on stdout) |
+| `catalyst monitor` | `--branch` `BRANCH` | the source's branch to monitor: origin's, fetched first, when it has it; else the local branch |
+|  | `--no-fetch` | read the branch as last fetched |
+|  | `--as` `AS_USER` | you, as logged in: names only the verified identity |
+|  | `--review` | then have the agent review each commit onboarded against the rules its files serve (/review-changes) |
+|  | `--json` | machine-readable output (JSON on stdout) |
+| `catalyst review` | `<commit>` | the source commit |
+|  | `--json` | machine-readable output (JSON on stdout) |
+| `catalyst signal list` | `--all` | also the settled ones |
+|  | `--json` | machine-readable output (JSON on stdout) |
+| `catalyst signal add` | `<commit>` | the source commit |
+|  | `--kind` `KIND` | One of `warning`, `break` |
+|  | `--subject` `SUBJECT` | the rule (or ID) it is about |
+|  | `--text` `TEXT` | what the change breaks or threatens, and where |
+|  | `--as` `AS_USER` | you, as logged in: names only the verified identity |
+| `catalyst signal settle` | `<commit>` | the source commit: a revision (`HEAD`, a branch) or a prefix of its sha |
+|  | `--how` `HOW` | code: the code was brought back in line; rule: a rule was amended or created; dismiss: not a real break (rule and dismiss need the rule grant) (one of `code`, `rule`, `dismiss`) |
+|  | `--by` `BY` | the commit that changed the code, or the rule amended or created |
+|  | `--intent` `INTENT` | why (repeatable; journaled) |
+|  | `--as` `AS_USER` | you, as logged in: names only the verified identity |
 | `catalyst inbox` | `--json` | machine-readable output (JSON on stdout) |
 | `catalyst impact` | `<id>` | an artifact, a rule or a domain |
 |  | `--up` | only what it rests on |
@@ -2934,9 +3622,13 @@ Every argument and option, with its default and choices.
 |  | `--json` | machine-readable output (JSON on stdout) |
 | `catalyst module verify` | `<id>` | one module (default: all) |
 |  | `--json` | machine-readable output (JSON on stdout) |
+| `catalyst module audit` | `<path>` | the module's checkout (the folder holding its module.yaml) |
+|  | `--kernel` `KERNEL` | the framework/kernel to audit against (default: this catalyst's) |
+|  | `--warnings` | also print the warnings |
+|  | `--json` | machine-readable output (JSON on stdout) |
 | `catalyst where` | `--json` | machine-readable output (JSON on stdout) |
-| `catalyst agent install` | `<agent>` | the agent to wire, at user level (one of `claude-code`, `copilot`, `vscode`, `cursor`, `codex`, `gemini`) |
-| `catalyst agent uninstall` | `<agent>` | the agent to unwire (one of `claude-code`, `copilot`, `vscode`, `cursor`, `codex`, `gemini`) |
+| `catalyst agent install` | `<agent>` | the agent to wire, at user level (one of `claude-code`, `copilot`, `vscode`, `cursor`, `codex`, `gemini`, `vibe`, `qwen`, `junie`, `grok`, `devin`, `kimi`, `kiro`, `antigravity`, `amp`, `cline`, `augment`, `zed`) |
+| `catalyst agent uninstall` | `<agent>` | the agent to unwire (one of `claude-code`, `copilot`, `vscode`, `cursor`, `codex`, `gemini`, `vibe`, `qwen`, `junie`, `grok`, `devin`, `kimi`, `kiro`, `antigravity`, `amp`, `cline`, `augment`, `zed`) |
 | `catalyst agent status` | `--json` | machine-readable output (JSON on stdout) |
 | `catalyst agent run` | `<command>` | a command of CODE-OF-CONDUCT.md §4, e.g. check-rules |
 |  | `<arguments>` … | its arguments, as typed after the slash command |
@@ -2980,27 +3672,34 @@ Every argument and option, with its default and choices.
 |  | `--name` `NAME` | a short name for the record |
 |  | `--passes` `PASSES` | independent passes: 2, four-eyes (default), or 1; the deployment's default is catalyst.toml's analysis_passes (one of `1`, `2`) |
 |  | `--as` `AS_USER` | you, as logged in: names only the verified identity, never another person (fw-IDENTITY-000002) |
+|  | `--json` | what the verb did and the analysis after it (JSON) |
 | `catalyst analysis record` | `<id>` | an entity or rule ID |
 |  | `--pass` `WHICH` | the pass it records, A or B (one of `A`, `B`, `a`, `b`) |
 |  | `<file>` | the pass's findings file |
 |  | `--replace` | replace a pass recorded by mistake |
 |  | `--as` `AS_USER` | you, as logged in: names only the verified identity, never another person (fw-IDENTITY-000002) |
+|  | `--json` | what the verb did and the analysis after it (JSON) |
 | `catalyst analysis diff` | `<id>` | an entity or rule ID |
 |  | `--as` `AS_USER` | you, as logged in: names only the verified identity, never another person (fw-IDENTITY-000002) |
+|  | `--json` | what the verb did and the analysis after it (JSON) |
 | `catalyst analysis reconcile` | `<id>` | an entity or rule ID |
 |  | `<file>` | the reconciler's list of findings, every one accounted for |
 |  | `--as` `AS_USER` | you, as logged in: names only the verified identity, never another person (fw-IDENTITY-000002) |
+|  | `--json` | what the verb did and the analysis after it (JSON) |
 | `catalyst analysis decide` | `<id>` | an entity or rule ID |
 |  | `<finding>` | the reconciled finding's ID, e.g. F1 |
 |  | `<verdict>` | accept the finding, or reject it (one of `accept`, `reject`) |
 |  | `--artifact` `ARTIFACT` | the domain code, rule ID or artifact ID an accepted finding became |
 |  | `--reason` `REASON` | why |
 |  | `--as` `AS_USER` | you, as logged in: names only the verified identity, never another person (fw-IDENTITY-000002) |
+|  | `--json` | what the verb did and the analysis after it (JSON) |
 | `catalyst analysis close` | `<id>` | an entity or rule ID |
 |  | `--as` `AS_USER` | you, as logged in: names only the verified identity, never another person (fw-IDENTITY-000002) |
+|  | `--json` | what the verb did and the analysis after it (JSON) |
 | `catalyst analysis abandon` | `<id>` | an entity or rule ID |
 |  | `--reason` `REASON` | why the analysis is abandoned |
 |  | `--as` `AS_USER` | you, as logged in: names only the verified identity, never another person (fw-IDENTITY-000002) |
+|  | `--json` | what the verb did and the analysis after it (JSON) |
 | `catalyst analysis status` | `<id>` | an entity or rule ID |
 |  | `--json` | the full report: passes, diff, findings and decisions |
 | `catalyst analysis list` | `--json` | machine-readable output (JSON on stdout) |
@@ -3038,6 +3737,7 @@ Every argument and option, with its default and choices.
 |  | `--as` `AS_USER` | you, as logged in: names only the verified identity, never another person (fw-IDENTITY-000002) |
 |  | `--no-pr` | git: push the branch without opening a pull request |
 |  | `--yes` | the user agreed to publish what the preview shows (INV-4) |
+|  | `--propose` | the user agreed: what others decide of the changes becomes proposals for them, and the rest is published |
 |  | `--json` | machine-readable output (JSON on stdout) |
 | `catalyst share create` | `<url>` | the criterion repository (empty, or holding this history), or a server's URL |
 |  | `--driver` `DRIVER` | git (default) or a catalyst serve server (one of `git`, `serve`; default `git`) |
@@ -3059,7 +3759,8 @@ Every argument and option, with its default and choices.
 |  | `--reason` `REASON` | recover: why the break-glass copy is used (default ``) |
 | `catalyst serve landing` | `<action>` | One of `connect`, `tick`, `list`, `retry` |
 |  | `<target>` | connect: the criterion repository's URL; retry: the landing's number |
-|  | `--forge` `FORGE` | connect: the repository's host (one of `github`, `git`; default `git`) |
+|  | `--forge` `FORGE` | connect: the repository's host (one of `github`, `gitlab`, `forgejo`, `git`; default `git`) |
+|  | `--api` `API` | connect: a self-hosted forge's REST root (its `/api/v4` or `/api/v1` URL) |
 |  | `--token-command` `TOKEN_COMMAND` | connect: a command printing the push and API token (never stored) |
 |  | `--name` `NAME` | connect: the credential's name, as the policy names it (default `serve-landing`) |
 |  | `--branch` `BRANCH` | connect: the shared branch (default: criterion) (default `criterion`) |
@@ -3083,6 +3784,7 @@ Every argument and option, with its default and choices.
 |  | `--no-pr` | push the branch without opening a pull request |
 |  | `--url` `URL` | the criterion repository, when the deployment is still local only |
 |  | `--yes` | the user agreed to publish what the preview shows (INV-4) |
+|  | `--propose` | the user agreed: what others decide of the changes becomes proposals for them, and the rest is published |
 | `catalyst criterion sync` | `--url` `URL` | the criterion repository, when the deployment is still local only |
 |  | `--yes` | with --url: the user agreed to publish (INV-4) |
 | `catalyst criterion integrity` | `--head` `HEAD` | the merge commit to check (default `HEAD`) |
@@ -3110,6 +3812,20 @@ Every argument and option, with its default and choices.
 | `catalyst identity status` | `--issuer` `ISSUER` | a provider's issuer URL, outside any deployment (e.g. before `catalyst init`) |
 |  | `--client` `CLIENT` | with --issuer: its public client (default: catalyst-cli) |
 |  | `--json` | machine-readable output (JSON on stdout) |
+| `catalyst identity single` | `--mode` `MODE` | the jōshi's title: duke, duchess or jōshi, the same role and rights (default: jōshi) (one of `duke`, `duchess`, `jōshi`, `joshi`; default `jōshi`) |
+|  | `--as` `AS_USER` | you, as logged in: names only the verified identity |
+|  | `--intent` `INTENT` | why (repeatable; journaled) |
+| `catalyst identity multi` | `--issuer` `ISSUER` | the provider's issuer URL (default: the pointer it had before single-user) |
+|  | `--provider` `PROVIDER` | the catalyst-users backend (one of `keycloak`, `static`; default `keycloak`) |
+|  | `--client` `CLIENT` | the public client with the device grant (default: catalyst-cli) |
+|  | `--catalyst-client` `CATALYST_CLIENT` | the client whose roles are catalyst grants (default: catalyst) |
+|  | `--intent` `INTENT` | why (repeatable; journaled) |
+| `catalyst identity rebind` | `--new-account` | this OS account has another username than the bound one: tie the criterion to it instead |
+|  | `--intent` `INTENT` | why (repeatable; journaled) |
+| `catalyst identity start` | `--dir` `DIR` | the catalyst-users checkout (default: the last logged start's) |
+|  | `--issuer` `ISSUER` | the realm to wait for (default: the deployment's, else localhost:8080's catalyst) |
+|  | `--wait` `WAIT` | seconds to wait for the realm to answer (default 90; 0: do not wait) (default `90.0`) |
+|  | `--last` | print the latest logged start; start nothing |
 | `catalyst identity link` | `<user>` | the retired user (name, username or userid), who must be you |
 |  | `--as` `AS_USER` | the tests' static backend: which declared person |
 | `catalyst userid gen` | — | — |
@@ -3127,6 +3843,7 @@ What each command prints with `--json`, and the JSON Schema in `spec/` that desc
 | `catalyst report` | `spec/report.schema.json` |
 | `catalyst audit` | `spec/audit.schema.json` |
 | `catalyst unrecorded` | `spec/unrecorded.schema.json` |
+| `catalyst gate` | `spec/gate.schema.json`, `spec/gate-rules.schema.json`, `spec/gate-proposals.schema.json` |
 | `catalyst spec` | `spec/commands.schema.json`, `spec/command-spec.schema.json` |
 | `catalyst id next` | `spec/id-next.schema.json` |
 | `catalyst id next-rule` | `spec/id-next.schema.json` |
@@ -3155,8 +3872,15 @@ What each command prints with `--json`, and the JSON Schema in `spec/` that desc
 | `catalyst unfreeze` | `spec/freeze.schema.json` |
 | `catalyst definition list` | `spec/definitions.schema.json` |
 | `catalyst definition migrate` | `spec/definition-migrate.schema.json` |
+| `catalyst guide list` | `spec/guide-list.schema.json` |
+| `catalyst guide show` | `spec/guide-show.schema.json` |
+| `catalyst guide for` | `spec/guide-for.schema.json` |
+| `catalyst guide migrate` | `spec/guide-migrate.schema.json` |
 | `catalyst sync plan` | `spec/sync-plan.schema.json` |
 | `catalyst sync apply` | `spec/sync-apply.schema.json` |
+| `catalyst monitor` | `spec/monitor.schema.json` |
+| `catalyst review` | `spec/review.schema.json` |
+| `catalyst signal list` | `spec/signals.schema.json` |
 | `catalyst inbox` | `spec/inbox.schema.json` |
 | `catalyst impact` | `spec/impact.schema.json` |
 | `catalyst module list` | `spec/module-list.schema.json` |
@@ -3164,6 +3888,7 @@ What each command prints with `--json`, and the JSON Schema in `spec/` that desc
 | `catalyst module available` | `spec/module-releases.schema.json` |
 | `catalyst module upgrade` | `spec/sync-plan.schema.json`, `spec/sync-apply.schema.json` |
 | `catalyst module verify` | `spec/module-list.schema.json` |
+| `catalyst module audit` | `spec/module-audit.schema.json` |
 | `catalyst where` | `spec/where.schema.json` |
 | `catalyst agent status` | `spec/agent-status.schema.json` |
 | `catalyst agent run` | `spec/run-event.schema.json` |
@@ -3172,6 +3897,13 @@ What each command prints with `--json`, and the JSON Schema in `spec/` that desc
 | `catalyst runtime prune` | `spec/runtime-prune.schema.json` |
 | `catalyst migrate` | `spec/migrate.schema.json` |
 | `catalyst workspace status` | `spec/workspace-status.schema.json` |
+| `catalyst analysis start` | `spec/analysis-change.schema.json` |
+| `catalyst analysis record` | `spec/analysis-change.schema.json` |
+| `catalyst analysis diff` | `spec/analysis-change.schema.json` |
+| `catalyst analysis reconcile` | `spec/analysis-change.schema.json` |
+| `catalyst analysis decide` | `spec/analysis-change.schema.json` |
+| `catalyst analysis close` | `spec/analysis-change.schema.json` |
+| `catalyst analysis abandon` | `spec/analysis-change.schema.json` |
 | `catalyst analysis status` | `spec/analysis.schema.json` |
 | `catalyst analysis list` | `spec/analyses.schema.json` |
 | `catalyst try` | `spec/try.schema.json` |
