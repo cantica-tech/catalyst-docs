@@ -719,14 +719,14 @@ roles template, for display), `template`, or `all`.
 
 | Option | What it does |
 |---|---|
-| `--filter KEY=VALUE` | Keep items whose field matches, with `*` and `?` wildcards. Repeatable. |
+| `--filter KEY=VALUE` | Keep items whose field matches, with `*` and `?` wildcards; a table row's cells are its fields. A field the type does not have is refused, naming those it has. Repeatable. |
 | `--type <family>` | With `template`: one template family. |
 
 #### `catalyst query <source>` ✅
 
 The items of one source that meet every condition (since 0.143.0). The source is an entity type (its prefix, name
 or folder), `rule`, or `gates` (what `gate --list` lists). A misspelt field, value or ID is refused, naming what is
-allowed, where `list --filter` would find nothing.
+allowed.
 
 | Option | What it does |
 |---|---|
