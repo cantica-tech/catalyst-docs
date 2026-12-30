@@ -422,7 +422,7 @@ What a switch costs:
 | ~~Make `task release:vsix:publish` part of every UI release~~ | Done: step 5 of `task release:checklist` (catalyst UI 0.71.0) | — | cantica-tech/catalyst-ui:Taskfile.yml |
 | ~~Module releases leave the module repositories~~ | Done in kernel 0.121.0: the distribution repository is their only home | — | cantica-tech/catalyst:CHANGELOG 0.121.0 |
 | Refresh `catalyst/example/` (tempconv) to the `catalyst.toml`-only model and current `init` flags | Stale | Later | cantica-tech/cantica-tech:catalyst/example |
-| Repo growth: GitHub counts 4.6 GB on 2026-12-29 (a clone was about 106 MB on 2026-11-01). The cause is `correlate/`: seven releases of about 775 MB each since 2026-12-07; catalyst's own are about 200 MB. Move `correlate`'s installers to release assets, and rewrite the history or not ([80 §9.1](80-oddities.md)) | Owner decision | Next | repo |
+| Repo growth: GitHub counts 4.6 GB on 2026-12-29 (a clone was about 106 MB on 2026-11-01). The cause was `correlate/`: seven releases of about 775 MB each; catalyst's own are about 200 MB. ~~Keep `correlate`'s installers as release assets only~~ (done 2026-12-30). Rewrite the history or not ([80 §9.1](80-oddities.md)) | Owner decision | Later | repo |
 | Signed releases and an org-owned feed (shared with kernel R7) | Open | 1.0 | cantica-tech/catalyst:docs/roadmap.md R7 |
 | Whether catalyst-users, catalyst-mcp and catalyst-kb-engine are distributed here | Open question | Later | repo |
 
