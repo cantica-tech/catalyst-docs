@@ -498,7 +498,7 @@ flowchart TD
 — it is not on PyPI); onboard a knowledge base with KBM's `/kb-setup`; `read-sources`, `build-folders`,
 `build-vectors`, `search`. For catalyst-docs: Pages deploys from GitHub Actions on each push to `main` and daily; then
 `catalyst-kb-engine record-site https://cantica-tech.github.io/catalyst-docs/` records what it serves (its Pages
-workflow still pins the engine at 0.16.1, seen 2026-12-29). On Linux with GitHub Copilot and no Ollama,
+workflow pins the engine at 0.20.0 since 2026-12-30). On Linux with GitHub Copilot and no Ollama,
 `cantica-tech/catalyst-kb-container` bundles the engine 0.16.3 offline instead.
 
 The knowledge-base pipeline, from onboarding to the published site:

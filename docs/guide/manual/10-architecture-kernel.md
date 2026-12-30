@@ -185,10 +185,10 @@ flowchart LR
 | `cantica-tech/catalyst` | public | Kernel sources, CLI sources, docs, ADRs, release scripts. Branches `development` → `main` → `release`; tags `X.Y.Z` (older tags `vX.Y.Z`). |
 | `cantica-tech/cantica-tech` | public | **Distribution repository**: released kernel zips, module zips, VS Code `.vsix`, an example project. Branch `main` only. |
 | `cantica-tech/catalyst-software-engineering` | public | Process module `software-engineering` (5.2.1 on 2026-12-29, `kernel_version >=0.139.0`). Tags on `main` (no `release` branch); no release zip in the repository since 3.5.0. |
-| `cantica-tech/catalyst-knowledge-base` | public | Process module `knowledge-base` (KBM, 0.11.0, `kernel_version >=0.130.0`). It is also a CI fixture of the kernel (tag `0.6.1` in `tests.yml`). |
+| `cantica-tech/catalyst-knowledge-base` | public | Process module `knowledge-base` (KBM, 0.11.0, `kernel_version >=0.130.0`). It is also a CI fixture of the kernel (tag `0.11.0` in `tests.yml` since 2026-12-30). |
 | `cantica-tech/catalyst-users` | public | Identity facade (Keycloak). Its stdlib core is **vendored** into the kernel under `scripts/catalyst/identity/` (release 0.12.0 since kernel 0.131.0, see `VERSION`). |
 | `<project>-criterion` (convention) | **private** | Each project's own criterion repository (shared branch `criterion`). |
-| `cantica-tech/standards` | public | Shared lint/format/typecheck workflow (`lint.yml@v0.1.2`) used by the kernel's CI. |
+| `cantica-tech/standards` | public | Shared lint/format/typecheck workflow (`lint.yml@v0.1.3`) used by the kernel's CI. |
 | `cantica-tech/catalyst-docs` | public | The user-facing guide (published at `cantica-tech.github.io/catalyst-docs`). |
 
 Module catalog: `cantica-tech/catalyst:framework/modules/catalog.md` lists `software-engineering` and `knowledge-base` (SSH URLs, default branch `main`). It is read by the purity check, the release packager and CI.
@@ -207,8 +207,8 @@ flowchart LR
   Cat -- "catalog.md lists" --> SE
   Cat -- "catalog.md lists" --> KB
   CU -- "core vendored into scripts/catalyst/identity/" --> Cat
-  Std -- "lint.yml@v0.1.2" --> Cat
-  KB -- "CI fixture, tag 0.6.1" --> Cat
+  Std -- "lint.yml@v0.1.3" --> Cat
+  KB -- "CI fixture, tag 0.11.0" --> Cat
   Cat -- "task release:publish" --> Dist
   SE -- "packaged" --> Dist
   KB -- "packaged" --> Dist
@@ -1451,7 +1451,7 @@ flowchart LR
 | Workflow | Jobs |
 |---|---|
 | `deployment-rules.yml` | Python 3.13. Clones every catalogued module. For each one, installs a **scratch deployment** (`python3 -m catalyst init …` into a scratch `CATALYST_HOME`, one per module, with `CATALYST_ALLOW_STATIC_IDENTITY=1`; the legacy `--at` is gone since 0.120.0), then runs `check_deployment.py --require`, `check_command_parity.py --require` and `catalyst check`. Then runs `check_kernel_purity.py` (modules dir from `CATALYST_MODULES_DIR`) and `catalyst trace --pattern-only <range>` (every commit cites an ID or is `chore:`). Job `journal` (since 0.123.0): clones the private criterion with the read-only deploy key `CRITERION_DEPLOY_KEY` and runs `catalyst unrecorded --strict` and a full `catalyst trace` over the pushed or pull-request range (`scripts/ci_range.py`); it fails a pull request into `main` or `release`, warns elsewhere, and without the secret prints a notice and checks nothing. Job `catalyst-gate` (since 0.131.0, pull requests only): clones the criterion the same way and runs `catalyst gate --rules` and `catalyst gate "$BASE_SHA..$HEAD_SHA"`; without the secret it fails rather than skipping. |
-| `tests.yml` | pytest on ubuntu/macos/windows × Python 3.13 (3.15 in `tests-optional.yml`, on pushes to `development` only, never blocking and never retried), with `cantica-tech/catalyst-knowledge-base@0.6.1` checked out as the second-module fixture (`CATALYST_KB_MODULE`, `CATALYST_REQUIRE_FIXTURES=1`). Time limits: 50 minutes on Windows, 20 on macOS (12 before 2026-12-29), 5 on Linux. |
+| `tests.yml` | pytest on ubuntu/macos/windows × Python 3.13 (3.15 in `tests-optional.yml`, on pushes to `development` only, never blocking and never retried), with `cantica-tech/catalyst-knowledge-base@0.11.0` checked out as the second-module fixture (`CATALYST_KB_MODULE`, `CATALYST_REQUIRE_FIXTURES=1`). Time limits: 50 minutes on Windows, 20 on macOS (12 before 2026-12-29), 5 on Linux. |
 | `standards.yml` | `cantica-tech/standards/.github/workflows/lint.yml@v0.1.3` (ruff lint/format, typecheck). |
 | `retry-stalled.yml` | On a completed `Tests` run that did not succeed: reruns its failed jobs once when `scripts/retry_stalled.py` finds a macOS job that stalled (never got a runner); never checks out the run's code. |
 
@@ -1468,7 +1468,7 @@ flowchart LR
   DR --> DR4["catalyst trace --pattern-only range"]
   DR --> DR5["journal job: unrecorded --strict, full trace<br/>criterion cloned with CRITERION_DEPLOY_KEY"]
   DR --> DR6["catalyst-gate job, pull requests:<br/>catalyst gate base..head"]
-  T --> T1["pytest on ubuntu, macos, windows<br/>Python 3.13<br/>KBM 0.6.1 as the second-module fixture"]
+  T --> T1["pytest on ubuntu, macos, windows<br/>Python 3.13<br/>KBM 0.11.0 as the second-module fixture"]
   St --> S1["standards lint.yml@v0.1.3<br/>ruff lint and format, typecheck"]
 ```
 

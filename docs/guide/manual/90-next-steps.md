@@ -209,7 +209,7 @@ All five were done in kernel 0.120.0:
 2. ~~Mark the `docs/adr/` statuses as superseded; retire `PARKING.md`.~~ Statuses follow the criterion's decisions; `PARKING.md` marked historical.
 3. ~~Delete the stale R6 row (§2.2).~~ Re-derived.
 4. ~~Refresh `docs/feature-register.md`.~~ Re-derived.
-5. ~~Bump the KBM fixture in `tests.yml`.~~ At 0.6.1.
+5. ~~Bump the KBM fixture in `tests.yml`.~~ At 0.6.1 then, 0.11.0 since 2026-12-30.
 
 ### 2.6 The next kernel round (left by the 2026-10-31 and 2026-11-01 rounds)
 
@@ -220,7 +220,7 @@ All five were done in kernel 0.120.0:
 | ~~The release steps journal `SYNCHRONIZE.md`~~ | Done in 0.122.0 (BUG-000060) and 0.123.0 (`task release` writes the generated sections) | — | CHANGELOG 0.122.0, 0.123.0 |
 | ~~Retire the `fw-PLUGINS` rules~~ | Done in 0.122.0 (retired in place) | — | CHANGELOG 0.122.0 |
 | ~~The flaky journal-shards concurrency test on Windows~~ | Done in 0.122.0 (BUG-000061: stamped under the journal lock) | — | CHANGELOG 0.122.0; [80 §1.2.1](80-oddities.md) |
-| Bump the KBM fixture in `tests.yml` (0.6.1, while KBM is 0.11.0) | Open | Next | .github/workflows/tests.yml |
+| ~~Bump the KBM fixture in `tests.yml`~~ | Done 2026-12-30 (0.6.1 to 0.11.0) | — | .github/workflows/tests.yml |
 | Optional template upgrades that `migrate` offers in each deployment | Offered, not taken | Later | same |
 | Verify live: the password and shared logins against a real Keycloak; `claude -p "/catalyst:<cmd>"` resolving the MCP prompt; `${CATALYST_HOME}` in the Claude Code plugin's arguments | Not verified | Now | the fix round of 2026-10-31 |
 
@@ -266,7 +266,7 @@ Concurrent work by people in different roles is to merge the same way whoever do
 | Be a real pilot (R7) | In progress | 1.0 | cantica-tech/catalyst:docs/roadmap.md R7 |
 | ~~Declare the module's own role~~ | Done in 0.9.0 (Knowledge Curator, under kernel 0.130.0's role ownership; the install workflow runs `catalyst module audit`) | — | commit `f4078be` |
 | ~~Search weights; title vectors in the build format~~ | Done in 0.10.0 and 0.11.0 | — | migrations/0.130.0/search-weights.md |
-| Say the kernel floor (0.130.0 since 0.9.0) in the README, which still says 0.107.0 (checked 2026-12-29) | Open | Now | README.md; module.yaml |
+| ~~Say the kernel floor (0.130.0 since 0.9.0) in the README~~ | Done 2026-12-30 | — | README.md; module.yaml |
 
 ## 5. catalyst-ui — cantica-tech/catalyst-ui
 
@@ -277,12 +277,12 @@ Concurrent work by people in different roles is to merge the same way whoever do
 | ~~Fix the stale README and desktop.md~~ | Done 2026-10-31 | README.md; docs/desktop.md |
 | ~~Align Node: `.nvmrc` says 20, CI runs 24~~ | Done in 0.70.0 (Node 24 everywhere) | .nvmrc |
 | ~~Release the desktop kernel bump with `task release:vsix:publish` as part of it~~ | Done: 0.70.0 (kernel 0.120.0), 0.71.0 (kernel 0.121.0), 0.72.0, 0.73.0, each `.vsix` in the distribution repository the same day; `task release:checklist` lists the steps | Taskfile.yml |
-| Re-sync `.standards/` to v0.1.3 and call that lint workflow (the copy says v0.1.1, CI calls v0.1.2, checked 2026-12-29) | Open | .standards/VERSION; .github/workflows/standards.yml |
+| ~~Re-sync `.standards/` to v0.1.3 and call that lint workflow~~ | Done 2026-12-30 | .standards/VERSION; .github/workflows/standards.yml |
 | ~~The VS Code Marketplace stopped at 0.66.0~~ | Done: the listing carries 0.98.1 (2026-12-29), published by signing in with an Entra app (PATs retired 2026-12-01); a publish stays the owner's call | Taskfile.yml |
 | ~~Release the paired kernels 0.122.0–0.133.0 with the `.vsix` in the distribution repository~~ | Done: 0.74.0–0.86.0, each `.vsix` in the distribution repository | cantica-tech/cantica-tech:catalyst/vsix/ |
 | ~~A single-user project hidden without a login; `catalyst.toml` in sections; the agent picked in the settings~~ | Done in 0.93.0–0.98.0 | catalyst-modules.md |
-| Say the logs' folder as kernel 0.137.0 has it in the rotation settings' text (`$CATALYST_HOME/projects/<part>/logs/`) | Open | packages/catalyst-host-vscode/package.json |
-| Refresh the extension's Marketplace README (it stops at 0.73.0's features) and design 27's status line ("not implemented", built in 0.82.0–0.83.0) | Open | packages/catalyst-host-vscode/README.md; docs/design/27-tree-context-menus.md |
+| ~~Say the logs' folder as kernel 0.137.0 has it in the rotation settings' text~~ | Done 2026-12-30, in the next release | packages/catalyst-host-vscode/package.json |
+| ~~Refresh the extension's Marketplace README and design 27's status line~~ | Done 2026-12-30; the Marketplace shows the README from the next release on | packages/catalyst-host-vscode/README.md; docs/design/27-tree-context-menus.md |
 | Keep or rename the command `catalyst.configureCriterion`, titled "Set Criterion Repo…" since 0.72.0 | Owner decision | packages/catalyst-host-vscode/package.json |
 
 ### 5.2 Next
@@ -410,9 +410,9 @@ What a switch costs:
 | ~~Refresh this manual for kernels 0.120.0–0.121.0, SE 3.6.0, catalyst UI 0.73.0~~ | Done 2026-11-01 | — | docs/guide/manual/ |
 | ~~Refresh this manual for kernel 0.133.0, SE 4.2.0, KBM 0.9.0, catalyst UI 0.86.0~~ | Done 2026-12-10 | — | docs/guide/manual/ |
 | ~~Refresh this manual for kernel 0.142.0, SE 5.2.1, KBM 0.11.0, catalyst UI 0.98.1~~ | Done 2026-12-30 (this edition) | — | docs/guide/manual/ |
-| **Merge `development` into `main` often**: the site is built from `main`, which stood at 2026-12-03 while the manual moved on | Open: a pull request is waiting (#15) | Now | .github/workflows/pages.yml |
-| Re-sync `.standards/` to v0.1.3 (at v0.1.2) | Open | Now | .standards/VERSION |
-| Move `pages.yml` to engine 0.20.0 (it pins 0.16.1), so the public vector build gains title vectors. ~~The deployment to kernel 0.133.0.~~ (at 0.142.0) | Open | Now | .github/workflows/pages.yml |
+| **Merge `development` into `main` often**: the site is built from `main`, which stood at 2026-12-03 while the manual moved on | #15 merged 2026-12-30; a habit to keep | Ongoing | .github/workflows/pages.yml |
+| ~~Re-sync `.standards/` to v0.1.3~~ | Done 2026-12-30 | — | .standards/VERSION |
+| ~~Move `pages.yml` to engine 0.20.0, so the public vector build gains title vectors~~ | Done 2026-12-30 | — | .github/workflows/pages.yml |
 | Reference fixtures: a source's import should name what it draws on, or repos opt fixtures out (the UI did, via `.catalystignore`) | Partly done | Later | cantica-tech/catalyst:docs/results/2026-10-26-catalyst-docs-phase-6.md |
 
 ## 10. Distribution repo and release infrastructure
@@ -422,7 +422,7 @@ What a switch costs:
 | ~~Make `task release:vsix:publish` part of every UI release~~ | Done: step 5 of `task release:checklist` (catalyst UI 0.71.0) | — | cantica-tech/catalyst-ui:Taskfile.yml |
 | ~~Module releases leave the module repositories~~ | Done in kernel 0.121.0: the distribution repository is their only home | — | cantica-tech/catalyst:CHANGELOG 0.121.0 |
 | Refresh `catalyst/example/` (tempconv) to the `catalyst.toml`-only model and current `init` flags | Stale | Later | cantica-tech/cantica-tech:catalyst/example |
-| Repo growth: GitHub counts 4.6 GB on 2026-12-29 (a clone was about 106 MB on 2026-11-01) for 185 MB of files (142 kernels, 80 `.vsix`). Find out why, then move binaries to release assets? | Open question | Next | repo |
+| Repo growth: GitHub counts 4.6 GB on 2026-12-29 (a clone was about 106 MB on 2026-11-01). The cause is `correlate/`: seven releases of about 775 MB each since 2026-12-07; catalyst's own are about 200 MB. Move `correlate`'s installers to release assets, and rewrite the history or not ([80 §9.1](80-oddities.md)) | Owner decision | Next | repo |
 | Signed releases and an org-owned feed (shared with kernel R7) | Open | 1.0 | cantica-tech/catalyst:docs/roadmap.md R7 |
 | Whether catalyst-users, catalyst-mcp and catalyst-kb-engine are distributed here | Open question | Later | repo |
 
@@ -485,10 +485,10 @@ flowchart TD
 **Phase A — hygiene.** No design work. Done on 2026-10-31 and 2026-11-01, except where said.
 
 1. ~~Merge the chore-only development branches into main (catalyst-mcp, kb-engine, catalyst-docs).~~ Done.
-2. ~~Fix the drift~~ — done: `.standards` v0.1.2 in catalyst, Node 24, ruff pins, `docs/adr` statuses, PARKING.md, the R6 row, the UI README and desktop.md, the catalyst-mcp design steps, KBM's §6. Left: `.standards` in catalyst-ui (and, since v0.1.3, catalyst-docs).
-3. ~~**The next kernel round** (§2.6): `identity status` agreeing with `whoami`, `SYNCHRONIZE.md` journaled by the release steps, the `fw-PLUGINS` rules retired, the flaky test, one create command per type.~~ Done in 0.122.0–0.124.0. Left: the KBM fixture at 0.6.1.
+2. ~~Fix the drift~~ — done: `.standards` v0.1.2 in catalyst, Node 24, ruff pins, `docs/adr` statuses, PARKING.md, the R6 row, the UI README and desktop.md, the catalyst-mcp design steps, KBM's §6. v0.1.3 everywhere since 2026-12-30.
+3. ~~**The next kernel round** (§2.6): `identity status` agreeing with `whoami`, `SYNCHRONIZE.md` journaled by the release steps, the `fw-PLUGINS` rules retired, the flaky test, one create command per type.~~ Done in 0.122.0–0.124.0; the KBM fixture at 0.11.0 since 2026-12-30.
 4. ~~**catalyst-users 0.11.0** in catalyst-mcp and catalyst-kb-engine; the Windows password command in catalyst-users.~~ Done: catalyst-mcp 0.4.2, catalyst-kb-engine 0.16.2/0.16.3, catalyst-users 0.11.1.
-5. Left from hygiene (2026-12-29): `.standards` v0.1.3 in catalyst-ui and catalyst-docs; KBM's README kernel floor; the kernel's KBM fixture; design 27's status line, the extension's README and its rotation settings' text; catalyst-docs' `pages.yml` engine pin, and its `main` behind `development`; the size of the distribution repository.
+5. ~~Left from hygiene (2026-12-29): `.standards`, KBM's README, the KBM fixture, design 27's status line, the extension's README, the `pages.yml` engine pin.~~ Done 2026-12-30. Left: the size of the distribution repository (§10).
 
 **Phase B — the next UI release.**
 
@@ -517,7 +517,7 @@ flowchart TD
 **Ongoing.** These run alongside every phase:
 
 - search-quality content work (the 5 remaining misses);
-- automate `record-site`; ~~bump `pages.yml` to engine 0.16.0~~ (0.16.1, done);
+- automate `record-site`; ~~bump `pages.yml` to engine 0.16.0~~ (0.20.0, done);
 - ~~CI for KBM and catalyst-docs~~ (done);
 - the brand chain, once counsel is chosen;
 - ~~the SE repo cleanup~~ (done in 3.5.0);

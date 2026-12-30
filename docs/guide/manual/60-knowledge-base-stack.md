@@ -9,9 +9,9 @@ with it (`cantica-tech/catalyst-docs`). The knowledge-base **module** (KBM, `can
 defines the records (`KB-`, `KSOURCE-`, `KBUILD-`), the slash commands (`/kb-setup`, `/kb-build`, …) and the
 `kbm-build/1` format. The module has its own chapter. This one cites the module only where the engine depends on it.
 
-State described: 2026-10-31, refreshed 2026-11-01, 2026-12-10 and 2026-12-29. Engine **0.20.0** (latest tag), KBM
-**0.11.0**, kernel **0.142.0** (the engine's and catalyst-docs' deployments), catalyst-docs' Pages workflow still pinned
-to engine **0.16.1**, with a Standards (lint) workflow beside it. Section 10 lists every version skew.
+State described: 2026-10-31, refreshed 2026-11-01, 2026-12-10, 2026-12-29 and 2026-12-30. Engine **0.20.0** (latest tag), KBM
+**0.11.0**, kernel **0.142.0** (the engine's and catalyst-docs' deployments), catalyst-docs' Pages workflow pinned to
+the same engine since 2026-12-30, with a Standards (lint) workflow beside it. Section 10 lists every version skew.
 
 What changed in the engine since 0.16.3:
 
@@ -728,7 +728,7 @@ sequenceDiagram
 | `site/sources.json` | the public sources list (`kbm-sources/1`) for the seven public sources: `catalyst`, `catalyst-software-engineering`, `catalyst-knowledge-base`, `catalyst-kb-engine`, `catalyst-users`, `catalyst-ui`, `standards` |
 | `mkdocs.yml` | MkDocs Material: `docs_dir: _pages`, `site_dir: _site`, `site_url: https://cantica-tech.github.io/catalyst-docs/`, nav (Home, Guide 01–12, Technical manual with its agent install guides, Reference), plugins `search`, link validation set to `info` |
 | `.github/workflows/pages.yml` | the build and deploy pipeline (Section 5.3) |
-| `.github/workflows/standards.yml` | since 2026-10-31: the cantica-tech standards' shared lint workflow (v0.1.2) — Markdown, YAML and workflows — on pull requests and pushes to `development` and `main`; locally `task --taskfile ../standards/Taskfile.standards.yml --dir . standards:lint` |
+| `.github/workflows/standards.yml` | since 2026-10-31: the cantica-tech standards' shared lint workflow (v0.1.3 since 2026-12-30) — Markdown, YAML and workflows — on pull requests and pushes to `development` and `main`; locally `task --taskfile ../standards/Taskfile.standards.yml --dir . standards:lint` |
 | `docs/guide/manual/` | this technical manual (classification Public), in the site's navigation |
 | `.gitignore` | `_pages/`, `_site/`, `_build/` (generated, never committed) |
 
@@ -747,8 +747,8 @@ sequenceDiagram
 
 Triggers: push to `main`, a daily cron `17 5 * * *` (UTC), and `workflow_dispatch`. Permissions: `contents: read`,
 `pages: write`, `id-token: write`. Concurrency group `pages`, not cancelled in progress.
-`ENGINE="catalyst-kb-engine[vectors,openai] @ git+https://github.com/cantica-tech/catalyst-kb-engine@0.16.1"` (since
-2026-10-31; it was 0.12.0, and the site built with 0.16.1 was checked identical), with `UV_VERSION=0.13.6`,
+`ENGINE="catalyst-kb-engine[vectors,openai] @ git+https://github.com/cantica-tech/catalyst-kb-engine@0.20.0"` (since
+2026-12-30; it was 0.16.1, and the same steps were run locally with 0.20.0 first), with `UV_VERSION=0.13.6`,
 `MKDOCS_VERSION=1.6.1` and `MKDOCS_MATERIAL_VERSION=9.8.0` pinned, and every action pinned by SHA.
 
 **Job `build` (ubuntu-latest):**
@@ -1251,15 +1251,15 @@ through a client, the Copilot embedding path.
 | Where | Engine | Kernel | KBM |
 | --- | --- | --- | --- |
 | `cantica-tech/catalyst-kb-engine` (latest tag) | 0.20.0 | 0.142.0 (its deployment) | — |
-| catalyst-docs `pages.yml` | 0.16.1 | 0.142.0 (`catalyst.toml`) | 0.11.0 is current |
+| catalyst-docs `pages.yml` | 0.20.0 | 0.142.0 (`catalyst.toml`) | 0.11.0 is current |
 | catalyst-kb-container (bundled) | 0.16.3 | 0.122.0 | 0.7.0 |
 | catalyst-users pinned by engine `[serve]` | — | — | — (catalyst-users 0.11.1; the latest is 0.12.0) |
 
 The 2026-11-01 skew is closed: the engine moved to catalyst-users 0.11.0 (0.16.2), then 0.11.1 (0.16.3), and
 catalyst-mcp
-to 0.11.0 (its 0.4.2). The 2026-12-10 lag of catalyst-docs' deployment is closed too. What remains: `pages.yml` still
-installs engine 0.16.1, so the public vector database has no `titles.parquet` and a hybrid search of it ranks without
-titles; the container bundle carries an older engine, kernel and module; and catalyst-users 0.12.0 (role provisioning by
+to 0.11.0 (its 0.4.2). The 2026-12-10 lag of catalyst-docs' deployment is closed too, and
+`pages.yml` installs engine 0.20.0 since 2026-12-30, so the public vector database has a `titles.parquet` and a hybrid
+search of it ranks by titles too. What remains: the container bundle carries an older engine, kernel and module; and catalyst-users 0.12.0 (role provisioning by
 owner, `deploy bundle`) is not pinned by the engine yet, which needs none of it.
 
 **Oddities and gotchas:**
