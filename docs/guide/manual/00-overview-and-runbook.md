@@ -56,7 +56,7 @@ What the 2026-12-10 edition had brought (kernel 0.123.0 to 0.133.0):
   knowledge base or a build the Knowledge Curator's. catalyst-users 0.12.0 adds `roles provision --exact` and
   `--criterion`; catalyst-mcp 0.5.0 passes `init --yes` and so needs kernel 0.132.0 or later.
 
-Each chapter says where. A chapter states the date it describes: 10, 40, 50, 70 and 90 are partly still at 2026-12-10.
+Each chapter says where. A chapter states the date it describes.
 
 Every chapter cites its sources as `cantica-tech/<repository>:<path>`, so a statement can be checked against the code.
 Where a chapter says "not verified", the behaviour was read from the code but not run.

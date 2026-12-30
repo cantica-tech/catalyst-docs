@@ -3,9 +3,9 @@ title: "10 — catalyst kernel: architecture"
 classification: Public
 ---
 
-Hand-off reference for the catalyst kernel (GitHub `cantica-tech/catalyst`, kernel **0.133.0**, on-disk format **1.0-rc**), its CLI, its on-disk formats, and how it is built, released and distributed. Its companion, `20-deploy-kernel.md`, gives the install and operate procedure.
+Hand-off reference for the catalyst kernel (GitHub `cantica-tech/catalyst`, kernel **0.142.0**, on-disk format **1.0-rc**), its CLI, its on-disk formats, and how it is built, released and distributed. Its companion, `20-deploy-kernel.md`, gives the install and operate procedure.
 
-Sources are cited as `cantica-tech/<repo>:<path>`. Where this document says "observed", the fact comes from a throwaway install made for this documentation (release kernel 0.119.2 + `software-engineering` 3.4.1, taken from the distribution repository, with a sandboxed `HOME`). The 2026-11-01 refresh added what kernels 0.120.0 and 0.121.0 changed. The 2026-12-10 refresh adds what kernels 0.122.0 to 0.133.0 changed, read from `cantica-tech/catalyst:CHANGELOG.md`, `framework/kernel/` (`CLI.md`, `FORMAT.md`, `INVARIANTS.md`, `MODULE-SPECIFICATION.md`) and `scripts/catalyst/`, plus the CLI's `--help` run from source at 0.133.0 with a throwaway `HOME`; no install was re-observed. Paths in catalyst's home are written as `$HOME/.catalyst/...` (or `$CATALYST_HOME/...`).
+Sources are cited as `cantica-tech/<repo>:<path>`. Where this document says "observed", the fact comes from a throwaway install made for this documentation (release kernel 0.119.2 + `software-engineering` 3.4.1, taken from the distribution repository, with a sandboxed `HOME`). The 2026-11-01 refresh added what kernels 0.120.0 and 0.121.0 changed. The 2026-12-10 refresh adds what kernels 0.122.0 to 0.133.0 changed, read from `cantica-tech/catalyst:CHANGELOG.md`, `framework/kernel/` (`CLI.md`, `FORMAT.md`, `INVARIANTS.md`, `MODULE-SPECIFICATION.md`) and `scripts/catalyst/`, plus the CLI's `--help` run from source at 0.133.0 with a throwaway `HOME`; no install was re-observed. The 2026-12-30 refresh adds what kernels 0.134.0 to 0.142.0 changed, from the same sources. Paths in catalyst's home are written as `$HOME/.catalyst/...` (or `$CATALYST_HOME/...`).
 
 ---
 
@@ -90,13 +90,13 @@ At commit granularity, every product commit cites an artifact or rule ID that re
 | **project** | A product repository (or subfolder) governed by catalyst: the directory holding `catalyst.toml` (the *project root*). | `framework/kernel/FORMAT.md` §1 |
 | **criterion** (or working copy) | The project's governance record: its own git repository at `$CATALYST_HOME/projects/<project_name>/criterion`. In the journal and in documents, `.criterion/<path>` names a criterion file; this is a namespace, not a directory in the project. | `FORMAT.md` §2, INV-6 |
 | **catalyst home** | `$CATALYST_HOME`, default `$HOME/.catalyst`. Holds criteria, runtimes, the launcher, identity tokens, the machine id and catalyst-users' settings. | `scripts/project_file.py` `home()` |
-| **kernel** | `framework/kernel/` plus the CLI. Versioned by the root `version.txt` (0.133.0). It never names a module (INV-30). | INV-3, INV-30 |
+| **kernel** | `framework/kernel/` plus the CLI. Versioned by the root `version.txt` (0.142.0). It never names a module (INV-30). | INV-3, INV-30 |
 | **process module** | A repository `catalyst-<id>` that ships entity types (ETDs), templates, definitions, meta-rules, commands, invariants and migrations. It is seeded into `criterion/modules/<id>/`. | `framework/kernel/MODULE-SPECIFICATION.md` |
 | **ETD** | Entity Type Definition: a YAML file declaring a type's prefix, folder, fields, grounding and workflow. | `MODULE-SPECIFICATION.md` §4 |
 | **rule document / prefix** | A Markdown file under `rules/` holding rules; each has a short lowercase ID prefix (e.g. `br`, `env`, `fw`). | `FORMAT.md` §5 |
 | **domain** | A group of rules (`rules/domains/<prefix>-<DOMAIN>-<summary>.md`), registered in `rules/domains/domains.md`. It must exist before its rules. | `FORMAT.md` §5.4 |
 | **userid** | 8 characters `[A-Za-z0-9]` with at least one uppercase letter, drawn at an identity's first signature. It ends every ID that identity creates. | INV-26 |
-| **journal** | Append-only JSONL, sharded `development/journal/<actor>@<machine>/<YYYY-MM>.jsonl`. | INV-17, `FORMAT.md` §7 |
+| **journal** | Append-only JSONL, sharded `development/journal/<actor>@<machine>/<period>.jsonl` (a day by default since 0.136.0, a month before; closed shards are zipped, `<shard>.jsonl.zip`). | INV-17, `FORMAT.md` §7 |
 | **signers ledger** | `IAM/signers.jsonl`, one line per identity that ever signed (issuer+subject → userid). | `FORMAT.md` §6 |
 | **deployment ledger** | `.ledger/<task>.todo.md`, the agent's install/analysis checklist (anti-drift). It is not part of the format. | `BOOTSTRAP.md` §3 |
 | **repoed** | `catalyst.toml` flag, `true` once the criterion is published to a criterion repository. | INV-18 |
@@ -228,7 +228,7 @@ catalyst/
                           the rest under agents/; they serve this repository,
                           a deployment writes none of them
   README.md CONTRIBUTING.md CHANGELOG.md SECURITY.md LICENSE (Apache-2.0)
-  version.txt             kernel version (0.133.0)
+  version.txt             kernel version (0.142.0)
   catalyst.toml           catalyst's own deployment (it governs itself, "dogfooding")
   Taskfile.yml            repo tasks: test, check:* (check:journaled since 0.122.0), build:cli,
                           catalyst, release, release:publish
@@ -291,7 +291,7 @@ catalyst/
 
 Location: `cantica-tech/catalyst:scripts/catalyst/` (~31.8k lines with `identity/` and `providers/`, **standard library only**). In the zipapp it sits beside `project_file.py` and `module_loader.py`, a generated `kernel_entities_embedded.py` (the kernel ETDs as data), and `catalyst/_build.py` (`VERSION`, `BUILD`).
 
-Entry point: `__main__.py` (argparse, ~5.0k lines). Every subcommand finds the deployment by walking up to the nearest `catalyst.toml` (or `--project`), or opens a bare criterion with `--working-copy`. It prints JSON with `--json`, matching `spec/*.schema.json`.
+Entry point: `__main__.py` (argparse, ~5.6k lines). Every subcommand finds the deployment by walking up to the nearest `catalyst.toml` (or `--project`), or opens a bare criterion with `--working-copy`. It prints JSON with `--json`, matching `spec/*.schema.json`.
 
 Exit codes: `0` ok · `1` failure · `2` usage error (and a blocking `hook stop`) · `3` needs the user's assent (`--yes`; since 0.132.0 also `init`, which prints its proposal first) · `4` no deployment (since 0.121.0; it was `2` before, rule `fw-STRUCTURE-000025`).
 
@@ -403,9 +403,15 @@ flowchart TB
 | `roles.py`, `module_audit.py` | Who owns each role (kernel or module, since 0.130.0), `catalyst role document`, `catalyst module audit`. |
 | `guides.py` | Module guides: render, <code>guide list&#124;show&#124;for&#124;migrate</code>, the globs named at session start (since 0.129.0). |
 | `setup.py`, `profile.py`, `local_server.py` | `catalyst setup` (since 0.132.0): the machine's default repository provider in `$CATALYST_HOME/profile.toml`; `local` starts Forgejo in Docker. |
-| `services.py` | `catalyst identity start`: starts catalyst-users and logs each start (since 0.127.0). |
+| `services.py` | `catalyst identity start` (since 0.127.0) and `identity stop` (since 0.135.0): starts and stops catalyst-users, and logs each. |
 | `bundle.py` | The `framework/kernel` that every `catalyst.pyz` carries (since 0.120.0). |
-| `proposals.py` | `propose`: a RECON- case with `Trigger: proposal`. |
+| `proposals.py` | `propose`: a RECON- case with `Trigger: proposal`; accepted part by part since 0.141.0. |
+| `parts.py`, `part_merge.py`, `shared_merge.py` | A criterion file as named parts, three versions of it merged part by part, and the question asked about a part both sides changed (0.139.0, 0.141.0). |
+| `merge_table.py`, `merge_record.py`, `merge_report.py`, `by_hand.py` | Which role decides and writes each part, what the journal records of concurrent work, <code>merge table&#124;report</code> (0.139.0), <code>merge on&#124;off</code> and what was changed by hand, checked when it is published (0.142.0). §15 has the rules. |
+| `combination.py`, `combined.py` | Work that is fine alone and wrong together: looked for at each push and after each merge (`criterion combined`, 0.141.0). |
+| `brief.py` | `catalyst brief <file>`: what went wrong in a file before (0.138.0). |
+| `command_log.py`, `rotation.py`, `settings.py` | Every run of the CLI logged per part, logs and journal shards rotated by time or size, and <code>settings show&#124;set&#124;reset</code> for the periods (0.136.0, 0.137.0). |
+| `distribution.py` | Kernel and module releases fetched from the distribution repository for `sync --kernel X.Y.Z` and `--module <id>@X.Y.Z` (0.135.2). |
 | `trial.py` | `catalyst try`: a change on a scratch clone, findings added and cleared, nothing kept. |
 | `tiers.py` | Ceremony tiers (module `tiers:` or the defaults chore/fix/feature). |
 | `permissions.py` | Who may run which command (grants). |
@@ -420,7 +426,7 @@ flowchart TB
 | `open.py` | `catalyst open`: join a missing criterion, fill its runtime, install the launcher, report a to-do. |
 | `runtime.py` | Runtimes per version in `$CATALYST_HOME/runtimes/<ver>/`, the launcher, the criterion `.venv`. |
 | `move.py` | `move --to-home` (legacy → home store), `move --name` (rename a project). |
-| `migrate.py` | `catalyst migrate`: layout, template, `reference` (since 0.128.0) and judgment steps a deployment is behind on. |
+| `migrate.py` | `catalyst migrate`: layout, template, `reference` (since 0.128.0), `sections` (since 0.140.0) and judgment steps a deployment is behind on. |
 | `sync.py` | <code>sync plan&#124;apply</code>: re-vendor the CLI, refresh the module, recompose, retire old agent files, journal one `/sync-framework` entry. |
 | `modules.py` | Module release trees, `modules/modules.json`, <code>module install&#124;upgrade&#124;list&#124;verify&#124;available&#124;audit</code>. |
 | `versions.py` | Version-range checks (`>=0.133.0`). |
@@ -498,7 +504,11 @@ $HOME/.catalyst/                       ($CATALYST_HOME overrides)
     runs.jsonl                         this user's `agent run` log (`agent runs`)
   workspaces/<name>/criterion/         a VS Code workspace's meta criterion
   profile.toml                         the machine's defaults for `init` (`catalyst setup`, since 0.132.0)
-  services/catalyst-users/logs/runs.log  every start of catalyst-users, one JSON line each (`identity start`, since 0.127.0)
+  settings.toml                        rotation of logs and journal shards (`catalyst settings`, since 0.136.0)
+  projects/<part>/logs/commands.log    every run of the CLI for that part, one JSON line each (since 0.137.0;
+                                       logs/<part>/ in 0.136.0), its zipped archives beside it
+  cache/distribution/                  releases fetched for `sync --kernel X.Y.Z` (since 0.135.2)
+  services/catalyst-users/logs/runs.log  every start and stop of catalyst-users, one JSON line each (since 0.127.0)
   identity/<sha16>.json                OIDC tokens per (issuer, client), owner-only (0700 dir)
   identity/<sha16>.snapshot.json       read-only snapshot of the verified identity + content hash
   users/                               catalyst-users home (CATALYST_USERS_HOME overrides):
@@ -521,7 +531,7 @@ $HOME/.catalyst/projects/<name>/criterion/
     refs/catalyst/journal       pins of criterion blobs; refs/catalyst/remote-journal once shared
   .gitignore                    "/.venv"
   .venv/                        runtime copy (git-ignored); `catalyst-version` marker
-  version.txt                   kernel version (must equal catalyst.toml kernel_version)
+  version.txt                   kernel version (must equal catalyst.toml `[catalyst]` kernel)
   catalyst.toml? NO             (lives in the project only)
   CODE-OF-CONDUCT.md            composed: rules of development + command catalogue (§4)
   ACCESS-CONTROL.md             verbatim from kernel
@@ -553,7 +563,7 @@ $HOME/.catalyst/projects/<name>/criterion/
   reconciliations/ workflows/ analyses/      kernel entity folders (README, index, templates/)
   <module folders>              SE module: requirements/ steps/ tests/ features/ decisions/
                                 development/{bugs,house-keeping,roadmaps}/, development/BACKLOG.md
-  development/journal/<actor>@<machine>/<YYYY-MM>.jsonl   journal shards
+  development/journal/<actor>@<machine>/<period>.jsonl   journal shards (closed ones: .jsonl.zip)
   .ledger/                      (optional) deployment ledgers
   # once shared:
   .gitattributes                union-merge block for journal shards, signers ledger and indexes
@@ -629,7 +639,7 @@ Legacy keys are read, never written: `name`, `framework_version`, `agent-source`
 
 - A module repository holds `module.yaml` (manifest: id, version, `kernel_version` range, entity types/ETDs, tiers, aliases, namespace, `required_paths`…; in manifest format 3 the types are declared inline under `entities`, as SE 4.x does, else in `schemas/*.yaml`), `templates/`, `definitions/`, `rules-of-rules.module.md`, `code-of-conduct.module.md`, `INVARIANTS.module.md`, `migrations/`, and optionally `guides/` (since kernel 0.129.0), `skills/` and `ui/`. Since kernel 0.130.0 the manifest's `roles` declares the module's **own** roles (`id`, `name`, `actions`, `reconciliation`), granting only its own commands; it never names or extends a kernel role (the kernel keeps Contributor, Rule Steward, Release Manager, Observer, Admin and Criterion Admin), and `catalyst role document` prints the kernel's roles then each module's, each with its `owner`. A type may also name its one creating command (`created_by`, since 0.122.0; `created_by_exclusive`, since 0.124.0). `Taskfile.module.yml` has not been read since kernel 0.70.0 (`MODULE-SPECIFICATION.md` §2, §6.5); SE removed its copy in 3.5.0, and the manifest's `contributions.taskfile` is deprecated and ignored.
 - **Release tree.** A module release zip is the shipped files plus a `manifest.json`; it lives only in the distribution repository (`cantica-tech/cantica-tech:catalyst/modules/<id>/v<ver>/`) since kernel 0.121.0, and its manifest's `entry` names a UI bundle only when the release ships one. `init` and `sync` seed the same tree into `criterion/modules/<id>/` and record its sha256 (LF-normalised) in `modules/modules.json`. `catalyst module verify` and `check` recompute the hash.
-- **Kernel range.** `init` refuses a module whose `kernel_version` excludes the kernel (`versions.py`). SE 5.2.0 declares `>=0.139.0` (the first kernel that reads its merge table), KBM 0.9.0 `>=0.130.0`.
+- **Kernel range.** `init` refuses a module whose `kernel_version` excludes the kernel (`versions.py`). SE 5.2.1 declares `>=0.139.0` (the first kernel that reads its merge table), KBM 0.11.0 `>=0.130.0`.
 - **Several modules.** `catalyst module install <dir|zip|git-url[@ref]>` adds one beside the first. It refuses collisions on: ID, prefix, folder, definition, namespace, meta-rule ID, command, conflicting tier, a different grounding type, a role id already held (since 0.130.0), or a guide name already installed (since 0.129.0). `catalyst module audit <module checkout>` runs a module's role-ownership audit. Modules are loaded in `modules.json` order. The second module's invariants stay in its own folder.
 - **Kernel purity (INV-30).** `scripts/check_kernel_purity.py` derives a denylist from the catalogued modules and fails if the kernel, `scripts/` or root docs (CHANGELOG included) name a module, prefix, folder or command, or (since 0.130.0) a module's role outside the frozen migrations.
 
@@ -884,7 +894,7 @@ Keycloak 26.4.0 runs via `docker compose up -d` in `cantica-tech/catalyst-users`
 
 ## 13. The journal: shards, entries, pins, verify, adopt, redact
 
-- **Shards**: `development/journal/<actor>@<machine>/<YYYY-MM>.jsonl`. `<actor>` is the lowercased signer username with any run of characters outside `[a-z0-9._-]` replaced by `-`. `<machine>` is the content of `$CATALYST_HOME/machine`. Two people, or one person on two machines, never write the same file, so a shared criterion merges without conflicts. Pre-0.50 deployments also have `development/journal.jsonl`, which is read and never written.
+- **Shards**: `development/journal/<actor>@<machine>/<period>.jsonl`; the period is a day by default since 0.136.0 (a month before) or what this machine's `rotation.journal.period` says. A closed shard becomes `<shard>.jsonl.zip`, never deleted and still read, once the deployment and its shared branch are both on 0.136.0 or later; an older kernel cannot read one. `<actor>` is the lowercased signer username with any run of characters outside `[a-z0-9._-]` replaced by `-`. `<machine>` is the content of `$CATALYST_HOME/machine`. Two people, or one person on two machines, never write the same file, so a shared criterion merges without conflicts. Pre-0.50 deployments also have `development/journal.jsonl`, which is read and never written.
 - **Order**: causal. Each shard keeps its own order; the next entry is the earliest one whose files all start from their state so far; timestamps only break ties. Entries are referred to as `<source>:<line>`.
 - **Lock**: `journal append` and `adopt` hold the criterion's journal lock (a file in `.git/`) from reading the last states until the write.
 - **Entry** (observed install entry, abridged):
@@ -958,7 +968,7 @@ flowchart LR
 
 **git model** (INV-18, `criterion.py`):
 
-- `catalyst share create <url> [--branch criterion] [--protect] --yes` publishes the local criterion. It sets `origin`, writes `.gitattributes` (union merge for the journal, signers ledger and generated indexes), `.github/workflows/catalyst.yml` and `bin/catalyst.pyz.sha256`, pushes the shared branch, and records `repoed = true`, `catalyst_repo_url` and `criterion_branch` in `catalyst.toml`. That change is **staged in the product, not committed**, and journaled. The remote repository must already exist (create it on GitHub first). Without `--yes` the command prints the plan and exits 3 (observed: `publish this criterion to <url> (shared branch criterion)`, exit 3).
+- `catalyst share create <url> [--branch criterion] [--protect] --yes` publishes the local criterion. It sets `origin`, writes `.gitattributes` (union merge for the journal, signers ledger and generated indexes), `.github/workflows/catalyst.yml` and `bin/catalyst.pyz.sha256`, pushes the shared branch, and records the repository's `url` and `branch` in `[criterion]` of `catalyst.toml` (before 0.140.0 `catalyst_repo_url` and `criterion_branch`; `repoed = true` too before 0.139.0). That change is **staged in the product, not committed**, and journaled. The remote repository must already exist (create it on GitHub first). Without `--yes` the command prints the plan and exits 3 (observed: `publish this criterion to <url> (shared branch criterion)`, exit 3).
 - `catalyst share push -m <msg> [--yes]` (alias `criterion push`):
   1. commit on a topic branch `<git_username>/<UTC timestamp>`;
   2. fetch the other contributors' pins;
@@ -1216,7 +1226,7 @@ flowchart TB
 
 - **Format**: `1.0-rc` (`FORMAT.md`). It becomes `1.0` after the multi-user trial. From 1.0 on, unrecorded changes and untraced commits are errors. Breaking changes then mean a major format version with a migration. The CLI's `SUPPORTED_FORMATS` decides what it reads.
 - **Kernel versioning**: a change that alters what is deployed needs a `version.txt` bump, a migration under `framework/kernel/migrations/<version>/`, a row in `migrations/migrations.md`, an entry in `SYNCHRONIZE.md`, and a `CHANGELOG.md` entry (`CONTRIBUTING.md`).
-- **Migrations**: 49 directories from 0.11.0 to 0.130.0 (0.131.0 to 0.133.0 ship none). Recent landmarks:
+- **Migrations**: 51 directories from 0.11.0 to 0.141.0 (0.131.0 to 0.139.0 and 0.142.0 ship none). Recent landmarks:
 
   | Version | Change |
   |---|---|
@@ -1234,9 +1244,11 @@ flowchart TB
   | 0.128.0 | documents name the criterion's place, not `.criterion/` (`migrate`'s `reference` step) |
   | 0.129.0 | module guides |
   | 0.130.0 | each role belongs to its owner (roles template's next version) |
+  | 0.140.0 | `catalyst.toml` can be written in sections (`migrate --apply --sections`) |
+  | 0.141.0 | the flat `catalyst.toml` is no longer read (`migrate --apply` converts it) |
 
   A module has its own `migrations/`; kernel and module steps run merged in version order (kernel first on a tie).
-- **`catalyst sync plan|apply --kernel <dir|zip> [--module <dir|zip|git-url@ref>]`** (the mechanical half of `/sync-framework`):
+- **`catalyst sync plan|apply --kernel <dir|zip|X.Y.Z> [--module <dir|zip|git-url@ref|id@X.Y.Z>]`** (the mechanical half of `/sync-framework`):
   - re-vendors `bin/catalyst.pyz`;
   - copies the invariants and verbatim docs;
   - refreshes the module tree;
@@ -1421,8 +1433,8 @@ flowchart LR
 - `scripts/package_release.py --publish-dir DIR` **refuses** (exit 2) unless the checkout is exactly at the tag `<ver>` or `v<ver>`; since 0.121.0 it refuses a module checkout that is not at its version's tag the same way. `--unreleased` overrides this. `--module <id>` packages and publishes only the modules named; `--no-kernel` leaves the kernel out.
 - `task release` packages and runs the checks without publishing. `task release:publish PUBLISH_DIR=<dir> -- [--module <id>] [--no-kernel]` adds `--push`, which commits and pushes **the distribution repository alone**: since 0.121.0 (REQ-000112) nothing is written into a module repository (before, each module's zip was committed to its own `main`). A release manifest's `entry` names the module's built UI bundle (`module.yaml`'s `entry`, else `ui/index.js`) only when the release ships it.
 - Distribution layout (`cantica-tech/cantica-tech`):
-  - `catalyst/kernel/v<ver>/{kernel-v<ver>.zip, catalyst.pyz, manifest.json}` (v0.34.0 … v0.133.0 present on 2026-12-10);
-  - `catalyst/modules/software-engineering/v<ver>/software-engineering-v<ver>.zip` (+manifest; latest v4.2.0);
+  - `catalyst/kernel/v<ver>/{kernel-v<ver>.zip, catalyst.pyz, manifest.json}` (v0.34.0 … v0.142.0 present on 2026-12-29);
+  - `catalyst/modules/software-engineering/v<ver>/software-engineering-v<ver>.zip` (+manifest; latest v5.2.1);
   - `catalyst/modules/knowledge-base/v<ver>/…` (latest v0.11.0);
   - `catalyst/vsix/` (VS Code extension, published from catalyst-ui);
   - `catalyst/example/` (a small governed project).
@@ -1439,8 +1451,8 @@ flowchart LR
 | Workflow | Jobs |
 |---|---|
 | `deployment-rules.yml` | Python 3.13. Clones every catalogued module. For each one, installs a **scratch deployment** (`python3 -m catalyst init …` into a scratch `CATALYST_HOME`, one per module, with `CATALYST_ALLOW_STATIC_IDENTITY=1`; the legacy `--at` is gone since 0.120.0), then runs `check_deployment.py --require`, `check_command_parity.py --require` and `catalyst check`. Then runs `check_kernel_purity.py` (modules dir from `CATALYST_MODULES_DIR`) and `catalyst trace --pattern-only <range>` (every commit cites an ID or is `chore:`). Job `journal` (since 0.123.0): clones the private criterion with the read-only deploy key `CRITERION_DEPLOY_KEY` and runs `catalyst unrecorded --strict` and a full `catalyst trace` over the pushed or pull-request range (`scripts/ci_range.py`); it fails a pull request into `main` or `release`, warns elsewhere, and without the secret prints a notice and checks nothing. Job `catalyst-gate` (since 0.131.0, pull requests only): clones the criterion the same way and runs `catalyst gate --rules` and `catalyst gate "$BASE_SHA..$HEAD_SHA"`; without the secret it fails rather than skipping. |
-| `tests.yml` | pytest on ubuntu/macos/windows × Python 3.13 (3.15 in `tests-optional.yml`, on pushes to `development` only, never blocking and never retried), with `cantica-tech/catalyst-knowledge-base@0.6.1` checked out as the second-module fixture (`CATALYST_KB_MODULE`, `CATALYST_REQUIRE_FIXTURES=1`). |
-| `standards.yml` | `cantica-tech/standards/.github/workflows/lint.yml@v0.1.2` (ruff lint/format, typecheck). |
+| `tests.yml` | pytest on ubuntu/macos/windows × Python 3.13 (3.15 in `tests-optional.yml`, on pushes to `development` only, never blocking and never retried), with `cantica-tech/catalyst-knowledge-base@0.6.1` checked out as the second-module fixture (`CATALYST_KB_MODULE`, `CATALYST_REQUIRE_FIXTURES=1`). Time limits: 50 minutes on Windows, 20 on macOS (12 before 2026-12-29), 5 on Linux. |
+| `standards.yml` | `cantica-tech/standards/.github/workflows/lint.yml@v0.1.3` (ruff lint/format, typecheck). |
 | `retry-stalled.yml` | On a completed `Tests` run that did not succeed: reruns its failed jobs once when `scripts/retry_stalled.py` finds a macOS job that stalled (never got a runner); never checks out the run's code. |
 
 The three main workflows and what each runs:
@@ -1457,7 +1469,7 @@ flowchart LR
   DR --> DR5["journal job: unrecorded --strict, full trace<br/>criterion cloned with CRITERION_DEPLOY_KEY"]
   DR --> DR6["catalyst-gate job, pull requests:<br/>catalyst gate base..head"]
   T --> T1["pytest on ubuntu, macos, windows<br/>Python 3.13<br/>KBM 0.6.1 as the second-module fixture"]
-  St --> S1["standards lint.yml@v0.1.2<br/>ruff lint and format, typecheck"]
+  St --> S1["standards lint.yml@v0.1.3<br/>ruff lint and format, typecheck"]
 ```
 
 `task check:all` runs the same checks locally (deployment, command parity, kernel purity, pytest). The standards tasks come from a sibling `../standards` checkout (`STANDARDS_DIR`, optional include).
@@ -1474,5 +1486,5 @@ flowchart LR
 - ~~After `init`, the criterion's first git commit does **not** contain `development/journal/`.~~ Fixed (BUG-000056): `init` journals the install before its first commit.
 - ~~The CI scratch deployments still use the legacy `--at` flag.~~ Fixed (BUG-000052): they install into a scratch catalyst home.
 - ~~The release steps did not journal `SYNCHRONIZE.md` in 0.120.0 and 0.121.0 (seen 2026-11-01).~~ Fixed (BUG-000060, 0.122.0 and 0.123.0): `gen_docs.py` journals what it rewrites, and `task release` runs `check:journaled` first.
-- Open (seen 2026-12-10, read only): `framework/kernel/CLI.md`'s `catalyst hook commit-msg` section still describes the pre-0.126.0 rule (exit `1` without an ID or `chore:`), while its "Hand-made source changes" section and `CHANGELOG.md` 0.126.0 say the hook writes signals and needs neither. The CLI's own help still reads "the message must trace to the chain". The behaviour was not run.
-- Open (seen 2026-12-10, read only): `CLI.md`'s exit-code table lists the commands that exit `3` without `init`, which has exited `3` without `--yes` since 0.132.0, or `setup` (its `--help` says "without it: printed, exit 3").
+- Open (seen 2026-12-10, still so at 0.142.0, read only): `framework/kernel/CLI.md`'s `catalyst hook commit-msg` section still describes the pre-0.126.0 rule (exit `1` without an ID or `chore:`), while its "Hand-made source changes" section and `CHANGELOG.md` 0.126.0 say the hook writes signals and needs neither. The CLI's own help still reads "the message must trace to the chain". The behaviour was not run.
+- Open (seen 2026-12-10, still so at 0.142.0, read only): `CLI.md`'s exit-code table lists the commands that exit `3` without `init`, which has exited `3` without `--yes` since 0.132.0, or `setup` (its `--help` says "without it: printed, exit 3").

@@ -7,10 +7,10 @@ Hand-off chapter for an engineer installing and operating the catalyst fleet's i
 identity provider (a local Keycloak), the `catalyst-users` facade and CLI, how the catalyst kernel signs through it,
 and the `catalyst-mcp` MCP server that orchestrates both.
 
-State described: `cantica-tech/catalyst-users` **0.12.0** (2026-12-04), `cantica-tech/catalyst-mcp` **0.5.0**
-(2026-12-06), catalyst kernel **0.133.0** (identity core vendored from catalyst-users 0.12.0 since 0.131.0; roles
-under their owner since 0.130.0), Keycloak image `quay.io/keycloak/keycloak:26.4.0`. Refreshed on 2026-11-01 and
-2026-12-10 from the repositories' `CHANGELOG.md`, code and documents; the password login, the shared login and the
+State described: `cantica-tech/catalyst-users` **0.12.0** (2026-12-04), `cantica-tech/catalyst-mcp` **0.7.0**
+(2026-12-27), catalyst kernel **0.142.0** (identity core vendored from catalyst-users 0.12.0 since 0.131.0; roles
+under their owner since 0.130.0), Keycloak image `quay.io/keycloak/keycloak:26.4.0`. Refreshed on 2026-11-01,
+2026-12-10 and 2026-12-30 from the repositories' `CHANGELOG.md`, code and documents; the password login, the shared login and the
 0.12.0 provisioning options were not verified live against Keycloak. Every claim cites its
 source as `cantica-tech/<repo>:path`. Secrets are never quoted: the text says where each one is configured.
 
@@ -83,9 +83,9 @@ flowchart TB
   `catalyst migrate --apply` rewrites it (migration 0.120.0). Three fleet deployments had their pointer rewritten
   this way on 2026-10-31. See gotcha 21.
 - All three repos involved are themselves catalyst-governed: `catalyst.toml` in `cantica-tech/catalyst-users`
-  (`project_name = "catalyst-users"`, its criterion in a private criterion repository, branch `criterion`,
-  rule prefixes `env-…`, `id-…`) and `cantica-tech/catalyst-mcp` (`project_name = "catalyst-mcp"`, a private
-  criterion repository, rule prefix `mcp-…`). Both at `kernel_version = "0.133.0"`, module
+  (`name = "catalyst-users"`, its criterion in a private criterion repository, branch `criterion`,
+  rule prefixes `env-…`, `id-…`) and `cantica-tech/catalyst-mcp` (`name = "catalyst-mcp"`, a private
+  criterion repository, rule prefix `mcp-…`). Both at kernel `0.142.0`, module
   `software-engineering`, agent `claude-code`.
 
 ---
@@ -266,7 +266,7 @@ criteria someone administers) = every `<name>` such that the person is in exactl
 
 #### Criteria, admins, members
 
-- Criterion name regex: `^[a-z0-9][a-z0-9._-]{0,62}$` (= catalyst `project_name`).
+- Criterion name regex: `^[a-z0-9][a-z0-9._-]{0,62}$` (= the project's name, `name` of `[project]` in `catalyst.toml`; this chapter calls it `project_name`, as the code does).
 - `prepare_criteria()` (run by `setup` and `criteria add`): turns `adminPermissionsEnabled` on, creates role
   `criterion-admin`, group `/criteria` — only what is missing.
 - `add_criterion(name)`: creates `/criteria/<name>/admins` (granted `criterion-admin`), `/criteria/<name>/members`,
@@ -839,6 +839,7 @@ flowchart LR
 | `catalyst identity whoami` | `[--issuer --client] [--json] [--as]` | verified now; shows `userid` (or "none yet: given at your first signature"), groups, roles, grants, reconciliation, administers |
 | `catalyst identity status` | `[--issuer --client] [--json]` | provider, issuer, `logged_in` (a tokens file exists) and, since 0.122.0, `session` (`active`, `refreshable`, `expired`, `none`, read from the tokens' expiry offline; "logged in, session expired — run catalyst identity login"); since 0.123.0 `verified` (`yes`, `no`, `unreachable`, `not_checked`: the provider asked whether it confirms the stored login, with the person's own session, never the system account) and `username` on `yes` |
 | `catalyst identity link USER` | `[--as]` | keep a retired user's userid |
+| `catalyst identity stop` | `[--dir <checkout>]` | (0.135.0) stops catalyst-users: `docker compose stop` in the checkout, its containers kept for the next start; logged like a start |
 | `catalyst identity start` | `[--dir <checkout>] [--issuer URL] [--wait S] [--last]` | (0.127.0, fw-IDENTITY-000018) starts catalyst-users: `docker compose up -d` without a shell in the checkout (`--dir`, else the last logged one; refused without `compose.yaml` beside `keycloak/realm-catalyst.json`), waits up to `--wait` s (default 90) for the realm, logs each start in `$CATALYST_HOME/services/catalyst-users/logs/runs.log`; needs no deployment |
 | `catalyst identity single` / `multi` / `rebind` | `--mode`, `--as`, `--intent` / `--issuer`, `--provider`, `--client`, `--catalyst-client` / `--new-account` | (0.126.0, fw-IDENTITY-000016) single-user mode: one jōshi verified by the operating system, bound to a local account and machine, holding `cmd:*` and `reconcile:full`; `multi` moves the criterion to catalyst-users (the jōshi keeps their userid), `rebind` ties it to this account and machine. While single-user, `identity login`/`logout` have nothing to do, `configure`/`link` refuse; `init --mode duke\|duchess\|jōshi` installs one (refuses `--identity-issuer`) |
 
@@ -992,6 +993,8 @@ Audit record (stderr, JSON): `{"event":"authz.decision","actor":{"iss","sub","us
    (`max_length` int) and `branches` (string list)); owner non-empty; users non-empty, unique. A criterion already
    kept under v0 with the same document stays valid.
 2. If `users` given, the repo's `catalyst.toml` must have `share = "serve"`, else refused ("has admins only").
+   A flat `catalyst.toml`, without sections, is refused, naming the command that converts it (0.7.0; both layouts in
+   0.6.0).
 3. Existing-state checks: repo governed by another `project_name` → `CriterionExists`; new-repo path exists without
    `catalyst.toml` → refused; `$CATALYST_HOME/projects/<name>` exists without pointer → "name taken on this
    machine"; group exists with another owner → refused; kept rules differ → refused.
@@ -1044,7 +1047,7 @@ sequenceDiagram
 - Debounce `CATALYST_MCP_WATCH_DEBOUNCE_MS` (500). A watch never pushes and never answers assent prompts. Watches live
   in memory as long as the server process; one watch per criterion.
 - `start_watch` refuses: non-absolute / not a work tree; repo's `catalyst.toml` `project_name` ≠ `criterion_id`;
-  criterion already watched with another repo/mode/actor (same → returns existing, `started: false`).
+  a flat `catalyst.toml` (0.7.0); criterion already watched with another repo/mode/actor (same → returns existing, `started: false`).
 
 A `commit` watch, from a new commit to its adoption:
 
@@ -1092,7 +1095,7 @@ covered in the kernel chapter.
 catalyst-mcp [-h] [--version] [--transport {stdio,streamable-http}] [--host HTTP_HOST] [--port HTTP_PORT]
 ```
 
-Flags override `CATALYST_MCP_*` env. `--version` → `catalyst-mcp 0.5.0`. stdio is the default; streamable HTTP
+Flags override `CATALYST_MCP_*` env. `--version` → `catalyst-mcp 0.7.0`. stdio is the default; streamable HTTP
 listens at `http://127.0.0.1:8765/mcp` by default. Logs on stderr. Exit 0 on normal stop; settings validation errors
 (e.g. bad `CATALYST_MCP_CATALYST_ROOT`) abort at start.
 
@@ -1662,7 +1665,8 @@ flowchart TD
 | `refused: watch.start on criterion X: … needs an admin of criterion X` (MCP) | actor not in `/criteria/X/admins` (even a catalyst-admin) | `criteria appoint X <u>` |
 | `refused: … no verified actor: no one is logged in and the system account could not be verified` (MCP) | no `catalyst-users login`, system password command failing | log in; test `catalyst-users whoami --system` |
 | `catalyst init failed (exit 3)` from MCP | up to catalyst-mcp 0.4.2 against kernel ≥0.132.0: `init` proposes until `--yes`; other steps: catalyst asked for assent, MCP never answers `--yes` | catalyst-mcp 0.5.0 passes `init --yes`; otherwise run that step by hand |
-| `create_criterion` fails: `init` rejects `--yes` | catalyst-mcp 0.5.0 against a kernel older than 0.132.0 | upgrade the kernel |
+| `create_criterion` fails: `init` rejects `--yes` | catalyst-mcp 0.5.0 or later against a kernel older than 0.132.0 | upgrade the kernel |
+| `start_watch` or `create_criterion` says the `catalyst.toml` is in the old layout | catalyst-mcp 0.7.0 reads only the one in sections | `catalyst migrate --apply` in that project (kernel 0.140.0 or later; add `--sections` with 0.140.0) |
 | `invalid_grant: Account is not fully set up` | missing email/first/last name, temporary password with password grant, required action pending | complete the profile; use device login once |
 | `unauthorized_client` / `invalid_client` on system sign-in | realm lacks `catalyst-admin-cli` with direct grants | `sync_clients.py` |
 | grants empty in `whoami --system` | `roles provision` without `--login-client catalyst-admin-cli` | re-run provision with both login clients |
@@ -1687,7 +1691,7 @@ flowchart TD
    (`localhost`, `127.0.0.1`, `::1`) name one provider. Other spellings (another host name) still differ. The
    quickstart uses `127.0.0.1:8081`; compose setups use `localhost:8080`.
 5. **Version skew**: the CLI is **0.12.0** and the kernel vendors **0.12.0** (since 0.131.0); catalyst-mcp pins
-   **0.11.0** (0.4.2) and catalyst-kb-engine **0.11.1**. Neither consumer needs 0.12.0's provisioning options.
+   **0.11.0** (since 0.4.2, still at 0.7.0) and catalyst-kb-engine **0.11.1** (still at 0.20.0). Neither consumer needs 0.12.0's provisioning options.
 6. **Explicit Keycloak flags/env disable settings.json**: setting `CATALYST_USERS_SERVER` (or catalyst-mcp's
    `CATALYST_MCP_KEYCLOAK_URL`/`REALM`/`CLIENT_ID`) makes catalyst-users skip `IAM/settings.json`. ~~and therefore lose
    the system account~~ Since 0.11.0 (BUG-000049) an override naming settings.json's own provider keeps its system
@@ -1756,7 +1760,8 @@ flowchart TD
 - **A server provider**: `deploy bundle` and `deploy/` (0.12.0) give the production shape (Keycloak on Postgres,
   https behind a reverse proxy); criteria stay shared through git, a `catalyst serve` server is not part of it.
 - **Replacing Keycloak** is under investigation in a separate, unpublished repository, `catalyst-user-management`
-  (a catalyst deployment since 2026-12; its 0.1.0 is of 2026-12-26): a transparent Caddy compatibility gateway in front of the same Keycloak, tested in a
+  (a catalyst deployment since 2026-12; its 0.1.0 is of 2026-12-26): a transparent Caddy compatibility gateway in front
+  of the same Keycloak, tested in a
   disposable sandbox only — "a tested development slice, not a production cutover"; its plans cover the feature
   inventory, the wire contract to preserve, migration and security.
 - **User groups on the server** wait for user groups themselves (catalyst design 30; `docs/membership.md`).
@@ -1785,6 +1790,8 @@ flowchart TD
   `templates/loader.py`.
 - The 2026-12-10 refresh ran nothing: `roles provision --exact`/`--criterion`, `deploy bundle`, `catalyst identity
   start` and catalyst-mcp 0.5.0's `create_criterion` are described from code, `CHANGELOG.md` and `CLI.md`.
+- The 2026-12-30 refresh ran nothing either: `identity stop` and catalyst-mcp 0.6.0 and 0.7.0 are described from
+  `CHANGELOG.md` and code.
 
 ---
 

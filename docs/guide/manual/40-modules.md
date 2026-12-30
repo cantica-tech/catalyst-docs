@@ -3,11 +3,10 @@ title: "40 — Process modules: software-engineering (SE) and knowledge-base (KB
 classification: Public
 ---
 
-> Chapter of the catalyst fleet hand-off documentation. State as read on 2026-10-31, refreshed on 2026-11-01 and
-> 2026-12-10: kernel 0.133.0 (`cantica-tech/catalyst`), software-engineering module 4.2.0
-> (`cantica-tech/catalyst-software-engineering`), knowledge-base module 0.9.0
-> (`cantica-tech/catalyst-knowledge-base`), distribution repository `cantica-tech/cantica-tech`. The
-> software-engineering module's version, migrations and roles were refreshed on 2026-12-26 for 5.2.0 (§1, §3.9, §3.11).
+> Chapter of the catalyst fleet hand-off documentation. State as read on 2026-10-31, refreshed on 2026-11-01,
+> 2026-12-10 and 2026-12-30: kernel 0.142.0 (`cantica-tech/catalyst`), software-engineering module 5.2.1
+> (`cantica-tech/catalyst-software-engineering`), knowledge-base module 0.11.0
+> (`cantica-tech/catalyst-knowledge-base`), distribution repository `cantica-tech/cantica-tech`.
 > Sources are cited as `cantica-tech/<repo>:<path>`. Everything here was read from the public repositories; the few things that could not be verified are listed in §11.
 
 ## Contents
@@ -159,25 +158,26 @@ catalyst-governed project, as `catalyst-knowledge-base` is).
 |---|---|---|---|---|
 | `id` | yes | lowercase-hyphen id; equals the repo suffix | `software-engineering` | `knowledge-base` |
 | `name` | yes | human name | Software Engineering Process Module | Knowledge Base Module |
-| `version` | yes | SemVer; keep equal to `version.txt` | 4.2.0 | 0.9.0 |
+| `version` | yes | SemVer; keep equal to `version.txt` | 5.2.1 | 0.11.0 |
 | `description` | yes | one line | … | … |
 | `grounding_type` | yes | kernel entity every module artifact grounds to (INV-5) | `rule` | `rule` |
-| `kernel_version` | no | version specifier; enforced by `init`, `sync`, `module install`, reported by `check`; becomes `kernelVersion` in the release manifest | `>=0.133.0` | `>=0.130.0` |
+| `kernel_version` | no | version specifier; enforced by `init`, `sync`, `module install`, reported by `check`; becomes `kernelVersion` in the release manifest | `>=0.139.0` | `>=0.130.0` |
 | `format` | no | `3` = types declared inline (§2.3); absent = format 2 (`schemas/*.yaml` ETD files). Both read until 1.0 | 3 | 3 |
 | `namespace` | no | meta-rules `rr-<NS>-NNN`, invariants `INV-<NS>-n` (ADR-019) | `SE` | `KB` |
 | `aliases` | no | old ID → new ID; old IDs keep resolving in `validate`, `view`, `why` | `rr-META-009/010/021/022 → rr-SE-001..004`, `INV-9/14/15/27/28 → INV-SE-1..5` | none |
 | `tiers` | no | ceremony tiers (`rr-META-006`): `id`, `artifact` (type or `none`), `commit` prefix for an artifact-less tier. Default if absent: `chore` (none, `chore:`), `fix`, `feature` | chore/none, fix/BUG, feature/REQ | chore/none, kb/KB, build/KBUILD |
-| `entities` | cond. | format 3 type declarations (§2.3) | 8 types | 3 types |
+| `entities` | cond. | format 3 type declarations (§2.3) | 9 types | 3 types |
 | `entity_types` | cond. | format 2: list of `{id, schema}` ETD files | — | — |
-| `commands` | no | `{name, description, argument_hint}`; must match the bullet heads of `code-of-conduct.module.md` §4 (`scripts/check_command_parity.py`); `spec_path` unused | 9 | 6 |
+| `commands` | no | `{name, description, argument_hint}`; must match the bullet heads of `code-of-conduct.module.md` §4 (`scripts/check_command_parity.py`); `spec_path` unused | 11 | 6 |
 | `templates` | no | `{entity_type, template_path}` — shipped template wins over the generated one | RM, REQ, FEAT | — |
 | `definitions` | no | `{entity_type, path}` | backlog v2 | — |
 | `required_paths` | no | `{path, invariant, seed}` every deployment must carry | BACKLOG.md, roadmaps.md | — |
-| `contributions` | no | `rules_of_rules`, `code_of_conduct`, `invariants`, `taskfile`, `migrations` | all five | four (no `taskfile`) |
+| `contributions` | no | `rules_of_rules`, `code_of_conduct`, `invariants`, `taskfile`, `migrations` | four (no `taskfile`) | four (no `taskfile`) |
 | `skills` | no | `{name, spec_path}` | — | — |
 | `pull_requests` | no | default pull-request gate rules: `block` (fail `catalyst gate`) and `propose` (a merge proposes a state, the owner confirms); a project overlays them in `IAM/gates.json` (kernel ≥0.126.0) | `cites-an-artifact`, `no-finished-artifact`; `step-done`, `bug-fixed` | — |
 | `guides` | no | by name: `version` (template `guides/<name>/TEMPLATE-GUIDE-<NAME>-v<N>.md`), `applies_to` globs, optional `command`; rendered once into the criterion's `guides/<name>.md`, served by `catalyst guide for <path>` (kernel ≥0.128.0) | `instruction-files` | — |
 | `roles` | no | the roles the module declares and owns (`id`, `name`, `actions`, `reconciliation`), composed after the kernel's by `catalyst role document`; never names a kernel or another module's role (kernel ≥0.130.0) | 6 roles (§3.11) | `knowledge-curator` |
+| `merge` | no | the merge table's lines for the module's own types: which of its roles decides and which may write each part (kernel ≥0.139.0; decides once an admin runs `catalyst merge on`, ≥0.142.0) | `REQ` (§3.11) | none |
 
 ### 2.3 Format 3: entity declarations
 
@@ -399,15 +399,15 @@ and the KBM repository itself).
 
 | Path | Role |
 |---|---|
-| `module.yaml` (≈31 KB) | format 3: tiers, namespace `SE`, aliases, `pull_requests`, `guides`, the 8 types, 9 commands, templates, definitions, required paths, `roles`, contributions |
-| `version.txt` | `4.2.0` |
+| `module.yaml` (≈35 KB) | format 3: tiers, namespace `SE`, aliases, `pull_requests`, `guides`, the 9 types, 11 commands, the merge table, templates, definitions, required paths, `roles`, contributions |
+| `version.txt` | `5.2.1` |
 | `code-of-conduct.module.md` | §3 type table, §4 commands and their procedures |
 | `rules-of-rules.module.md` | the tier table and `rr-SE-001`..`rr-SE-007` |
 | `INVARIANTS.module.md` | law SE-L1 and the invariants |
 | `templates/` | `backlog.template.md`, `roadmap.template.md` (a named roadmap file), `requirements.template.md` and `features.template.md` (index skeletons) |
-| `definitions/backlog/DEFINITION-BACKLOG-v1.md`, `-v2.md` | the backlog's definition (the 8 types' definitions are generated) |
+| `definitions/backlog/DEFINITION-BACKLOG-v1.md`, `-v2.md` | the backlog's definition (the 9 types' definitions are generated) |
 | `guides/instruction-files/TEMPLATE-GUIDE-INSTRUCTION-FILES-v1.md` | the `instruction-files` guide (module 3.10.0, widened in 4.1.0), served for `/write-instructions` |
-| `migrations/` | 18 migrations, kernel 0.4.0 → 0.133.0 |
+| `migrations/` | 19 migrations, kernel 0.4.0 → 0.134.0 |
 | `ui/` | `@catalyst-modules/software-engineering-ui` |
 | `ROADMAP.md` | the historical modularization roadmap (moved from catalyst) |
 | `.github/workflows/standards.yml` | calls the shared `cantica-tech/standards` lint workflow on PRs and pushes to `development` |
@@ -836,7 +836,7 @@ flowchart TD
 
 ### 3.8 Templates, definitions, required paths
 
-- **Generated item templates** for all 8 types (`TEMPLATE-BUG-vN.md`, `TEMPLATE-REQUIREMENT-vN.md`, …) under each
+- **Generated item templates** for all 9 types (`TEMPLATE-BUG-vN.md`, `TEMPLATE-REQUIREMENT-vN.md`, …) under each
   folder's `templates/`, frozen per version (INV-20).
 - **Shipped**: `templates/roadmap.template.md` (for `RM`: the named roadmap file, copied by `/roadmap add`, and seed
   of `development/roadmaps/roadmaps.md`), `templates/requirements.template.md` and `templates/features.template.md`
@@ -1107,15 +1107,15 @@ criterion kept in the project's private criterion repository (`<project>-criteri
 
 | Path | Role |
 |---|---|
-| `module.yaml` (≈13.3 KB) | format 3: tiers, namespace `KB`, 3 types, 6 commands, the `knowledge-curator` role, contributions (no `taskfile`) |
-| `version.txt` | `0.9.0` |
+| `module.yaml` (≈13.6 KB) | format 3: tiers, namespace `KB`, 3 types, 6 commands, the `knowledge-curator` role, contributions (no `taskfile`) |
+| `version.txt` | `0.11.0` |
 | `GUIDE.md` | establishing/maintaining a KB; classification; onboarding; repository, document, pointer and build layouts; governance; engine |
 | `code-of-conduct.module.md` | §3 types, §4 commands and procedures |
 | `rules-of-rules.module.md` | KB-L1 tier text, `rr-KB-001`..`rr-KB-009` |
 | `INVARIANTS.module.md` | KB-L1, KB-L2, INV-KB-1..9 |
 | `docs/best-practices.md` | current practice for AI knowledge bases mapped to the module; §13 "a KB built from a catalyst criterion" |
 | `docs/engine-and-onboarding.md` | engine design and technology research (Pydantic AI chosen) |
-| `migrations/<kernel>/*.md` | 6 migrations, under `0.107.0` (3), `0.122.0`, `0.124.0`, `0.130.0` |
+| `migrations/<kernel>/*.md` | 7 migrations, under `0.107.0` (3), `0.122.0`, `0.124.0`, `0.130.0` (2) |
 | `.github/workflows/` | `standards.yml` (the shared lint) and `install.yml` (installs the module against the latest kernel), since 2026-10-31 |
 | (`catalyst/`) | git-ignored since 2026-11-01: the packaged releases it held (the module was first released as `cantica-knowledge-base` 0.1.0, renamed in 0.2.0) were removed; releases live in `cantica-tech/cantica-tech` |
 
@@ -1158,6 +1158,7 @@ Beside SE, a deployment has tiers `chore`, `fix`, `feature`, `kb`, `build` (unio
 | Basis | enum | | `Criterion` / `Documents` (onboarding) |
 | Document base | enum | | `Static` (no new source after first build) / `Dynamic` (default for criterion-based) |
 | Target | enum | | `Folders` / `Vector database` |
+| Search weights | text | | since 0.10.0: `<PREFIX> <weight>` pairs, 0 to 1 (`FR 0.7, STEP 0.7, TEST 0.7`): the entity types a search of its vector builds ranks lower; empty, every type weighs 1. Change it only once the evaluation set has measured the change |
 | Sources | ref-list → KSOURCE | derived | from each source's `Knowledge base` |
 | Builds | ref-list → KBUILD | derived | from each build's `Knowledge base` |
 
@@ -1509,7 +1510,7 @@ flowchart TD
 
 ### 4.11 Migrations
 
-Six migrations, keyed by kernel version (`migrations/migrations.md`):
+Seven migrations, keyed by kernel version (`migrations/migrations.md`):
 
 | File | From → Target | Module | What | Judgment |
 |---|---|---|---|---|
@@ -1519,15 +1520,16 @@ Six migrations, keyed by kernel version (`migrations/migrations.md`):
 | `0.122.0/creating-command-per-type.md` | 0.121.0 → 0.122.0 | 0.7.0 | `created_by` on KB (`/kb-setup`) and KBUILD (`/kb-build`); takes effect on kernel 0.122.0, ignored before (floor stays 0.107.0) | check the declared commands are the ones the deployment runs (`catalyst spec create <type>`) |
 | `0.124.0/creation-is-the-curators.md` | 0.123.0 → 0.124.0 | 0.8.0 | `created_by_exclusive` on KB and KBUILD: only `cmd:kb-setup` / `cmd:kb-build` or `cmd:*` create them | check the provider's Knowledge Curator holds `cmd:kb-setup`, `cmd:kb-build`, `cmd:kb-import`, `cmd:kb-classify` |
 | `0.130.0/curator-is-the-modules-role.md` | 0.129.0 → 0.130.0 | 0.9.0 | the module declares `knowledge-curator` (all six commands) and names no other role; requires kernel 0.130.0 | provision the roles again (`catalyst role document > roles.json`, `catalyst-users roles provision roles.json`), with assent; check any workflow or gate that names a role |
+| `0.130.0/search-weights.md` | 0.130.0 → 0.130.0 | 0.10.0 | `KB-` gains the optional `Search weights`, recorded in a vector build's manifest (`search.weights`) by engine 0.17.0 or later; a malformed value stops the build, not `catalyst check` | none; a curator sets it when the evaluation set shows a gain |
 
 0.6.1 (a chore: embedding input, prefixes and incremental record in the build format) has no migration. Earlier
 versions (0.1.0 as `cantica-knowledge-base`, 0.2.0 rename, 0.3.x governance and best practices, 0.4.x alone/beside)
-predate the index.
+predate the index. 0.11.0 (the build format gains `titles.parquet`, each document's title as a vector) has none either.
 
 ### 4.12 The engine (catalyst-kb-engine)
 
 `cantica-tech/catalyst-kb-engine` (Apache-2.0, Python, Pydantic AI + `pydantic-graph`, catalyst-governed with SE; tags
-up to 0.9.0) carries onboarding and builds as workflows: it proposes, a person decides, and its state is the
+up to 0.20.0) carries onboarding and builds as workflows: it proposes, a person decides, and its state is the
 criterion's `KB-`/`KSOURCE-`/`KBUILD-`/`WORKFLOW-` records, journaled through catalyst's CLI. Installed with `uv tool
 install "catalyst-kb-engine[vectors,openai,search,mcp,serve]"`; e.g. `catalyst-kb-engine onboard "Support KB" --project
 app --other-module software-engineering`. Default embedding: local `nomic-embed-text`; a
@@ -1586,7 +1588,7 @@ its `KB.md` describes the knowledge base: classification, policy and sources (`c
 
 Prerequisites (other chapters cover them in full):
 
-1. **catalyst CLI** at a kernel version within the module's range (SE ≥0.133.0, KBM ≥0.130.0): `dist/catalyst.pyz` from
+1. **catalyst CLI** at a kernel version within the module's range (SE ≥0.139.0, KBM ≥0.130.0): `dist/catalyst.pyz` from
    a catalyst checkout (`task build:cli`) or the kernel release zip in `cantica-tech/cantica-tech:catalyst/kernel/`.
    Python 3.13+, git.
 2. **catalyst-users** with an identity provider (the fleet runs a local Keycloak): `init` refuses without a verified
@@ -1667,7 +1669,7 @@ catalyst check
   criterion's CI gate validates PRs with the base branch's CLI.
 - Record each move in the criterion's `DEPLOYMENT.md`.
 - Judgment steps in module migrations (SE 0.83.0 ADR import, 0.87.0 templates, 0.123.0/0.130.0 role provisioning,
-  0.126.0 pull-request gates, 0.133.0 `Tests` items on open requirements; KBM 0.107.0 onboarding fields, Local only,
+  0.126.0 pull-request gates, 0.133.0 `Tests` items on open requirements, 0.134.0 functional requirements as `FR-` entities; KBM 0.107.0 onboarding fields, Local only,
   source visibility, 0.124.0/0.130.0 curator grants and role provisioning) are run by the agent with the user's
   assent.
 
@@ -1689,7 +1691,7 @@ flowchart LR
 | Repo | Branches | Release |
 |---|---|---|
 | `cantica-tech/catalyst-software-engineering` | `development` (work), `main` | PR `development → main` (CI: `Standards` lint workflow); merge commit; `gh release create X.Y.Z --target main --title vX.Y.Z` — **no `release` branch** (unlike catalyst) |
-| `cantica-tech/catalyst-knowledge-base` | `development` (default, work), `main` | since 2026-11-01 the same model as SE: PR `development → main`, annotated tags `X.Y.Z` on `main` (e.g. `0.9.0`); CI: `standards.yml` and `install.yml` (installs the module against the latest kernel). Before, commits landed on `main` and there was no CI |
+| `cantica-tech/catalyst-knowledge-base` | `development` (default, work), `main` | since 2026-11-01 the same model as SE: PR `development → main`, annotated tags `X.Y.Z` on `main` (e.g. `0.11.0`); CI: `standards.yml` and `install.yml` (installs the module against the latest kernel). Before, commits landed on `main` and there was no CI |
 
 Before tagging: bump `version.txt` **and** `module.yaml` `version`; update `kernel_version` if the module needs a newer
 kernel; add a migration under `migrations/<kernel-version>/` and its index row if entity shapes change; keep §4 bullet
@@ -1702,13 +1704,13 @@ The software-engineering module's branch model (no `release` branch; the tag goe
 
 ```mermaid
 gitGraph
-  commit id: "previous release" tag: "4.1.0"
+  commit id: "previous release" tag: "5.2.0"
   branch development
   checkout development
   commit id: "change"
   commit id: "bump version.txt and module.yaml"
   checkout main
-  merge development id: "PR development to main" tag: "4.2.0"
+  merge development id: "PR development to main" tag: "5.2.1"
 ```
 
 ### 7.2 Packaging and distribution
@@ -1773,19 +1775,21 @@ Consumers: `catalyst module install <zip>`; `catalyst sync apply --module <zip>`
 ## 8. Fleet repositories by module
 
 The module each public fleet repository names in its `catalyst.toml` (its first module; a deployment's full module list
-and installed versions are kept in its criterion's `modules/modules.json`), as read on 2026-12-10. catalyst's own
-criterion runs SE 4.2.0; the other criteria's `modules.json` were not read (§11):
+and installed versions are kept in its criterion's `modules/modules.json`), as read on 2026-12-29. Every criterion governed by SE runs 5.2.1;
+catalyst-docs' runs KBM 0.11.0, which catalyst-users' has as its second module:
 
-| Repository | `module` | `kernel_version` |
+| Repository | `module` | `kernel` |
 |---|---|---|
-| `cantica-tech/catalyst` | software-engineering | 0.133.0 |
-| `cantica-tech/catalyst-ui` | software-engineering | 0.133.0 |
-| `cantica-tech/catalyst-users` | software-engineering | 0.133.0 |
-| `cantica-tech/catalyst-mcp` | software-engineering | 0.133.0 |
-| `cantica-tech/catalyst-kb-engine` | software-engineering | 0.133.0 |
-| `cantica-tech/catalyst-kb-container` | software-engineering | 0.133.0 |
-| `cantica-tech/catalyst-knowledge-base` (the KBM repo itself) | software-engineering | 0.133.0 |
-| `cantica-tech/catalyst-docs` | knowledge-base (alone) | 0.130.0 |
+| `cantica-tech/catalyst` | software-engineering | 0.142.0 |
+| `cantica-tech/catalyst-ui` | software-engineering | 0.142.0 |
+| `cantica-tech/catalyst-users` | software-engineering (and knowledge-base) | 0.142.0 |
+| `cantica-tech/catalyst-mcp` | software-engineering | 0.142.0 |
+| `cantica-tech/catalyst-kb-engine` | software-engineering | 0.142.0 |
+| `cantica-tech/catalyst-kb-container` | software-engineering | 0.142.0 |
+| `cantica-tech/catalyst-knowledge-base` (the KBM repo itself) | software-engineering | 0.142.0 |
+| `cantica-tech/catalyst-software-engineering` (the SE repo itself, since 2026-12-13) | software-engineering | 0.142.0 |
+| `cantica-tech/catalyst-user-management` (not published) | software-engineering | 0.142.0 |
+| `cantica-tech/catalyst-docs` | knowledge-base (alone) | 0.142.0 |
 
 ## 9. Oddities and gotchas
 
@@ -1840,13 +1844,17 @@ criterion runs SE 4.2.0; the other criteria's `modules.json` were not read (§11
     field is named `Requirement(s)`.~~ Fixed in SE 3.5.0: `REQ.Feature`'s back-reference is `Requirement(s)`.
 21. **SE 3.6.0: a roadmap row can be `Done` with features only.** A row whose linked `FEAT-`s are all closed is
     `Done`; before 3.6.0 it stayed `Triaged`. Run `/show-backlog` after closing a feature to refresh the rows.
-22. **New, SE 4.2.0: a requirement does not complete without its tests linked.** Every `###` subsection of
+22. **SE 4.2.0: a requirement does not complete without its tests linked.** ~~Every `###` subsection of
     `## Functional requirements` needs a `- **Tests**:` item holding a link or a code span; an empty `*(…)*`
-    placeholder does not count. A requirement with no `###` subsection passes the guard. Requirements and tests
+    placeholder does not count.~~ Since SE 5.0.0 each functional requirement is an `FR-` of its own, and a requirement
+    completes once every one is closed, each `Verified` one with its tests passing. Requirements and tests
     closed before 2026-12-10 are not flagged by `catalyst check` (the guards' `since`), but `catalyst status set`
     applies the guard to every new move.
-23. **Module floors rose.** SE 5.2.0 needs kernel ≥0.139.0 (4.2.0 needed ≥0.133.0) and KBM 0.9.0 kernel ≥0.130.0 (SE 3.6.0 needed ≥0.83.0,
+23. **Module floors rose.** SE 5.2.1 needs kernel ≥0.139.0 (4.2.0 needed ≥0.133.0) and KBM 0.11.0 kernel ≥0.130.0 (SE 3.6.0 needed ≥0.83.0,
     KBM 0.6.1 ≥0.107.0): on a shared criterion, sync and merge the kernel first (§2.7).
+24. **New, SE 5.2.0: the merge table is there, but decides nothing by itself.** It names who decides each part of a
+    `REQ-`; an admin turns it on with `catalyst merge on` (kernel 0.142.0), and a line a new module version changes waits
+    for a new yes ([30 §9.16](30-cli-catalyst.md)).
 
 ## 10. Roadmap and next steps
 
@@ -1881,7 +1889,7 @@ From `cantica-tech/catalyst:docs/roadmap.md` and the modules' own documents:
 - Whether `scripts/check_command_parity.py` flags KBM's `commands:` omissions was not run.
 - The SE 4.2.0 guards (`subsections_have`, `since`) and the TEST `Passing` guard were read from `module.yaml`,
   `MODULE-SPECIFICATION.md` and migration `0.133.0`, not exercised; the deployed module versions of the fleet criteria
-  other than catalyst's own were not read.
+  were read on 2026-12-29 (§8).
 - `catalyst module install` from a git URL with `@<tag>` over the network, `module available`, and `module upgrade`
   without a source were not exercised.
 - The worked examples' IDs, rule prefixes and repositories (`invoicing`, `helpdesk`, `acme/helpdesk-kb`) are
