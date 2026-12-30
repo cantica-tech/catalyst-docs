@@ -270,7 +270,8 @@ commit hook writes catalyst's signals into the message (`Catalyst-Note: -1` alwa
 | fail commits that cite no artifact or rule ID and carry no commit-note | `catalyst trace main..HEAD` |
 | the same where CI has no criterion | `catalyst trace "$range" --pattern-only` |
 | fail a pull request that breaks the block rules | `catalyst gate "$BASE_SHA..$HEAD_SHA"` |
-| see the gate rules in force and where they come from | `catalyst gate --rules` |
+| see every gate of the project: approval gates, pull-request gates and the landing policy | `catalyst gate --list` (since 0.143.0) |
+| see the pull-request gate rules in force and where they come from | `catalyst gate --rules` |
 | see the status moves merges propose | `catalyst gate --proposals` (`--from-provider` adds squash and rebase merges) |
 | decline a move a merge proposes (artifact owner only) | `catalyst gate --decline <merge> <artifact> --intent "…"` |
 | clear an acknowledged break so the gate passes (rule grant) | `catalyst signal settle <commit> --how dismiss --intent "…"` (or `--how rule --by <rule>`) |
@@ -665,7 +666,8 @@ Then the break prints as `SETTLED` and passes (since 0.132.1).
 | Option | What it does |
 |---|---|
 | `<range>` | The commits to check (default `HEAD~1..HEAD`); for a pull request `"$BASE_SHA..$HEAD_SHA"`. |
-| `--rules` | List the rules in force and where each comes from (`module:<id>` or `project`). |
+| `--list` | List every gate in force, each with its source: the approval gates, the pull-request rules and the landing policy (since 0.143.0). Takes no range and no other mode. |
+| `--rules` | List the pull-request rules in force and where each comes from (`module:<id>` or `project`). |
 | `--proposals` | List the status moves that merges on the main branch propose (**propose** rules), for each artifact's owner to confirm with `status set`. |
 | `--decline <merge> <artifact>` | The owner declines a proposed move, journaled; that merge never proposes it again. Needs `--intent`; `--as` signs. |
 | `--from-provider` | With `--proposals`/`--decline`: also read the pull requests the provider lists as merged (squash and rebase merges leave no merge commit). |
@@ -673,7 +675,7 @@ Then the break prints as `SETTLED` and passes (since 0.132.1).
 | `--up-to-date` | With `--protect`: also require a pull request's branch to hold the protected branch's tip (GitHub's strict mode). Off by default, so a development branch that never takes main's merges back still merges. |
 | `--branch <b>` | The product branch for `--proposals`, `--decline` and `--protect` (default: the main one). |
 | `--yes` | With `--protect`: you agreed. |
-| `--json` | `{passed, checked, rules, breaches, problems}`, or the proposals. |
+| `--json` | `{passed, checked, rules, breaches, problems}`, or what `--list`, `--rules` or `--proposals` lists. |
 
 #### `catalyst report` ✅
 

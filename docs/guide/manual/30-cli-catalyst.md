@@ -68,6 +68,9 @@ Added on 2026-12-29 for kernel **0.142.0**, and only this: an admin turns the me
 table on, and roles then decide who changes a part (REQ-000149): §9.16 and
 §10.4, with `merge on`, `merge off` and `--propose`.
 
+Added on 2026-12-30 for kernel **0.143.0**, not released yet, and only this:
+`gate --list` lists every gate of a project (REQ-000150): §5.9.
+
 **Conventions used here.**
 
 - `$CATALYST_HOME` is catalyst's home on a machine; it defaults to `$HOME/.catalyst`.
@@ -1646,6 +1649,7 @@ for a CI job to publish.
 
 ```text
 catalyst [--project <dir>] gate [<range>] [--rules] [--json]
+catalyst [--project <dir>] gate --list [--json]
 catalyst [--project <dir>] gate --proposals [--branch <b>] [--from-provider] [--json]
 catalyst [--project <dir>] gate --decline <merge> <artifact> --intent <why> [--branch <b>] [--from-provider] [--as <user>]
 catalyst [--project <dir>] gate --protect [--branch <b>] [--up-to-date] [--yes]
@@ -1680,6 +1684,15 @@ rule's `types`, in one of its `states` when the commit was made). A `propose`
 rule (`id`, `type`, `to`) is what a merge proposes for each artifact of `type`
 its commits cite. `--rules` lists the rules in force and where each comes from
 (`module:<id>` or `project`), exit `1` while any is malformed.
+
+**Every gate at once** (since 0.143.0, REQ-000150). `--list` lists the approval
+gates of `IAM/gates.json`, the pull-request rules and the landing policy, each
+with where it comes from. A kind with nothing declared says `none`, and a default
+the project turned off is not listed. A malformed declaration is reported beside
+the kinds that can be read, exit `1`. It writes nothing and refuses a range or
+another mode (exit `2`). `--json`: `{approval, pull_requests, landing, problems}`
+(`spec/gate-list.schema.json`), where `approval` or `landing` is `null` when its
+declaration is malformed.
 
 **Merge proposals** (gate ii). `--proposals` lists the moves merges on the main
 branch (`--branch`, else the remote's default, else `main` or `master`) after
@@ -3200,7 +3213,7 @@ Every command and its options, from the CLI itself; sections 3–10 describe eac
 | `catalyst badge` | a README badge: an SVG of check's result or of the rules in use | `--metric`, `--out` |
 | `catalyst unrecorded <range>` | commits whose product changes the journal does not record | `--json`, `--strict` |
 | `catalyst trace <range>` | check that every commit in a range cites an artifact or rule ID | `--pattern-only` |
-| `catalyst gate <range>` | pull requests as gates: fail a range of commits that break the block rules (fw-STRUCTURE-000031) | `--as`, `--branch`, `--decline`, `--from-provider`, `--intent`, `--json`, `--proposals`, `--protect`, `--rules`, `--up-to-date`, `--yes` |
+| `catalyst gate <range>` | pull requests as gates: fail a range of commits that break the block rules (fw-STRUCTURE-000031) | `--as`, `--branch`, `--decline`, `--from-provider`, `--intent`, `--json`, `--list`, `--proposals`, `--protect`, `--rules`, `--up-to-date`, `--yes` |
 | `catalyst recompose` | merge kernel/module template changes into the deployed documents, keeping local edits (three-way) | `--base-kernel`, `--base-module`, `--check`, `--force`, `--kernel`, `--module-dir` |
 | `catalyst spec <command> <part>` | print only what one command needs from CODE-OF-CONDUCT §4 | `--budget`, `--general`, `--json` |
 | `catalyst id next <prefix>` | next <PREFIX>-NNNNNN-<userid> for an entity type | `--as`, `--count`, `--json`, `--peek` |
@@ -3371,6 +3384,7 @@ Every argument and option, with its default and choices.
 | `catalyst trace` | `<range>` | git revision range (default: HEAD~1..HEAD) |
 |  | `--pattern-only` | no working copy (e.g. CI of a local-only deployment): accept any well-formed ID |
 | `catalyst gate` | `<range>` | git revision range (default: HEAD~1..HEAD) |
+|  | `--list` | list every gate in force: approval gates, pull-request gates and the landing policy |
 |  | `--rules` | list the rules in force and where each comes from |
 |  | `--proposals` | list the moves merges on the main branch propose (gate ii) |
 |  | `--decline` | the artifact's owner declines the move a merge proposes for it, journaled (L4) |
@@ -3843,7 +3857,7 @@ What each command prints with `--json`, and the JSON Schema in `spec/` that desc
 | `catalyst report` | `spec/report.schema.json` |
 | `catalyst audit` | `spec/audit.schema.json` |
 | `catalyst unrecorded` | `spec/unrecorded.schema.json` |
-| `catalyst gate` | `spec/gate.schema.json`, `spec/gate-rules.schema.json`, `spec/gate-proposals.schema.json` |
+| `catalyst gate` | `spec/gate.schema.json`, `spec/gate-list.schema.json`, `spec/gate-rules.schema.json`, `spec/gate-proposals.schema.json` |
 | `catalyst spec` | `spec/commands.schema.json`, `spec/command-spec.schema.json` |
 | `catalyst id next` | `spec/id-next.schema.json` |
 | `catalyst id next-rule` | `spec/id-next.schema.json` |
