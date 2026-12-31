@@ -347,7 +347,7 @@ flowchart LR
 | 4.6 | ~~**Node version mismatch**~~ (fixed in 0.70.0) | — | Node 24 everywhere: `.nvmrc`, `engines`, CI, Desktop. | — | commit `51bff70` |
 | 4.7 | **`catalyst-trace` job needs a deploy key** | Every PR fails if the `CRITERION_DEPLOY_KEY` secret is missing or revoked. | The job clones the private criterion (URL and branch from `catalyst.toml`) and runs its `bin/catalyst.pyz trace`. | Keep the deploy key valid. | .github/workflows/ci.yml |
 | 4.8 | ~~**CI on push only to development**~~ (fixed in 0.70.0) | — | CI and Standards also run on a push to `main` and `release`. | — | commit `52754ab` |
-| 4.9 | **Marketplace publishing is separate from the release cycle** | — | `task publish:vscode-extension` (→ `vsce publish --azure-credential`) is its own task. `…:release` refuses unless HEAD is exactly the release tag, then copies the `.vsix` into the distribution repo's `catalyst/vsix/v<ver>/` with a `manifest.json` (`kernelVersion >= 0.54.0`). | Run `task release:vsix:publish` for every UI release tag (step 5 of `task release:checklist`, 0.71.0); it builds in a temporary worktree, then commits and pushes the distribution repo. ~~The Marketplace stopped at 0.66.0.~~ The listing carries 0.98.1 (2026-12-31, while 0.98.2 is the current release); a publish stays the owner's call. | Taskfile.yml; the Marketplace's gallery API |
+| 4.9 | **Marketplace publishing is separate from the release cycle** | — | `task publish:vscode-extension` (→ `vsce publish --azure-credential`) is its own task. `…:release` refuses unless HEAD is exactly the release tag, then copies the `.vsix` into the distribution repo's `catalyst/vsix/v<ver>/` with a `manifest.json` (`kernelVersion >= 0.54.0`). | Run `task release:vsix:publish` for every UI release tag (step 5 of `task release:checklist`, 0.71.0); it builds in a temporary worktree, then commits and pushes the distribution repo. ~~The Marketplace stopped at 0.66.0.~~ The listing carries 0.98.2, the current release (2026-12-31); a publish stays the owner's call. | Taskfile.yml; the Marketplace's gallery API |
 | 4.10 | ~~**The unsigned install task persists a global setting**~~ (fixed in 0.71.0) | — | It sets `extensions.verifySignature: false` for the install only, then restores the previous value. | — | commit `67d36a2` |
 | 4.11 | **Desktop app gotchas** | Unsigned on every OS until the signing credentials are set up (needs an Apple Developer ID plus notarization, and Azure Artifact Signing; whether the `release` environment holds them now was not checked on 2026-12-10). A stalled macOS job (one that never gets a runner) is rerun once by `retry-stalled.yml` (0.75.0). No auto-update (`publish: null`; Azure Blob vs GitHub Releases undecided). The bundled `catalyst.pyz` comes from `catalyst-version.txt` and needs Python ≥ 3.13 on PATH (macOS ships 3.9). The `.deb` maintainer has no address. | Signing keys and the update feed are not chosen yet. | Bump `catalyst-version.txt` only **after** that kernel is in the distribution repo. In a VS Code terminal, `unset ELECTRON_RUN_AS_NODE`, or the app runs as plain Node. | docs/desktop.md; .github/workflows/desktop.yml |
 | 4.12 | ~~**Stale docs**~~ (refreshed 2026-10-31) | — | The READMEs, `desktop.md` and `catalyst-modules.md` were refreshed against the code. | — | commit `000e005` |
@@ -489,7 +489,6 @@ every deployment of the fleet is at kernel 0.143.0, catalyst-docs' included, and
 | catalyst-mcp → catalyst-users | 0.11.0 | 0.12.0 |
 | catalyst-kb-engine → catalyst-users | 0.11.1 | 0.12.0 |
 | catalyst-kb-container → engine, kernel, KBM | 0.16.3, 0.122.0, 0.7.0 | 0.20.0, 0.143.0, 0.11.0 |
-| VS Code Marketplace listing → catalyst UI (published only when the owner asks) | 0.98.1 | 0.98.2 |
 
 The same lag as a graph: each consumer, the version it pins, and the version that exists now.
 
@@ -500,7 +499,6 @@ flowchart LR
     c["catalyst-kb-container"] -->|"0.16.3"| eng["catalyst-kb-engine 0.20.0"]
     c -->|"0.122.0"| k["kernel 0.143.0"]
     c -->|"0.7.0"| kbm["KBM 0.11.0"]
-    mp["VS Code Marketplace"] -->|"0.98.1"| ui["catalyst UI 0.98.2"]
 ```
 
 ### 10.3 Triage of the most common failures

@@ -466,7 +466,7 @@ Install the `.vsix` from `cantica-tech/cantica-tech:catalyst/vsix/` or the Marke
 `task install:vscode-extension`. Set `catalyst.iam.command` to the catalyst-users command for the Users panel. Every
 release (0.98.2 today) is in the distribution repository. The Marketplace is published only when the owner asks
 (`task publish:vscode-extension:release`), signing in with Microsoft Entra ID since Azure DevOps retired the
-Marketplace's personal access tokens on 2026-12-01; it serves 0.98.1 (checked on 2026-12-31).
+Marketplace's personal access tokens on 2026-12-01; it serves 0.98.2 (published and checked on 2026-12-31).
 
 The three ways to get the extension:
 

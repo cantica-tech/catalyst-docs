@@ -278,7 +278,7 @@ Concurrent work by people in different roles is to merge the same way whoever do
 | ~~Align Node: `.nvmrc` says 20, CI runs 24~~ | Done in 0.70.0 (Node 24 everywhere) | .nvmrc |
 | ~~Release the desktop kernel bump with `task release:vsix:publish` as part of it~~ | Done: 0.70.0 (kernel 0.120.0), 0.71.0 (kernel 0.121.0), 0.72.0, 0.73.0, each `.vsix` in the distribution repository the same day; `task release:checklist` lists the steps | Taskfile.yml |
 | ~~Re-sync `.standards/` to v0.1.3 and call that lint workflow~~ | Done 2026-12-30 | .standards/VERSION; .github/workflows/standards.yml |
-| ~~The VS Code Marketplace stopped at 0.66.0~~ | Done: the listing carries 0.98.1 (2026-12-29), published by signing in with an Entra app (PATs retired 2026-12-01); a publish stays the owner's call | Taskfile.yml |
+| ~~The VS Code Marketplace stopped at 0.66.0~~ | Done: the listing carries 0.98.2 (2026-12-31), published by signing in with an Entra app (PATs retired 2026-12-01); a publish stays the owner's call | Taskfile.yml |
 | ~~Release the paired kernels 0.122.0–0.133.0 with the `.vsix` in the distribution repository~~ | Done: 0.74.0–0.86.0, each `.vsix` in the distribution repository | cantica-tech/cantica-tech:catalyst/vsix/ |
 | ~~A single-user project hidden without a login; `catalyst.toml` in sections; the agent picked in the settings~~ | Done in 0.93.0–0.98.0 | catalyst-modules.md |
 | ~~Say the logs' folder as kernel 0.137.0 has it in the rotation settings' text~~ | Done 2026-12-30, in the next release | packages/catalyst-host-vscode/package.json |
@@ -522,4 +522,4 @@ flowchart TD
 - ~~CI for KBM and catalyst-docs~~ (done);
 - the brand chain, once counsel is chosen;
 - ~~the SE repo cleanup~~ (done in 3.5.0);
-- ~~the Marketplace, if the owner decides to publish (it stopped at 0.66.0)~~ (0.98.1 published, 2026-12-29).
+- ~~the Marketplace, if the owner decides to publish (it stopped at 0.66.0)~~ (0.98.2 published, 2026-12-31).

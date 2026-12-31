@@ -1109,8 +1109,8 @@ works with kernel >=0.54.0` (`pairs with catalyst <ver>` names the paired kernel
    `publish:vscode-extension:release` from a checkout of the exact tag, which also does step 6). `vsce` signs in with
    Microsoft Entra ID (`--azure-credential`) as the publishing app, a member of the `CanticaTech` publisher; never
    a Personal Access Token, which the Marketplace no longer takes. Never part of the routine cycle. The listing,
-   stuck at 0.66.0 on 2026-11-01, carries **0.98.1** (published 2026-12-29, checked on the Marketplace's gallery API; 0.87.0, 0.96.0 and
-   0.98.2 were never published there). `vsce` is at version 4 since 0.98.2, and no publish has been run with it yet.
+   stuck at 0.66.0 on 2026-11-01, carries **0.98.2** (published 2026-12-31, checked on the Marketplace's gallery API; 0.87.0 and 0.96.0 were
+   never published there). `vsce` is at version 4 since 0.98.2, and that release was published with it.
 
 Verify the distribution copy: `cat <cantica-tech>/catalyst/vsix/v<version>/manifest.json` (`id`, `version`,
 `kernelVersion`, `vscode`, `file`).
@@ -1354,8 +1354,8 @@ kernel 0.142.0, and 0.98.2 with 0.143.0 (Electron 45.8.3, build tools with known
    repo"~~ (removed in 0.71.0); `configureCriterion` stays, titled "Set Criterion Repo" (0.72.0); ~~`.standards/` at
    v0.1.1; design `27`'s status line; the extension's Marketplace README, which stopped at 0.73.0's features; the
    logs' folder in the text of `catalyst.rotation.logs.period`~~ (done 2026-12-30; the Marketplace shows the new README
-   and text from the next release on).
-8. ~~**The VS Code Marketplace** stopped at 0.66.0.~~ Done: the listing carries 0.98.1 (2026-12-29), published by
+   and text since 0.98.2).
+8. ~~**The VS Code Marketplace** stopped at 0.66.0.~~ Done: the listing carries 0.98.2 (2026-12-31), published by
    signing in with an Entra app; a publish stays the owner's call.
 
 ---
@@ -1404,7 +1404,7 @@ kernel 0.142.0, and 0.98.2 with 0.143.0 (Electron 45.8.3, build tools with known
   it works in practice in the fleet, per the release log).
 - How `standards:lint`'s external tools (actionlint, zizmor, yamllint, markdownlint) are installed — see the
   standards chapter.
-- The Marketplace listing was checked on 2026-12-31 through the gallery's public query API (0.98.1); the Marketplace
-  publish itself was not run.
+- The Marketplace listing was checked on 2026-12-31 through the gallery's public query API (0.98.2), after
+  `task publish:vscode-extension` was run from the release tag; `publish:vscode-extension:release` was not.
 - The only test run in this review was `vitest run src/test/spec.test.ts` in `catalyst-core` (3 passed, 1 failed as
   described) and `node scripts/spec.mjs check` (passes); no full build or packaging was run.
