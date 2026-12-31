@@ -7,7 +7,7 @@ This manual is the technical companion of the guide. The guide explains what cat
 engineer who installs, operates and releases every part of it from nothing. It describes the fleet as it stands on
 2026-12-31: kernel **0.143.0**, software-engineering module **5.2.1**, knowledge-base module **0.11.0**, catalyst-users
 **0.12.0**, catalyst-mcp **0.7.0**, catalyst-kb-engine **0.20.0**, catalyst-kb-container **0.16.3**, Catalyst Studio
-(catalyst-ui: VS Code extension and desktop app) **0.98.3**, catalyst-user-management **0.1.0** (new).
+(catalyst-ui: VS Code extension and desktop app) **0.98.4**, catalyst-user-management **0.1.0** (new).
 
 What changed since the 2026-12-10 edition, in one place (kernel 0.134.0 to 0.143.0,
 `cantica-tech/catalyst:CHANGELOG.md`):
@@ -25,8 +25,10 @@ What changed since the 2026-12-10 edition, in one place (kernel 0.134.0 to 0.143
   field that does not exist instead of finding nothing, and finds the items kept as table rows.
 - **A module can add a command group** (0.143.0): `catalyst <group> …` runs a program the module ships, once somebody
   on this machine has trusted that exact file (`catalyst module trust`, [40 §2](40-modules.md)). The first to do so is
-  the **security module** (built, not released yet): `catalyst security …` has existing tools check the project, its
-  pull requests and what it publishes ([40 §12](40-modules.md#12-module-security-sec)).
+  the **security module** (0.1.0, released on 2026-12-31): `catalyst security …` has existing tools check the project,
+  its pull requests and what it publishes ([40 §12](40-modules.md#12-module-security-sec)). On GitHub it checks each
+  change, and everything every day, in every governed repository but the kernel's
+  ([40 §12.6](40-modules.md#126-the-gate-on-github-step-by-step)).
 - **`catalyst.toml` is written in sections** (`[project]`, `[catalyst]`, `[criterion]`…, 0.139.0 and 0.140.0). **Breaking
   in 0.141.0**: the flat layout is no longer read, and `catalyst migrate --apply` converts it.
 - **Python 3.13 is the minimum** (0.140.0); `init` journals every file it installs (0.140.0).
@@ -84,6 +86,7 @@ Where a chapter says "not verified", the behaviour was read from the code but no
 | `cantica-tech/catalyst` | The kernel: the `catalyst` CLI (`dist/catalyst.pyz`), the framework texts (`framework/kernel/`), the agent entries and plugin (`agents/`), the MCP server (`catalyst mcp`) | Python ≥ 3.13 | `development` → `main` → `release`; tags `X.Y.Z` (older ones `vX.Y.Z`) | yes, module SE |
 | `cantica-tech/catalyst-software-engineering` | Process module **SE**: requirements, functional requirements, steps, bugs, features, tests, decisions, roadmap; its six roles and the `instruction-files` guide | Markdown + YAML (+ UI `.tsx`) | `development` → `main`; tags on `main` | yes, module SE |
 | `cantica-tech/catalyst-knowledge-base` | Process module **KBM**: knowledge bases, sources, builds, classification; the Knowledge Curator role | Markdown + YAML | `development` → `main`; tags on `main` | yes, module SE |
+| `cantica-tech/catalyst-security` | Process module **SEC**: has existing tools check code, secrets, dependencies, workflows, AI models and what is published; scan targets, findings, the Security Officer role | Python, Markdown + YAML | `development` → `main`; tags on `main` | yes, SE + SEC |
 | `cantica-tech/catalyst-users` | CLI facade to an identity provider (Keycloak built in), the system account, roles and groups; the local Keycloak (`compose.yaml`); a server deploy kit (`deploy bundle`, 0.12.0) | Python | `development` → `main` → `release`; tags | yes, SE + KBM |
 | `cantica-tech/catalyst-mcp` | MCP server over the catalyst CLI and catalyst-users; deny-by-default, one group per criterion | Python | `development` → `main`; tags | yes, SE |
 | `cantica-tech/catalyst-kb-engine` | The knowledge-base build engine (Pydantic AI): reads sources, builds folders and vector builds (`kbm-build/1`), search, MCP search, site generation | Python | `development` → `main`; tags | yes, SE |
@@ -92,7 +95,7 @@ Where a chapter says "not verified", the behaviour was read from the code but no
 | `cantica-tech/catalyst-docs` | catalyst's documentation as a knowledge base: the guide, this manual, the public site on GitHub Pages and its vector database | Markdown, MkDocs | `development` → `main` | yes, KBM |
 | `cantica-tech/catalyst-ui` | **Catalyst Studio**: VS Code extension, desktop app (Electron), the Studio SPA, the core runtime | TypeScript, Node ≥ 24 | `development` → `main` → `release`; tags `X.Y.Z` | yes, SE |
 | `cantica-tech/standards` | Shared code standards and the shared lint workflow (pinned ruff, eslint) | — | tags | — |
-| `cantica-tech/cantica-tech` | The distribution repository: released kernel zips and `catalyst.pyz` (`catalyst/kernel/v<ver>/`, up to v0.143.0), module zips (`catalyst/modules/`, the only place a module release lives since kernel 0.121.0; SE up to v5.2.1, KBM up to v0.11.0), VS Code `.vsix` (`catalyst/vsix/`, up to v0.98.3) | — | `main` | — |
+| `cantica-tech/cantica-tech` | The distribution repository: released kernel zips and `catalyst.pyz` (`catalyst/kernel/v<ver>/`, up to v0.143.0), module zips (`catalyst/modules/`, the only place a module release lives since kernel 0.121.0; SE up to v5.2.1, KBM up to v0.11.0, SEC v0.1.0), VS Code `.vsix` (`catalyst/vsix/`, up to v0.98.4) | — | `main` | — |
 
 Each governed project's **criterion** — its rules, artifacts and journal — lives outside the project, at
 `$HOME/.catalyst/projects/<name>/criterion`, and is shared through its own private git repository, on the branch
@@ -464,9 +467,9 @@ sequenceDiagram
 Install the `.vsix` from `cantica-tech/cantica-tech:catalyst/vsix/` or the Marketplace, or build it:
 `npm ci`, `npm run typecheck`, `npm run build -w catalyst-studio`, `task build:vscode-extension`,
 `task install:vscode-extension`. Set `catalyst.iam.command` to the catalyst-users command for the Users panel. Every
-release (0.98.3 today) is in the distribution repository. The Marketplace is published only when the owner asks
+release (0.98.4 today) is in the distribution repository. The Marketplace is published only when the owner asks
 (`task publish:vscode-extension:release`), signing in with Microsoft Entra ID since Azure DevOps retired the
-Marketplace's personal access tokens on 2026-12-01; it serves 0.98.3 (published and checked on 2026-12-31).
+Marketplace's personal access tokens on 2026-12-01; it serves 0.98.4 (published and checked on 2027-01-01).
 
 The three ways to get the extension:
 
@@ -648,6 +651,8 @@ flowchart TD
 | Choose the repository provider and the pull-request gates | [30 §3.1](30-cli-catalyst.md), [30 §3.8](30-cli-catalyst.md) (`init --provider`, `--gate-*`, `catalyst setup`) |
 | Gate the product's pull requests | [30 §5.9](30-cli-catalyst.md) (`catalyst gate`, `--protect`) |
 | Onboard commits made by hand, settle their warnings and breaks | [30 §5.10](30-cli-catalyst.md) (`monitor`, `signal`) |
+| Have each change checked for secrets, vulnerabilities and refused AI models on GitHub | [40 §12.6](40-modules.md#126-the-gate-on-github-step-by-step) (`catalyst security gate`) |
+| Decide on a security finding | [40 §12.5](40-modules.md#125-commands) (`catalyst security triage`) |
 | Provision the roles of the kernel and the modules | [50](50-identity-users-mcp.md) (`catalyst role document`, `roles provision`) |
 | See which role writes and decides each part, and turn that on | [30 §9.16](30-cli-catalyst.md) (`merge table`, `merge on`) |
 | Propose a change to a part another role decides | [30 §10.4](30-cli-catalyst.md) (`criterion push --propose`, `share push --propose`) |

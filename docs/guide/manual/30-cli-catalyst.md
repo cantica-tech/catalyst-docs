@@ -2434,7 +2434,10 @@ pointer only when it changes (BUG-000069: a release bump that had already set
 `kernel_version` stopped the sync half-applied). Since 0.130.0 the migration
 writes the roles template's next version, each role under its owner, keeping the
 criterion's own roles (judgment steps: upgrade the modules, provision the roles
-again, give each person a kernel role).
+again, give each person a kernel role). After 0.143.0 `apply` also recomposes the
+governing documents of a project with no module (BUG-000117). Until then a sync raised
+its version and left them as installed; the next sync, even to the version already
+deployed, repairs them.
 
 Safety: locally edited command files or kernel documents are reported, never
 overwritten; a recompose conflict stops the sync before anything is written; files no
@@ -2459,8 +2462,8 @@ flowchart TD
 ### 10.2 `catalyst recompose`
 
 ```text
-catalyst [...] recompose --base-kernel <old kernel> --base-module <old module dir> --kernel <new kernel>
-                         [--module-dir <new module dir>] [--check] [--force]
+catalyst [...] recompose --base-kernel <old kernel> --kernel <new kernel>
+                         [--base-module <old module dir>] [--module-dir <new module dir>] [--check] [--force]
 ```
 
 Three-way merges template changes into the deployed `CODE-OF-CONDUCT.md`,
@@ -2468,9 +2471,13 @@ Three-way merges template changes into the deployed `CODE-OF-CONDUCT.md`,
 (`git merge-file`), keeping local edits; composition parameters are read back from
 the deployment. Prints per file `merged|unchanged|N conflict(s)|frozen, skipped`
 (`would update` with `--check`). Conflicts are left marked `<<<<<<<`. Exit `1` with
-conflicts, or with `--check` if anything would change; `1` if the deployment has no
-module (`the deployment has no active module`). `--force` also merges `.frozen`
+conflicts, or with `--check` if anything would change. `--force` also merges `.frozen`
 documents. Used inside `sync apply`; rarely run by hand.
+
+`--base-module` is required when the deployment has a module (exit `2` without it).
+After 0.143.0 a deployment with no module needs only the two kernels: its documents are
+merged from the kernel alone. Up to 0.143.0, `recompose` refused such a deployment (exit
+`1`, `the deployment has no active module`).
 
 ### 10.3 `catalyst module ...`
 
@@ -3401,7 +3408,7 @@ Every argument and option, with its default and choices.
 |  | `--as` `AS_USER` | --decline: you, as logged in (fw-IDENTITY-000002) |
 |  | `--json` | machine-readable output |
 | `catalyst recompose` | `--base-kernel` `BASE_KERNEL` | framework/kernel the deployment was composed from (the old version) |
-|  | `--base-module` `BASE_MODULE` | the module directory it was composed from |
+|  | `--base-module` `BASE_MODULE` | the module directory it was composed from (required when the deployment has a module) |
 |  | `--kernel` `KERNEL` | the new framework/kernel |
 |  | `--module-dir` `MODULE_DIR` | the new module directory (default: the deployed one) |
 |  | `--check` | change nothing; exit 1 if anything would change |

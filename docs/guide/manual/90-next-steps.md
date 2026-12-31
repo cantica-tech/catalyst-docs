@@ -278,7 +278,7 @@ Concurrent work by people in different roles is to merge the same way whoever do
 | ~~Align Node: `.nvmrc` says 20, CI runs 24~~ | Done in 0.70.0 (Node 24 everywhere) | .nvmrc |
 | ~~Release the desktop kernel bump with `task release:vsix:publish` as part of it~~ | Done: 0.70.0 (kernel 0.120.0), 0.71.0 (kernel 0.121.0), 0.72.0, 0.73.0, each `.vsix` in the distribution repository the same day; `task release:checklist` lists the steps | Taskfile.yml |
 | ~~Re-sync `.standards/` to v0.1.3 and call that lint workflow~~ | Done 2026-12-30 | .standards/VERSION; .github/workflows/standards.yml |
-| ~~The VS Code Marketplace stopped at 0.66.0~~ | Done: the listing carries 0.98.3 (2026-12-31), published by signing in with an Entra app (PATs retired 2026-12-01); a publish stays the owner's call | Taskfile.yml |
+| ~~The VS Code Marketplace stopped at 0.66.0~~ | Done: the listing carries 0.98.4 (2027-01-01), published by signing in with an Entra app (PATs retired 2026-12-01); a publish stays the owner's call | Taskfile.yml |
 | ~~Release the paired kernels 0.122.0–0.133.0 with the `.vsix` in the distribution repository~~ | Done: 0.74.0–0.86.0, each `.vsix` in the distribution repository | cantica-tech/cantica-tech:catalyst/vsix/ |
 | ~~A single-user project hidden without a login; `catalyst.toml` in sections; the agent picked in the settings~~ | Done in 0.93.0–0.98.0 | catalyst-modules.md |
 | ~~Say the logs' folder as kernel 0.137.0 has it in the rotation settings' text~~ | Done 2026-12-30, in the next release | packages/catalyst-host-vscode/package.json |
@@ -410,7 +410,7 @@ What a switch costs:
 | ~~Refresh this manual for kernels 0.120.0–0.121.0, SE 3.6.0, catalyst UI 0.73.0~~ | Done 2026-11-01 | — | docs/guide/manual/ |
 | ~~Refresh this manual for kernel 0.133.0, SE 4.2.0, KBM 0.9.0, catalyst UI 0.86.0~~ | Done 2026-12-10 | — | docs/guide/manual/ |
 | ~~Refresh this manual for kernel 0.142.0, SE 5.2.1, KBM 0.11.0, catalyst UI 0.98.1~~ | Done 2026-12-30 | — | docs/guide/manual/ |
-| ~~Refresh this manual for kernel 0.143.0 and catalyst UI 0.98.3~~ | Done 2026-12-31 (this edition) | — | docs/guide/manual/ |
+| ~~Refresh this manual for kernel 0.143.0 and catalyst UI 0.98.4~~ | Done 2027-01-01 (this edition) | — | docs/guide/manual/ |
 | **Merge `development` into `main` often**: the site is built from `main`, which stood at 2026-12-03 while the manual moved on | #15 merged 2026-12-30; a habit to keep | Ongoing | .github/workflows/pages.yml |
 | ~~Re-sync `.standards/` to v0.1.3~~ | Done 2026-12-30 | — | .standards/VERSION |
 | ~~Move `pages.yml` to engine 0.20.0, so the public vector build gains title vectors~~ | Done 2026-12-30 | — | .github/workflows/pages.yml |
@@ -424,6 +424,8 @@ What a switch costs:
 | ~~Module releases leave the module repositories~~ | Done in kernel 0.121.0: the distribution repository is their only home | — | cantica-tech/catalyst:CHANGELOG 0.121.0 |
 | Refresh `catalyst/example/` (tempconv) to the `catalyst.toml`-only model and current `init` flags | Stale | Later | cantica-tech/cantica-tech:catalyst/example |
 | Repo growth: GitHub counts 4.6 GB on 2026-12-29 (a clone was about 106 MB on 2026-11-01). The cause was `correlate/`: seven releases of about 775 MB each; catalyst's own are about 200 MB. ~~Keep `correlate`'s installers as release assets only~~ (done 2026-12-30). Rewrite the history or not ([80 §9.1](80-oddities.md)) | Owner decision | Later | repo |
+| Run the security gate in the kernel's repository too ([40 §12.6](40-modules.md#126-the-gate-on-github-step-by-step)) | Waits for kernel 0.144.0 | Now | cantica-tech/catalyst-security:README.md |
+| Let the security gate stop a change: `REPORT_ONLY` to `"false"`, and its job required on the branch | Owner decision, once the false alarms are known | Next | cantica-tech/catalyst-ui:.github/workflows/security.yml |
 | Signed releases and an org-owned feed (shared with kernel R7) | Open | 1.0 | cantica-tech/catalyst:docs/roadmap.md R7 |
 | Whether catalyst-users, catalyst-mcp and catalyst-kb-engine are distributed here | Open question | Later | repo |
 
@@ -493,7 +495,7 @@ flowchart TD
 
 **Phase B — the next UI release.**
 
-- ~~Release the next UI version with `release:vsix:publish` as part of the release.~~ Done for every release, 0.70.0–0.98.3; `task release:checklist` keeps it so.
+- ~~Release the next UI version with `release:vsix:publish` as part of the release.~~ Done for every release, 0.70.0–0.98.4; `task release:checklist` keeps it so.
 
 **Phase C — engine items owed to the UI.** One kernel release each.
 
@@ -522,4 +524,4 @@ flowchart TD
 - ~~CI for KBM and catalyst-docs~~ (done);
 - the brand chain, once counsel is chosen;
 - ~~the SE repo cleanup~~ (done in 3.5.0);
-- ~~the Marketplace, if the owner decides to publish (it stopped at 0.66.0)~~ (0.98.3 published, 2026-12-31).
+- ~~the Marketplace, if the owner decides to publish (it stopped at 0.66.0)~~ (0.98.4 published, 2027-01-01).

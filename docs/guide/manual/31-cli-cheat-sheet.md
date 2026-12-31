@@ -284,8 +284,8 @@ commit hook writes catalyst's signals into the message (`Catalyst-Note: -1` alwa
 
 ### Check for secrets, vulnerabilities and what must not be published
 
-With the security module installed ([40 §12](40-modules.md#12-module-security-sec); 0.1.0, not released yet) and its
-program trusted on this machine. Everything here is also a slash command, except the gate, `released` and the listings.
+With the security module installed ([40 §12](40-modules.md#12-module-security-sec); 0.1.0) and its program trusted on
+this machine. Everything here is also a slash command, except the gate, `released` and the listings.
 
 | I need to … | Run |
 |---|---|
@@ -559,7 +559,7 @@ People, roles and groups live in catalyst-users; the criterion only points at th
 | `identity login` | The device flow: open the link, confirm the code. `--password` logs in with username and password instead (`--username`, `--password-command <cmd>`; never the password as an argument). `--issuer`/`--client` work outside any deployment. `--json`. |
 | `identity logout` | Revokes the session and deletes the tokens. `--issuer`, `--client`. |
 | `identity status` | The provider; whether tokens are stored and their session state (`active`, `refreshable`, `expired`, `none`); and whether the provider confirms the login (`yes`, `no`, `unreachable`, `not_checked`). `--issuer`, `--client`, `--json`. |
-| `identity start` (since 0.127.0) | Starts catalyst-users: `docker compose up -d` in its checkout (`--dir`, else the last logged start's), then waits for its realm (`--wait <s>`, default 90, `0` not at all; `--issuer`, else the deployment's, else `localhost:8080`'s `catalyst`). Every start, one made by hand too (logged as observed, its command null), goes to `$CATALYST_HOME/services/catalyst-users/logs/runs.log`, one JSON line each, the last the latest; `--last` prints the latest run, a start or a stop, and starts nothing. Needs no deployment (fw-IDENTITY-000018). |
+| `identity start` (since 0.127.0) | Starts catalyst-users: `docker compose up -d` in its checkout (`--dir`, else the last logged start's). When Docker is not running, it first opens Docker Desktop and waits up to 90 s for it (since 0.144.0). Then it waits for its realm (`--wait <s>`, default 90, `0` not at all; `--issuer`, else the deployment's, else `localhost:8080`'s `catalyst`). Every start, one made by hand too (logged as observed, its command null), goes to `$CATALYST_HOME/services/catalyst-users/logs/runs.log`, one JSON line each, the last the latest; `--last` prints the latest run, a start or a stop, and starts nothing. Needs no deployment (fw-IDENTITY-000018). |
 | `identity stop` (since 0.135.0) | Stops catalyst-users: `docker compose stop` in its checkout (`--dir`, else the last logged run's), keeping its containers for the next `identity start`. The stop is logged in the same runs log (`how: catalyst identity stop`). Needs no deployment (fw-IDENTITY-000018). |
 | `identity whoami` | Who catalyst-users says you are, verified now: userid, groups, roles, grants. `--issuer`, `--client`, `--json`, `--as` 🧪 (the static test backend). |
 | `identity single [--mode duke\|duchess\|jōshi]` | Makes the criterion single-user: the admin running it becomes the jōshi, keeps their userid, and is tied to this OS account and machine; earlier signers stay as history. On a single-user criterion it changes only the title. |
@@ -1084,7 +1084,7 @@ marked. `sync` runs it.
 
 | Option | What it does |
 |---|---|
-| `--base-kernel <dir>` / `--base-module <dir>` | What the deployment was composed from (the old versions). |
+| `--base-kernel <dir>` / `--base-module <dir>` | What the deployment was composed from (the old versions). `--base-module` is required only when the deployment has a module (after 0.143.0; until then a deployment with no module was refused). |
 | `--kernel <dir>` / `--module-dir <dir>` | The new ones (the module defaults to the deployed one). |
 | `--check` | Change nothing; exit `1` if a document would change. |
 | `--force` | Also merge documents listed in `.frozen`. |
@@ -1193,8 +1193,7 @@ module is installed, so they are not in the CLI's own parser and not in this pag
 
 #### `catalyst security` ✅
 
-The security module's group ([40 §12](40-modules.md#12-module-security-sec); 0.1.0, not released yet). It has existing
-tools check what the project produces, and contains no scanner itself.
+The security module's group ([40 §12](40-modules.md#12-module-security-sec); 0.1.0). It has existing tools check what the project produces, and contains no scanner itself.
 
 | Subcommand | What it does |
 |---|---|
@@ -1204,7 +1203,7 @@ tools check what the project produces, and contains no scanner itself.
 | `security models` | The AI models the project's files name, who allows each, and whether it may be used here. |
 | `security scan [<path>] [--changed]` | Checks the project and its git history, one path, or only the files changed since the last commit. `--record` keeps the findings as `FIND-` records and closes those a complete scan no longer reports; `--target <SCAN-id>` names the scan target when there are several. |
 | `security publish-check <path>` | Checks the exact files about to be published: a package, a site, a document, an image's file, or `docker:<name>`. `--audience public\|customers\|internal` says who receives it, `--to <host>` where it goes, `--target <SCAN-id>` keeps decisions from one version to the next, `--contents <folder>` writes an image's SBOM, `--record` keeps the findings, `--release <version>` keeps what an image holds, for `watch`. |
-| `security gate [<base>..<head>]` | Checks a pull request: the files of its last commit and every commit it adds. An older problem is listed and stops nothing, except a secret nobody has decided on. Records nothing. |
+| `security gate [<base>..<head>]` | Checks a pull request: the files of its last commit and every commit it adds. An older problem is listed and stops nothing, except a secret nobody has decided on. Records nothing. On GitHub: [40 §12.6](40-modules.md#126-the-gate-on-github-step-by-step). |
 | `security watch` | The daily check, with today's lists: the project, its history and the released images. Says what is new, what now has a fix, what is overdue, or decided until a date that is near. `--record` and `--target` as for `scan`. |
 | `security released` | The released images `watch` checks. `--end <version> --reason "…"` stops checking one: it exits `3`, then `--yes`. |
 | `security findings [--all]` | The recorded findings, most severe first; `--all` adds those fixed or found false. |
