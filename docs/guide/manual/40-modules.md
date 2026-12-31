@@ -21,7 +21,7 @@ classification: Public
   - [2.6 IDs, signatures, namespaces and aliases](#26-ids-signatures-namespaces-and-aliases)
   - [2.7 Versioning and kernel compatibility](#27-versioning-and-kernel-compatibility)
   - [2.8 Migrations](#28-migrations)
-  - [2.9 Code in modules (there is none) and UI descriptors](#29-code-in-modules-there-is-none-and-ui-descriptors)
+  - [2.9 Code in modules and UI descriptors](#29-code-in-modules-and-ui-descriptors)
 - [3. Module software-engineering (SE)](#3-module-software-engineering-se)
   - [3.1 Purpose](#31-purpose)
   - [3.2 Repository contents](#32-repository-contents)
@@ -58,6 +58,14 @@ classification: Public
 - [9. Oddities and gotchas](#9-oddities-and-gotchas)
 - [10. Roadmap and next steps](#10-roadmap-and-next-steps)
 - [11. Unverified](#11-unverified)
+- [12. Module security (SEC)](#12-module-security-sec)
+  - [12.1 Purpose](#121-purpose)
+  - [12.2 Installing it](#122-installing-it)
+  - [12.3 What is checked, and by which tool](#123-what-is-checked-and-by-which-tool)
+  - [12.4 Red and black lists](#124-red-and-black-lists)
+  - [12.5 Commands](#125-commands)
+  - [12.6 Entity types, role and laws](#126-entity-types-role-and-laws)
+  - [12.7 Limits](#127-limits)
 
 ---
 
@@ -85,6 +93,9 @@ Two production modules exist, listed in `cantica-tech/catalyst:framework/modules
 |---|---|---|---|---|
 | `software-engineering` | `cantica-tech/catalyst-software-engineering` | `main` | 5.2.1 (2026-12-29) | `>=0.139.0` |
 | `knowledge-base` | `cantica-tech/catalyst-knowledge-base` | `development` (since 2026-11-01; the catalogue lists `main`) | 0.11.0 (2026-12-16) | `>=0.130.0` |
+
+A third, `security` (`cantica-tech/catalyst-security`, 0.1.0, kernel `>=0.143.0`), is built but not released nor
+catalogued yet: §12.
 
 `cantica-tech/catalyst:framework/modules/sample-process/` is an in-repo sample (format 3, grounding type `policy`,
 types `POLICY` and `TASK`, namespace `SP`) used by CI to prove the kernel knows no module; it is not catalogued and is
@@ -368,9 +379,13 @@ flowchart TD
   MG -- "--decline TYPE" --> DC["modules/declined.json"]
 ```
 
-### 2.9 Code in modules (there is none) and UI descriptors
+### 2.9 Code in modules and UI descriptors
 
-**Neither module ships executable Python.** The kernel's design states "a module carries no code today"
+Since kernel 0.143.0 a module may ship **one program**, behind the command group it declares (`command_group`, §2.2). It
+runs only on a machine where somebody has trusted that exact file (`catalyst module trust <id>`). The security module
+(§12) is the only one that does.
+
+**Neither catalogued module ships executable Python.** Before 0.143.0 the rule was "a module carries no code today"
 (`cantica-tech/catalyst-knowledge-base:docs/engine-and-onboarding.md` §2). The `catalyst/` folders the module
 repositories used to hold were **packaged release zips and manifests** produced by
 `cantica-tech/catalyst:scripts/package_release.py` (§7), not code; since 2026-11-01 (SE 3.5.0, KBM on `development`,
@@ -1872,6 +1887,7 @@ From `cantica-tech/catalyst:docs/roadmap.md` and the modules' own documents:
 - **KBM**: release/integration of `catalyst-kb-engine` as the executor of `/kb-setup` and `/kb-build`
   (`docs/engine-and-onboarding.md` §5–6: onboarding and build graphs, Docling parsing, LanceDB/Parquet output,
   durable state in criterion records).
+- **Security** (§12): its first release and its catalogue entry; the red and black lists of packages and licences.
 - **SE**: no open roadmap of its own; its `ROADMAP.md` (modularization) is realized and marked historical (format 3,
   kernel module-agnostic, sample module in CI).
 - Housekeeping implied by §9: ~~drop `Taskfile.module.yml` and its contribution~~ (SE 3.5.0), fix stale citations,
@@ -1895,3 +1911,132 @@ From `cantica-tech/catalyst:docs/roadmap.md` and the modules' own documents:
   without a source were not exercised.
 - The worked examples' IDs, rule prefixes and repositories (`invoicing`, `helpdesk`, `acme/helpdesk-kb`) are
   illustrative; the command lines follow the modules' §4 procedures verbatim but were not executed end to end.
+
+## 12. Module security (SEC)
+
+### 12.1 Purpose
+
+`cantica-tech/catalyst-security` has one purpose: having existing, mostly open-source, tools check what a project
+produces, and keeping what they find as records people decide on. It contains no scanner. It works alone in a criterion
+or beside any other module.
+
+**Status (2026-12-31): 0.1.0, built and not released.** It is not in `framework/modules/catalog.md` nor in the
+distribution; it installs from its repository. It needs kernel 0.143.0, the first that runs a module's command group.
+Its design is `cantica-tech/catalyst:docs/design/36-security-module.md`.
+
+### 12.2 Installing it
+
+```sh
+catalyst module install https://github.com/cantica-tech/catalyst-security.git@<commit or tag> --kernel <framework/kernel at the deployed version>
+catalyst module trust security          # shows the program and its SHA-256; then with --yes, once per machine and version
+catalyst security setup                 # shows every download; then with --yes
+catalyst security scan                  # the first scan: records nothing
+```
+
+`/security-setup` does the last steps with you and creates the first **scan target** (`SCAN-`), which `--record` needs.
+A scan target names what is kept safe, who receives it, and the rules that ask for it: a criterion with no such rule
+needs one first. Then provision the Security Officer role again in catalyst-users (§5, step 3).
+
+### 12.3 What is checked, and by which tool
+
+| Check | Tool chosen at first | What it reads |
+|---|---|---|
+| Code | Opengrep | source files and settings |
+| Secrets | Betterleaks | the files and the whole git history |
+| Dependencies | OSV-Scanner | lock files |
+| Workflows | zizmor | GitHub Actions |
+| AI models | Opengrep, with the module's list of model names | source files, settings, and what an agent runs on |
+| Personal data, hidden metadata | Ferret Scan | what is published |
+| Listed terms, secrets | Betterleaks | what is published |
+| Packages of a container image, how it is built | Trivy | an image about to be published |
+
+**One interface for every tool.** The project's setting only chooses, in `security/security.yaml` of its criterion.
+How a tool is run, which version, what its exit codes mean and how its report is read is in the module's program, so
+that trusting the program covers it and no shared setting can add a command:
+
+```yaml
+use:
+  secrets: [betterleaks]        # or [ferret-scan], or both; [] turns a check off, and every scan says so
+  dependencies: [osv-scanner]
+block: { new: high, secrets: always }        # what makes a scan exit 2
+due: { critical: 7, high: 30, medium: 90 }   # days to fix a finding
+publish:
+  internal: [secrets]           # what stops a publication, by who receives it
+```
+
+### 12.4 Red and black lists
+
+`security/lists.yaml` in the criterion. **Black** is never let through, whatever anyone decided. **Red** waits for a
+person's decision, written under `accepted` with a reason and an end date.
+
+| List | What it holds |
+|---|---|
+| `tools` | tools the project refuses to use |
+| `models` | AI models: once `allowed` has an entry, any other model is red |
+| `terms` | words no publication may hold: customers, unreleased products. No message prints a term, only its number |
+| `destinations` | hosts a publication may not go to, or may only with a decision (`publish-check --to <host>`) |
+| `contacts` | addresses and names published on purpose: not reported as personal data |
+| `packages`, `licences` | read but not applied yet: a scan says it is incomplete while one has an entry |
+
+```yaml
+models:
+  allowed: ["claude-*", "text-embedding-3-*"]
+  black: ["*-preview"]
+```
+
+A model must also pass this machine's own list, Claude Code's managed settings; the project cannot let through what
+they refuse. With no list at all the answer is "not known", which blocks nothing. The check sees names written in
+files, not a model chosen while a program runs.
+
+### 12.5 Commands
+
+Every subcommand and option is in [31, Part 2 §13](31-cli-cheat-sheet.md#13-commands-a-module-adds).
+
+| When | Slash command | Command |
+|---|---|---|
+| Once per project | `/security-setup [<path>]` | `catalyst security setup` |
+| While working | `/security-scan [<path>] [--changed]` | `catalyst security scan` |
+| Before a pull request, and in its CI | — | `catalyst security gate <base>..<head>` |
+| Before publishing anything | `/security-publish-check <path> [public\|customers\|internal]` | `catalyst security publish-check` |
+| Every day | `/security-watch` | `catalyst security watch` |
+| When a model is chosen | `/security-models` | `catalyst security models` |
+| When a person decides on a finding | `/security-triage <FIND-id>` | `catalyst security triage` |
+
+The usual path of a finding:
+
+```mermaid
+flowchart LR
+  SCAN["security scan --record"] --> OPEN["FIND- Open<br/>with a due date"]
+  OPEN -- "a complete scan no longer reports it" --> FIXED["Fixed"]
+  OPEN -- "triage --accept --until" --> ACC["Accepted"]
+  OPEN -- "triage --false-positive" --> FALSE["False positive"]
+  ACC -- "still reported after its date, or with a new advisory" --> OPEN
+```
+
+**In CI**, `docs/github-actions.yml` of the module's repository runs the gate on each pull request and the daily check.
+Copy it into the project's workflows; it needs a read-only deploy key of the criterion, and its log shows counts only.
+The daily job cannot record: when it fails, somebody runs `catalyst security watch --record` on their machine.
+
+### 12.6 Entity types, role and laws
+
+| Type | Name | States | Grounded in |
+|---|---|---|---|
+| `SCAN-` | Scan target | `Active`, `Retired` | the rules it protects (`Protects`) |
+| `FIND-` | Security finding | `Open`, `Accepted`, `Fixed`, `False positive` | its scan target (`Target`) |
+
+The module declares one role, **Security Officer**, which grants its six slash commands. Its meta-rules are
+`rr-SEC-001` to `rr-SEC-011`, its invariants `INV-SEC-1` to `INV-SEC-14`, and its laws:
+
+- **SEC-L1 — Not checked is never clean.** A scan that did not finish says what it did not check.
+- **SEC-L2 — A person accepts a risk**, with a reason and an end date. An agent proposes, never decides.
+- **SEC-L3 — What is found stays private.** No finding goes into a commit, an issue, a pull request or a build log, and
+  nothing about the project is sent anywhere to check it.
+
+### 12.7 Limits
+
+- A clean result means these tools, with these rules, found nothing. It does not mean there is nothing.
+- A file no tool can read, such as a compiled program, makes `publish-check` incomplete.
+- `publish-check` cannot recognize a trade secret nobody has listed, nor read what a picture shows.
+- Tools run without network access on macOS, and on Linux where the system allows it. Elsewhere they are only told to
+  stay offline, and the scan says so.
+- A program copied into an image without a package manager is not matched to its vulnerabilities.

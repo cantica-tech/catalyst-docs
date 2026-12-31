@@ -24,7 +24,9 @@ What changed since the 2026-12-10 edition, in one place (kernel 0.134.0 to 0.143
   conditions, and `catalyst gate --list` lists every gate and where it comes from. `catalyst list --filter` refuses a
   field that does not exist instead of finding nothing, and finds the items kept as table rows.
 - **A module can add a command group** (0.143.0): `catalyst <group> …` runs a program the module ships, once somebody
-  on this machine has trusted that exact file (`catalyst module trust`, [40 §2](40-modules.md)).
+  on this machine has trusted that exact file (`catalyst module trust`, [40 §2](40-modules.md)). The first to do so is
+  the **security module** (built, not released yet): `catalyst security …` has existing tools check the project, its
+  pull requests and what it publishes ([40 §12](40-modules.md#12-module-security-sec)).
 - **`catalyst.toml` is written in sections** (`[project]`, `[catalyst]`, `[criterion]`…, 0.139.0 and 0.140.0). **Breaking
   in 0.141.0**: the flat layout is no longer read, and `catalyst migrate --apply` converts it.
 - **Python 3.13 is the minimum** (0.140.0); `init` journals every file it installs (0.140.0).
