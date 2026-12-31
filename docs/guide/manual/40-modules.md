@@ -2013,6 +2013,10 @@ flowchart LR
   ACC -- "still reported after its date, or with a new advisory" --> OPEN
 ```
 
+A risk is accepted for at most 90 days when it is critical or high, and a year otherwise. A person may accept it again
+as often as needed, looking at it each time. A flaw in a container image that no newer version fixes has no due date;
+its days start when a fix appears, and the daily check then says `fix available`.
+
 **In CI**, `docs/github-actions.yml` of the module's repository runs the gate on each pull request and the daily check.
 Copy it into the project's workflows; it needs a read-only deploy key of the criterion, and its log shows counts only.
 The daily job cannot record: when it fails, somebody runs `catalyst security watch --record` on their machine.
