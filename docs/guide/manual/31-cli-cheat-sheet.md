@@ -1084,7 +1084,7 @@ marked. `sync` runs it.
 
 | Option | What it does |
 |---|---|
-| `--base-kernel <dir>` / `--base-module <dir>` | What the deployment was composed from (the old versions). |
+| `--base-kernel <dir>` / `--base-module <dir>` | What the deployment was composed from (the old versions). `--base-module` is required only when the deployment has a module (after 0.143.0; until then a deployment with no module was refused). |
 | `--kernel <dir>` / `--module-dir <dir>` | The new ones (the module defaults to the deployed one). |
 | `--check` | Change nothing; exit `1` if a document would change. |
 | `--force` | Also merge documents listed in `.frozen`. |
