@@ -304,7 +304,7 @@ program trusted on this machine. Everything here is also a slash command, except
 | see which AI models the project names, and whether each may be used here | `catalyst security models` |
 | see the red and black lists | `catalyst security lists` |
 | see what is still to fix, most severe first | `catalyst security findings` |
-| accept a risk until a date | `catalyst security triage <FIND-id> --accept --until <YYYY-MM-DD> --reason "…"`, then with `--yes` |
+| accept a risk until a date, at most 90 days away when critical or high, a year otherwise | `catalyst security triage <FIND-id> --accept --until <YYYY-MM-DD> --reason "…"`, then with `--yes` |
 | say that a finding is not a real problem | `catalyst security triage <FIND-id> --false-positive --reason "…"`, then with `--yes` |
 
 ### Upgrade catalyst and modules
@@ -1205,10 +1205,10 @@ tools check what the project produces, and contains no scanner itself.
 | `security scan [<path>] [--changed]` | Checks the project and its git history, one path, or only the files changed since the last commit. `--record` keeps the findings as `FIND-` records and closes those a complete scan no longer reports; `--target <SCAN-id>` names the scan target when there are several. |
 | `security publish-check <path>` | Checks the exact files about to be published: a package, a site, a document, an image's file, or `docker:<name>`. `--audience public\|customers\|internal` says who receives it, `--to <host>` where it goes, `--target <SCAN-id>` keeps decisions from one version to the next, `--contents <folder>` writes an image's SBOM, `--record` keeps the findings, `--release <version>` keeps what an image holds, for `watch`. |
 | `security gate [<base>..<head>]` | Checks a pull request: the files of its last commit and every commit it adds. An older problem is listed and stops nothing, except a secret nobody has decided on. Records nothing. |
-| `security watch` | The daily check, with today's lists: the project, its history and the released images. Says what is new, overdue, or decided until a date that is near. `--record` and `--target` as for `scan`. |
+| `security watch` | The daily check, with today's lists: the project, its history and the released images. Says what is new, what now has a fix, what is overdue, or decided until a date that is near. `--record` and `--target` as for `scan`. |
 | `security released` | The released images `watch` checks. `--end <version> --reason "…"` stops checking one: it exits `3`, then `--yes`. |
 | `security findings [--all]` | The recorded findings, most severe first; `--all` adds those fixed or found false. |
-| `security triage <FIND-id> …` | Records a person's decision on one or more findings with the same cause: `--accept --until <YYYY-MM-DD>` or `--false-positive`, with `--reason "…"`. It shows the decision and exits `3`; `--yes` records it. |
+| `security triage <FIND-id> …` | Records a person's decision on one or more findings with the same cause: `--accept --until <YYYY-MM-DD>` or `--false-positive`, with `--reason "…"`. A risk is accepted for at most 90 days when critical or high, a year otherwise, and may be accepted again. It shows the decision and exits `3`; `--yes` records it. |
 
 - **Exit codes:** `0` complete, nothing blocks · `1` something was not checked · `2` findings block · `3` it is asking
   you. They differ from the CLI's own: here `1` is an incomplete check, never a clean one.

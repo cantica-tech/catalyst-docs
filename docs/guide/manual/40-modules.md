@@ -1967,7 +1967,7 @@ publish:
 ### 12.4 Red and black lists
 
 `security/lists.yaml` in the criterion. **Black** is never let through, whatever anyone decided. **Red** waits for a
-person's decision, written under `accepted` with a reason and an end date.
+person's decision, written under `accepted` with a reason and an end date at most a year away; a later one does not count.
 
 | List | What it holds |
 |---|---|
@@ -2012,6 +2012,10 @@ flowchart LR
   OPEN -- "triage --false-positive" --> FALSE["False positive"]
   ACC -- "still reported after its date, or with a new advisory" --> OPEN
 ```
+
+A risk is accepted for at most 90 days when it is critical or high, and a year otherwise. A person may accept it again
+as often as needed, looking at it each time. A flaw in a container image that no newer version fixes has no due date;
+its days start when a fix appears, and the daily check then says `fix available`.
 
 **In CI**, `docs/github-actions.yml` of the module's repository runs the gate on each pull request and the daily check.
 Copy it into the project's workflows; it needs a read-only deploy key of the criterion, and its log shows counts only.
