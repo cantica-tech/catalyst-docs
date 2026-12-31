@@ -68,7 +68,7 @@ Added on 2026-12-29 for kernel **0.142.0**, and only this: an admin turns the me
 table on, and roles then decide who changes a part (REQ-000149): §9.16 and
 §10.4, with `merge on`, `merge off` and `--propose`.
 
-Added on 2026-12-30 for kernel **0.143.0**, not released yet, and only this:
+Added on 2026-12-30 for kernel **0.143.0** (released 2026-12-31), and only this:
 `gate --list` lists every gate of a project (REQ-000150), §5.9, and `query` answers
 questions about its artifacts, rules and gates (REQ-000151), with the other
 read-only commands.

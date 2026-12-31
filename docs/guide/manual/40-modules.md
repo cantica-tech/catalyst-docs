@@ -4,7 +4,7 @@ classification: Public
 ---
 
 > Chapter of the catalyst fleet hand-off documentation. State as read on 2026-10-31, refreshed on 2026-11-01,
-> 2026-12-10 and 2026-12-30: kernel 0.142.0 (`cantica-tech/catalyst`), software-engineering module 5.2.1
+> 2026-12-10, 2026-12-30 and 2026-12-31: kernel 0.143.0 (`cantica-tech/catalyst`), software-engineering module 5.2.1
 > (`cantica-tech/catalyst-software-engineering`), knowledge-base module 0.11.0
 > (`cantica-tech/catalyst-knowledge-base`), distribution repository `cantica-tech/cantica-tech`.
 > Sources are cited as `cantica-tech/<repo>:<path>`. Everything here was read from the public repositories; the few things that could not be verified are listed in §11.
@@ -178,6 +178,7 @@ catalyst-governed project, as `catalyst-knowledge-base` is).
 | `guides` | no | by name: `version` (template `guides/<name>/TEMPLATE-GUIDE-<NAME>-v<N>.md`), `applies_to` globs, optional `command`; rendered once into the criterion's `guides/<name>.md`, served by `catalyst guide for <path>` (kernel ≥0.128.0) | `instruction-files` | — |
 | `roles` | no | the roles the module declares and owns (`id`, `name`, `actions`, `reconciliation`), composed after the kernel's by `catalyst role document`; never names a kernel or another module's role (kernel ≥0.130.0) | 6 roles (§3.11) | `knowledge-curator` |
 | `merge` | no | the merge table's lines for the module's own types: which of its roles decides and which may write each part (kernel ≥0.139.0; decides once an admin runs `catalyst merge on`, ≥0.142.0) | `REQ` (§3.11) | none |
+| `command_group` | no | the command group the module adds to `catalyst`: `name`, the `program` behind it (one `.py` or `.pyz` file the module ships) and optionally a `summary`; `catalyst <name> …` runs it from the project's root, once this machine trusts that exact file with `catalyst module trust <id>` (kernel ≥0.143.0) | — | — |
 
 ### 2.3 Format 3: entity declarations
 
@@ -1775,21 +1776,21 @@ Consumers: `catalyst module install <zip>`; `catalyst sync apply --module <zip>`
 ## 8. Fleet repositories by module
 
 The module each public fleet repository names in its `catalyst.toml` (its first module; a deployment's full module list
-and installed versions are kept in its criterion's `modules/modules.json`), as read on 2026-12-29. Every criterion governed by SE runs 5.2.1;
+and installed versions are kept in its criterion's `modules/modules.json`), as read on 2026-12-31. Every criterion governed by SE runs 5.2.1;
 catalyst-docs' runs KBM 0.11.0, which catalyst-users' has as its second module:
 
 | Repository | `module` | `kernel` |
 |---|---|---|
-| `cantica-tech/catalyst` | software-engineering | 0.142.0 |
-| `cantica-tech/catalyst-ui` | software-engineering | 0.142.0 |
-| `cantica-tech/catalyst-users` | software-engineering (and knowledge-base) | 0.142.0 |
-| `cantica-tech/catalyst-mcp` | software-engineering | 0.142.0 |
-| `cantica-tech/catalyst-kb-engine` | software-engineering | 0.142.0 |
-| `cantica-tech/catalyst-kb-container` | software-engineering | 0.142.0 |
-| `cantica-tech/catalyst-knowledge-base` (the KBM repo itself) | software-engineering | 0.142.0 |
-| `cantica-tech/catalyst-software-engineering` (the SE repo itself, since 2026-12-13) | software-engineering | 0.142.0 |
-| `cantica-tech/catalyst-user-management` (not published) | software-engineering | 0.142.0 |
-| `cantica-tech/catalyst-docs` | knowledge-base (alone) | 0.142.0 |
+| `cantica-tech/catalyst` | software-engineering | 0.143.0 |
+| `cantica-tech/catalyst-ui` | software-engineering | 0.143.0 |
+| `cantica-tech/catalyst-users` | software-engineering (and knowledge-base) | 0.143.0 |
+| `cantica-tech/catalyst-mcp` | software-engineering | 0.143.0 |
+| `cantica-tech/catalyst-kb-engine` | software-engineering | 0.143.0 |
+| `cantica-tech/catalyst-kb-container` | software-engineering | 0.143.0 |
+| `cantica-tech/catalyst-knowledge-base` (the KBM repo itself) | software-engineering | 0.143.0 |
+| `cantica-tech/catalyst-software-engineering` (the SE repo itself, since 2026-12-13) | software-engineering | 0.143.0 |
+| `cantica-tech/catalyst-user-management` (not published) | software-engineering | 0.143.0 |
+| `cantica-tech/catalyst-docs` | knowledge-base (alone) | 0.143.0 |
 
 ## 9. Oddities and gotchas
 

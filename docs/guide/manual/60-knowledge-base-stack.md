@@ -9,8 +9,8 @@ with it (`cantica-tech/catalyst-docs`). The knowledge-base **module** (KBM, `can
 defines the records (`KB-`, `KSOURCE-`, `KBUILD-`), the slash commands (`/kb-setup`, `/kb-build`, …) and the
 `kbm-build/1` format. The module has its own chapter. This one cites the module only where the engine depends on it.
 
-State described: 2026-10-31, refreshed 2026-11-01, 2026-12-10, 2026-12-29 and 2026-12-30. Engine **0.20.0** (latest tag), KBM
-**0.11.0**, kernel **0.142.0** (the engine's and catalyst-docs' deployments), catalyst-docs' Pages workflow pinned to
+State described: 2026-10-31, refreshed 2026-11-01, 2026-12-10, 2026-12-29, 2026-12-30 and 2026-12-31. Engine **0.20.0** (latest tag), KBM
+**0.11.0**, kernel **0.143.0** (the engine's and catalyst-docs' deployments), catalyst-docs' Pages workflow pinned to
 the same engine since 2026-12-30, with a Standards (lint) workflow beside it. Section 10 lists every version skew.
 
 What changed in the engine since 0.16.3:
@@ -719,7 +719,7 @@ sequenceDiagram
 
 | Path | What |
 | --- | --- |
-| `catalyst.toml` | in sections since 2026-12-26: `[project]` `name = "catalyst-docs"`; `[catalyst]` `kernel = "0.142.0"`, `module = "knowledge-base"`; `[criterion]` `url` (its private `<project>-criterion` repository), `branch = "criterion"` |
+| `catalyst.toml` | in sections since 2026-12-26: `[project]` `name = "catalyst-docs"`; `[catalyst]` `kernel = "0.143.0"`, `module = "knowledge-base"`; `[criterion]` `url` (its private `<project>-criterion` repository), `branch = "criterion"` |
 | `KB.md` | the knowledge base card: classification Public, default Internal, hosted embedding Local only (`nomic-embed-text`), basis Documents, document base Dynamic, target Vector database (realm), Folders and Vector database (public), curator `<owner>`, the rule it serves, plus the source table |
 | `GUIDE-OUTLINE.md` | the guide's approved outline (owner, 2026-10-26): audience, voice, twelve pages, what each rests on |
 | `docs/guide/01…12-*.md` | the twelve guide pages (what catalyst is, getting started, the ten laws, rules/domains/criterion, day-to-day, people/roles/signing, working together, keeping up to date, modules, knowledge bases, analysing existing code, the Studio and the editor), each approved by the owner |
@@ -1246,12 +1246,12 @@ through a client, the Copilot embedding path.
 
 ## 10. Oddities, version skew, open items
 
-**Version skew (2026-12-29):**
+**Version skew (2026-12-31):**
 
 | Where | Engine | Kernel | KBM |
 | --- | --- | --- | --- |
-| `cantica-tech/catalyst-kb-engine` (latest tag) | 0.20.0 | 0.142.0 (its deployment) | — |
-| catalyst-docs `pages.yml` | 0.20.0 | 0.142.0 (`catalyst.toml`) | 0.11.0 is current |
+| `cantica-tech/catalyst-kb-engine` (latest tag) | 0.20.0 | 0.143.0 (its deployment) | — |
+| catalyst-docs `pages.yml` | 0.20.0 | 0.143.0 (`catalyst.toml`) | 0.11.0 is current |
 | catalyst-kb-container (bundled) | 0.16.3 | 0.122.0 | 0.7.0 |
 | catalyst-users pinned by engine `[serve]` | — | — | — (catalyst-users 0.11.1; the latest is 0.12.0) |
 
@@ -1297,7 +1297,7 @@ owner, `deploy bundle`) is not pinned by the engine yet, which needs none of it.
   2026-10-31/11-01: the Pages workflow builds with engine 0.16.1 and the deployment is at kernel 0.121.0.
 - ~~The engine's `[serve]` and its tests to catalyst-users 0.11.0.~~ Done in 0.16.2 (0.11.0), then 0.16.3 (0.11.1).
 - Move `pages.yml` to engine 0.20.0, so the public vector database gains its title vectors. ~~catalyst-docs' deployment
-  to kernel 0.133.0.~~ Done: it is at 0.142.0.
+  to kernel 0.133.0.~~ Done: it is at 0.143.0.
 - Merge `development` into `main`, so the site serves this edition of the guide and the manual (Section 5.3).
 
 **Unverified in this chapter:** the timings quoted from the progress log, the Ollama model size, the

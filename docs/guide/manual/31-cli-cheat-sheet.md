@@ -292,7 +292,7 @@ commit hook writes catalyst's signals into the message (`Catalyst-Note: -1` alwa
 | see a module's newer releases | `catalyst module available software-engineering` |
 | upgrade one module | `catalyst module upgrade software-engineering --plan`, then without `--plan` |
 | check that the module trees are untouched | `catalyst module verify` |
-| let this machine run the program behind a module's command group (next release) | `catalyst module trust <id>`, then with `--yes` |
+| let this machine run the program behind a module's command group (since 0.143.0) | `catalyst module trust <id>`, then with `--yes` |
 | audit a module checkout's role ownership (its own roles only; since 0.130.0) | `catalyst module audit ../catalyst-<id>` |
 | take the mechanical migration steps (layout, templates, `.criterion/` paths) | `catalyst migrate --apply --kernel <…>` (`--template all` adds the module's new templates) |
 | convert a flat `catalyst.toml`, which no other command reads since 0.141.0 | `catalyst migrate --apply` (journaled, not committed; in 0.140.0, add `--sections`) |
@@ -1027,7 +1027,7 @@ What the deployment is behind on. Without `--apply` it writes nothing and lists:
 | `module available <id> [--json]` | The release tags at the module's recorded repository, newest first, marked `installed` or `newer` (network). |
 | `module upgrade <id> [<source>]` | Moves one module to another release through `sync plan\|apply`. `--plan` writes nothing; also `--kernel`, `--base-kernel`, `--cli`, `--commands-dir`, `--as`, `--intent`, `--json`. |
 | `module verify [<id>] [--json]` | Recomputes each module tree's hash and exits `1` on a difference or a missing folder. |
-| `module trust <id> [--yes]` | From the release after 0.142.0. Shows the program a module's command group (`catalyst <group> …`) runs, with its SHA-256, and exits `3`; `--yes` lets this machine run that exact file. A changed program is asked about again. |
+| `module trust <id> [--yes]` | Since 0.143.0. Shows the program a module's command group (`catalyst <group> …`) runs, with its SHA-256, and exits `3`; `--yes` lets this machine run that exact file. A changed program is asked about again. |
 | `module audit <path> [--kernel <dir>] [--warnings] [--json]` | Since 0.130.0. A module checkout's role-ownership audit: errors (exit `1`) for a `roles` entry with no name, a kernel role id, a command not its own, or a kernel or other module's role named in its files; warnings for a one-word role name. Reads only; needs no deployment. |
 
 #### `catalyst definition` 🔧
