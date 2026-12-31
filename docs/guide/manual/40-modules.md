@@ -1967,7 +1967,7 @@ publish:
 ### 12.4 Red and black lists
 
 `security/lists.yaml` in the criterion. **Black** is never let through, whatever anyone decided. **Red** waits for a
-person's decision, written under `accepted` with a reason and an end date.
+person's decision, written under `accepted` with a reason and an end date at most a year away; a later one does not count.
 
 | List | What it holds |
 |---|---|
