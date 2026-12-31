@@ -1797,7 +1797,7 @@ catalyst-docs' runs KBM 0.11.0, which catalyst-users' has as its second module:
 | Repository | `module` | `kernel` |
 |---|---|---|
 | `cantica-tech/catalyst` | software-engineering | 0.143.0 |
-| `cantica-tech/catalyst-ui` | software-engineering | 0.143.0 |
+| `cantica-tech/catalyst-ui` | software-engineering (and security 0.1.0, not released yet) | 0.143.0 |
 | `cantica-tech/catalyst-users` | software-engineering (and knowledge-base) | 0.143.0 |
 | `cantica-tech/catalyst-mcp` | software-engineering | 0.143.0 |
 | `cantica-tech/catalyst-kb-engine` | software-engineering | 0.143.0 |

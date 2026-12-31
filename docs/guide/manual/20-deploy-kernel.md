@@ -12,7 +12,7 @@ This is the step-by-step procedure for an engineer on a fresh machine. It covers
 
 Read `10-architecture-kernel.md` first for the concepts. Sources are cited as `cantica-tech/<repo>:<path>`. **Observed** means the step was run during this documentation in a throwaway sandbox: on 2026-12-27, kernel **0.140.0** and module `software-engineering` **5.2.0**, both from the distribution repository, `HOME` pointed at a sandbox, and a single-user (jōshi) criterion standing in for catalyst-users, since no Keycloak ran in the sandbox. Every observed output below comes from that run unless it is marked with an older version. The Keycloak steps of §2, the clone of §11 and every real push were not run. Changes since kernel 0.119.2, the version of the first sandbox run, come from `cantica-tech/catalyst:CHANGELOG.md` and `framework/kernel/CLI.md`.
 
-Current releases (2026-12-31): kernel 0.143.0, `software-engineering` 5.2.1, `knowledge-base` 0.11.0, catalyst UI 0.98.1 (Catalyst Studio for VS Code and the desktop app, [70](70-catalyst-ui.md)).
+Current releases (2026-12-31): kernel 0.143.0, `software-engineering` 5.2.1, `knowledge-base` 0.11.0, catalyst UI 0.98.2 (Catalyst Studio for VS Code and the desktop app, [70](70-catalyst-ui.md)).
 
 Conventions:
 

@@ -7,7 +7,7 @@ This manual is the technical companion of the guide. The guide explains what cat
 engineer who installs, operates and releases every part of it from nothing. It describes the fleet as it stands on
 2026-12-31: kernel **0.143.0**, software-engineering module **5.2.1**, knowledge-base module **0.11.0**, catalyst-users
 **0.12.0**, catalyst-mcp **0.7.0**, catalyst-kb-engine **0.20.0**, catalyst-kb-container **0.16.3**, Catalyst Studio
-(catalyst-ui: VS Code extension and desktop app) **0.98.1**, catalyst-user-management **0.1.0** (new).
+(catalyst-ui: VS Code extension and desktop app) **0.98.2**, catalyst-user-management **0.1.0** (new).
 
 What changed since the 2026-12-10 edition, in one place (kernel 0.134.0 to 0.143.0,
 `cantica-tech/catalyst:CHANGELOG.md`):
@@ -92,7 +92,7 @@ Where a chapter says "not verified", the behaviour was read from the code but no
 | `cantica-tech/catalyst-docs` | catalyst's documentation as a knowledge base: the guide, this manual, the public site on GitHub Pages and its vector database | Markdown, MkDocs | `development` → `main` | yes, KBM |
 | `cantica-tech/catalyst-ui` | **Catalyst Studio**: VS Code extension, desktop app (Electron), the Studio SPA, the core runtime | TypeScript, Node ≥ 24 | `development` → `main` → `release`; tags `X.Y.Z` | yes, SE |
 | `cantica-tech/standards` | Shared code standards and the shared lint workflow (pinned ruff, eslint) | — | tags | — |
-| `cantica-tech/cantica-tech` | The distribution repository: released kernel zips and `catalyst.pyz` (`catalyst/kernel/v<ver>/`, up to v0.143.0), module zips (`catalyst/modules/`, the only place a module release lives since kernel 0.121.0; SE up to v5.2.1, KBM up to v0.11.0), VS Code `.vsix` (`catalyst/vsix/`, up to v0.98.1) | — | `main` | — |
+| `cantica-tech/cantica-tech` | The distribution repository: released kernel zips and `catalyst.pyz` (`catalyst/kernel/v<ver>/`, up to v0.143.0), module zips (`catalyst/modules/`, the only place a module release lives since kernel 0.121.0; SE up to v5.2.1, KBM up to v0.11.0), VS Code `.vsix` (`catalyst/vsix/`, up to v0.98.2) | — | `main` | — |
 
 Each governed project's **criterion** — its rules, artifacts and journal — lives outside the project, at
 `$HOME/.catalyst/projects/<name>/criterion`, and is shared through its own private git repository, on the branch
@@ -464,9 +464,9 @@ sequenceDiagram
 Install the `.vsix` from `cantica-tech/cantica-tech:catalyst/vsix/` or the Marketplace, or build it:
 `npm ci`, `npm run typecheck`, `npm run build -w catalyst-studio`, `task build:vscode-extension`,
 `task install:vscode-extension`. Set `catalyst.iam.command` to the catalyst-users command for the Users panel. Every
-release (0.98.1 today) is in the distribution repository. The Marketplace is published only when the owner asks
+release (0.98.2 today) is in the distribution repository. The Marketplace is published only when the owner asks
 (`task publish:vscode-extension:release`), signing in with Microsoft Entra ID since Azure DevOps retired the
-Marketplace's personal access tokens on 2026-12-01; it served 0.98.1 on 2026-12-29.
+Marketplace's personal access tokens on 2026-12-01; it serves 0.98.1 (checked on 2026-12-31).
 
 The three ways to get the extension:
 
