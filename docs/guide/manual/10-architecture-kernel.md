@@ -3,9 +3,9 @@ title: "10 — catalyst kernel: architecture"
 classification: Public
 ---
 
-Hand-off reference for the catalyst kernel (GitHub `cantica-tech/catalyst`, kernel **0.142.0**, on-disk format **1.0-rc**), its CLI, its on-disk formats, and how it is built, released and distributed. Its companion, `20-deploy-kernel.md`, gives the install and operate procedure.
+Hand-off reference for the catalyst kernel (GitHub `cantica-tech/catalyst`, kernel **0.143.0**, on-disk format **1.0-rc**), its CLI, its on-disk formats, and how it is built, released and distributed. Its companion, `20-deploy-kernel.md`, gives the install and operate procedure.
 
-Sources are cited as `cantica-tech/<repo>:<path>`. Where this document says "observed", the fact comes from a throwaway install made for this documentation (release kernel 0.119.2 + `software-engineering` 3.4.1, taken from the distribution repository, with a sandboxed `HOME`). The 2026-11-01 refresh added what kernels 0.120.0 and 0.121.0 changed. The 2026-12-10 refresh adds what kernels 0.122.0 to 0.133.0 changed, read from `cantica-tech/catalyst:CHANGELOG.md`, `framework/kernel/` (`CLI.md`, `FORMAT.md`, `INVARIANTS.md`, `MODULE-SPECIFICATION.md`) and `scripts/catalyst/`, plus the CLI's `--help` run from source at 0.133.0 with a throwaway `HOME`; no install was re-observed. The 2026-12-30 refresh adds what kernels 0.134.0 to 0.142.0 changed, from the same sources. Paths in catalyst's home are written as `$HOME/.catalyst/...` (or `$CATALYST_HOME/...`).
+Sources are cited as `cantica-tech/<repo>:<path>`. Where this document says "observed", the fact comes from a throwaway install made for this documentation (release kernel 0.119.2 + `software-engineering` 3.4.1, taken from the distribution repository, with a sandboxed `HOME`). The 2026-11-01 refresh added what kernels 0.120.0 and 0.121.0 changed. The 2026-12-10 refresh adds what kernels 0.122.0 to 0.133.0 changed, read from `cantica-tech/catalyst:CHANGELOG.md`, `framework/kernel/` (`CLI.md`, `FORMAT.md`, `INVARIANTS.md`, `MODULE-SPECIFICATION.md`) and `scripts/catalyst/`, plus the CLI's `--help` run from source at 0.133.0 with a throwaway `HOME`; no install was re-observed. The 2026-12-30 refresh adds what kernels 0.134.0 to 0.142.0 changed, from the same sources, and the 2026-12-31 one what 0.143.0 changed. Paths in catalyst's home are written as `$HOME/.catalyst/...` (or `$CATALYST_HOME/...`).
 
 ---
 
@@ -90,7 +90,7 @@ At commit granularity, every product commit cites an artifact or rule ID that re
 | **project** | A product repository (or subfolder) governed by catalyst: the directory holding `catalyst.toml` (the *project root*). | `framework/kernel/FORMAT.md` §1 |
 | **criterion** (or working copy) | The project's governance record: its own git repository at `$CATALYST_HOME/projects/<project_name>/criterion`. In the journal and in documents, `.criterion/<path>` names a criterion file; this is a namespace, not a directory in the project. | `FORMAT.md` §2, INV-6 |
 | **catalyst home** | `$CATALYST_HOME`, default `$HOME/.catalyst`. Holds criteria, runtimes, the launcher, identity tokens, the machine id and catalyst-users' settings. | `scripts/project_file.py` `home()` |
-| **kernel** | `framework/kernel/` plus the CLI. Versioned by the root `version.txt` (0.142.0). It never names a module (INV-30). | INV-3, INV-30 |
+| **kernel** | `framework/kernel/` plus the CLI. Versioned by the root `version.txt` (0.143.0). It never names a module (INV-30). | INV-3, INV-30 |
 | **process module** | A repository `catalyst-<id>` that ships entity types (ETDs), templates, definitions, meta-rules, commands, invariants and migrations. It is seeded into `criterion/modules/<id>/`. | `framework/kernel/MODULE-SPECIFICATION.md` |
 | **ETD** | Entity Type Definition: a YAML file declaring a type's prefix, folder, fields, grounding and workflow. | `MODULE-SPECIFICATION.md` §4 |
 | **rule document / prefix** | A Markdown file under `rules/` holding rules; each has a short lowercase ID prefix (e.g. `br`, `env`, `fw`). | `FORMAT.md` §5 |
@@ -228,7 +228,7 @@ catalyst/
                           the rest under agents/; they serve this repository,
                           a deployment writes none of them
   README.md CONTRIBUTING.md CHANGELOG.md SECURITY.md LICENSE (Apache-2.0)
-  version.txt             kernel version (0.142.0)
+  version.txt             kernel version (0.143.0)
   catalyst.toml           catalyst's own deployment (it governs itself, "dogfooding")
   Taskfile.yml            repo tasks: test, check:* (check:journaled since 0.122.0), build:cli,
                           catalyst, release, release:publish
@@ -408,6 +408,7 @@ flowchart TB
 | `proposals.py` | `propose`: a RECON- case with `Trigger: proposal`; accepted part by part since 0.141.0. |
 | `parts.py`, `part_merge.py`, `shared_merge.py` | A criterion file as named parts, three versions of it merged part by part, and the question asked about a part both sides changed (0.139.0, 0.141.0). |
 | `merge_table.py`, `merge_record.py`, `merge_report.py`, `by_hand.py` | Which role decides and writes each part, what the journal records of concurrent work, <code>merge table&#124;report</code> (0.139.0), <code>merge on&#124;off</code> and what was changed by hand, checked when it is published (0.142.0). §15 has the rules. |
+| `query.py`, `gate_list.py`, `command_groups.py` | `catalyst query`, `catalyst gate --list`, and the command groups modules add, with `module trust` (0.143.0). |
 | `combination.py`, `combined.py` | Work that is fine alone and wrong together: looked for at each push and after each merge (`criterion combined`, 0.141.0). |
 | `brief.py` | `catalyst brief <file>`: what went wrong in a file before (0.138.0). |
 | `command_log.py`, `rotation.py`, `settings.py` | Every run of the CLI logged per part, logs and journal shards rotated by time or size, and <code>settings show&#124;set&#124;reset</code> for the periods (0.136.0, 0.137.0). |
@@ -1226,7 +1227,7 @@ flowchart TB
 
 - **Format**: `1.0-rc` (`FORMAT.md`). It becomes `1.0` after the multi-user trial. From 1.0 on, unrecorded changes and untraced commits are errors. Breaking changes then mean a major format version with a migration. The CLI's `SUPPORTED_FORMATS` decides what it reads.
 - **Kernel versioning**: a change that alters what is deployed needs a `version.txt` bump, a migration under `framework/kernel/migrations/<version>/`, a row in `migrations/migrations.md`, an entry in `SYNCHRONIZE.md`, and a `CHANGELOG.md` entry (`CONTRIBUTING.md`).
-- **Migrations**: 51 directories from 0.11.0 to 0.141.0 (0.131.0 to 0.139.0 and 0.142.0 ship none). Recent landmarks:
+- **Migrations**: 51 directories from 0.11.0 to 0.141.0 (0.131.0 to 0.139.0, 0.142.0 and 0.143.0 ship none). Recent landmarks:
 
   | Version | Change |
   |---|---|
@@ -1433,7 +1434,7 @@ flowchart LR
 - `scripts/package_release.py --publish-dir DIR` **refuses** (exit 2) unless the checkout is exactly at the tag `<ver>` or `v<ver>`; since 0.121.0 it refuses a module checkout that is not at its version's tag the same way. `--unreleased` overrides this. `--module <id>` packages and publishes only the modules named; `--no-kernel` leaves the kernel out.
 - `task release` packages and runs the checks without publishing. `task release:publish PUBLISH_DIR=<dir> -- [--module <id>] [--no-kernel]` adds `--push`, which commits and pushes **the distribution repository alone**: since 0.121.0 (REQ-000112) nothing is written into a module repository (before, each module's zip was committed to its own `main`). A release manifest's `entry` names the module's built UI bundle (`module.yaml`'s `entry`, else `ui/index.js`) only when the release ships it.
 - Distribution layout (`cantica-tech/cantica-tech`):
-  - `catalyst/kernel/v<ver>/{kernel-v<ver>.zip, catalyst.pyz, manifest.json}` (v0.34.0 … v0.142.0 present on 2026-12-29);
+  - `catalyst/kernel/v<ver>/{kernel-v<ver>.zip, catalyst.pyz, manifest.json}` (v0.34.0 … v0.143.0 present on 2026-12-31);
   - `catalyst/modules/software-engineering/v<ver>/software-engineering-v<ver>.zip` (+manifest; latest v5.2.1);
   - `catalyst/modules/knowledge-base/v<ver>/…` (latest v0.11.0);
   - `catalyst/vsix/` (VS Code extension, published from catalyst-ui);

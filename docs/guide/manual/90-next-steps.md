@@ -3,7 +3,7 @@ title: "90 — Next steps: the fleet's forward plan"
 classification: Public
 ---
 
-This chapter is the consolidated forward plan for the catalyst fleet, as of **2026-10-31** (kernel 0.119.2), refreshed on **2026-11-01** (kernel 0.121.0, SE 3.6.0, catalyst UI 0.73.0, catalyst-users 0.11.0) , on **2026-12-10** (kernel 0.133.0, SE 4.2.0, KBM 0.9.0, catalyst UI 0.86.0, catalyst-users 0.12.0, catalyst-mcp 0.5.0, catalyst-kb-engine 0.16.3) and on **2026-12-30** (kernel 0.142.0, SE 5.2.1, KBM 0.11.0, catalyst UI 0.98.1, catalyst-mcp 0.7.0, catalyst-kb-engine 0.20.0): what was finished since is struck through (~~like this~~) with the release that did it, and what is left is added. The 2026-12-10 refresh re-checked each open item against the CHANGELOGs, the kernel roadmap and the code; the 2026-12-30 one covers what the releases since touched: versions, pins, merging by role, search, the distribution repository. The kernel's new features of 0.122.0–0.142.0 are in chapter [30](30-cli-catalyst.md). It draws only on public sources:
+This chapter is the consolidated forward plan for the catalyst fleet, as of **2026-10-31** (kernel 0.119.2), refreshed on **2026-11-01** (kernel 0.121.0, SE 3.6.0, catalyst UI 0.73.0, catalyst-users 0.11.0) , on **2026-12-10** (kernel 0.133.0, SE 4.2.0, KBM 0.9.0, catalyst UI 0.86.0, catalyst-users 0.12.0, catalyst-mcp 0.5.0, catalyst-kb-engine 0.16.3) and on **2026-12-30** (kernel 0.142.0, SE 5.2.1, KBM 0.11.0, catalyst UI 0.98.1, catalyst-mcp 0.7.0, catalyst-kb-engine 0.20.0): what was finished since is struck through (~~like this~~) with the release that did it, and what is left is added. The 2026-12-10 refresh re-checked each open item against the CHANGELOGs, the kernel roadmap and the code; the 2026-12-30 one covers what the releases since touched: versions, pins, merging by role, search, the distribution repository. The kernel's new features of 0.122.0–0.143.0 are in chapter [30](30-cli-catalyst.md). It draws only on public sources:
 
 - the open items in each repository's roadmap (`docs/roadmap.md`);
 - the decision records (`docs/decisions.md`) and design notes (`docs/design/`) that are decided but not fully built;
@@ -141,7 +141,7 @@ edition of this chapter listed as open several rows that were already done. They
 | ~~A run log kept by `agent run`~~ | Done in 0.78.0 (REQ-000050): `agent runs` | — |
 | ~~`analysis` and `module` verbs with `--json`~~ | `module` verbs since 0.58.0–0.60.0; the analysis verbs that write, 0.125.0 (REQ-000121) | — |
 | ~~A dry run of `module upgrade`~~ | `module upgrade --plan --json` (0.58.0–0.60.0, R4.9) | — |
-| `--json` on every write verb that lacks it | W1: "the verbs exist; each needs `--json` output where it lacks one". At 0.142.0 these still have none in their `--help`: `reconcile`, `criterion push`, `signal add`, `init`, `index regen`, `recompose`, `hook install`, `agent install` | Next |
+| `--json` on every write verb that lacks it | W1: "the verbs exist; each needs `--json` output where it lacks one". At 0.143.0 these still have none in their `--help`: `reconcile`, `criterion push`, `signal add`, `init`, `index regen`, `recompose`, `hook install`, `agent install` | Next |
 | ~~*Stale row:* "a proposal path; rule typing field"~~ | Re-derived in 0.120.0. | — |
 
 How the open R6 items and the decided designs feed the Studio editor (§5.2):
@@ -409,7 +409,8 @@ What a switch costs:
 | ~~Re-verify guide pages 06–07~~ | Done 2026-10-31 | — | docs/guide/ |
 | ~~Refresh this manual for kernels 0.120.0–0.121.0, SE 3.6.0, catalyst UI 0.73.0~~ | Done 2026-11-01 | — | docs/guide/manual/ |
 | ~~Refresh this manual for kernel 0.133.0, SE 4.2.0, KBM 0.9.0, catalyst UI 0.86.0~~ | Done 2026-12-10 | — | docs/guide/manual/ |
-| ~~Refresh this manual for kernel 0.142.0, SE 5.2.1, KBM 0.11.0, catalyst UI 0.98.1~~ | Done 2026-12-30 (this edition) | — | docs/guide/manual/ |
+| ~~Refresh this manual for kernel 0.142.0, SE 5.2.1, KBM 0.11.0, catalyst UI 0.98.1~~ | Done 2026-12-30 | — | docs/guide/manual/ |
+| ~~Refresh this manual for kernel 0.143.0 and catalyst UI 0.98.2~~ | Done 2026-12-31 (this edition) | — | docs/guide/manual/ |
 | **Merge `development` into `main` often**: the site is built from `main`, which stood at 2026-12-03 while the manual moved on | #15 merged 2026-12-30; a habit to keep | Ongoing | .github/workflows/pages.yml |
 | ~~Re-sync `.standards/` to v0.1.3~~ | Done 2026-12-30 | — | .standards/VERSION |
 | ~~Move `pages.yml` to engine 0.20.0, so the public vector build gains title vectors~~ | Done 2026-12-30 | — | .github/workflows/pages.yml |
@@ -492,7 +493,7 @@ flowchart TD
 
 **Phase B — the next UI release.**
 
-- ~~Release the next UI version with `release:vsix:publish` as part of the release.~~ Done for every release, 0.70.0–0.98.1; `task release:checklist` keeps it so.
+- ~~Release the next UI version with `release:vsix:publish` as part of the release.~~ Done for every release, 0.70.0–0.98.2; `task release:checklist` keeps it so.
 
 **Phase C — engine items owed to the UI.** One kernel release each.
 

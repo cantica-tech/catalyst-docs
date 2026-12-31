@@ -161,6 +161,9 @@ Since kernel 0.126.0 (fw-IDENTITY-000016).
 | list them filtered | `catalyst list REQ --filter Status=open --filter "Title=*login*"` |
 | list rules, signers, roles or templates | `catalyst list rule` · `catalyst list user` · `catalyst list role` · `catalyst list template --type REQ` |
 | list everything | `catalyst list all` |
+| find artifacts by conditions (since 0.143.0) | `catalyst query BUG --where "Status not in Fixed, Closed" --where "Opened at least 2026-12-01"` |
+| find them by what they cite | `catalyst query BUG --where "Targets.domain is AUTH" --select id,title,Status` |
+| count them by a field | `catalyst query REQ --count-by Status` |
 | read one artifact or rule, its links both ways and its history | `catalyst view REQ-000030` (a short ID works when unambiguous) |
 | read several at once | `catalyst view REQ-000030 STEP-000041 br-AUTH-000003` |
 | see what went wrong in a file before changing it | `catalyst brief <file>` (`--all`; `--type BUG --order Severity` until a module declares its types) |
@@ -270,13 +273,39 @@ commit hook writes catalyst's signals into the message (`Catalyst-Note: -1` alwa
 | fail commits that cite no artifact or rule ID and carry no commit-note | `catalyst trace main..HEAD` |
 | the same where CI has no criterion | `catalyst trace "$range" --pattern-only` |
 | fail a pull request that breaks the block rules | `catalyst gate "$BASE_SHA..$HEAD_SHA"` |
-| see the gate rules in force and where they come from | `catalyst gate --rules` |
+| see every gate of the project: approval gates, pull-request gates and the landing policy | `catalyst gate --list` (since 0.143.0) |
+| see the pull-request gate rules in force and where they come from | `catalyst gate --rules` |
 | see the status moves merges propose | `catalyst gate --proposals` (`--from-provider` adds squash and rebase merges) |
 | decline a move a merge proposes (artifact owner only) | `catalyst gate --decline <merge> <artifact> --intent "…"` |
 | clear an acknowledged break so the gate passes (rule grant) | `catalyst signal settle <commit> --how dismiss --intent "…"` (or `--how rule --by <rule>`) |
 | make the gate a required check on the product's main branch | `catalyst gate --protect` (preview), then `--yes` |
 | ... and also require pull requests' branches to be up to date with it | `catalyst gate --protect --up-to-date` (preview), then `--yes` |
 | fail a release on any unrecorded commit | `catalyst unrecorded --strict` |
+
+### Check for secrets, vulnerabilities and what must not be published
+
+With the security module installed ([40 §12](40-modules.md#12-module-security-sec); 0.1.0, not released yet) and its
+program trusted on this machine. Everything here is also a slash command, except the gate, `released` and the listings.
+
+| I need to … | Run |
+|---|---|
+| let this machine run the module's program, once per version | `catalyst module trust security`, then with `--yes` |
+| install the tools the project chose | `catalyst security setup` (shows every download), then with `--yes` |
+| see which tool does which check, and whether each works here | `catalyst security tools` |
+| check the whole project, its git history included | `catalyst security scan` (`--refresh` when a public list is missing or too old) |
+| check only what I changed since the last commit | `catalyst security scan --changed` |
+| keep the findings as records, and close those that are gone | `catalyst security scan --record` |
+| check a package, a site or a document before publishing it | `catalyst security publish-check <path> --audience public\|customers\|internal` |
+| check a container image before pushing it | `catalyst security publish-check docker:<name>` (`--contents <folder>` also writes its SBOM) |
+| keep checking an image once it is released | `catalyst security publish-check docker:<name> --target <SCAN-id> --release <version>` |
+| check a pull request before opening it, or in CI | `catalyst security gate origin/main..HEAD` |
+| run the daily check, released images included | `catalyst security watch` (`--record` to keep it) |
+| stop checking a version that is no longer supported | `catalyst security released --end <version> --reason "…"`, then with `--yes` |
+| see which AI models the project names, and whether each may be used here | `catalyst security models` |
+| see the red and black lists | `catalyst security lists` |
+| see what is still to fix, most severe first | `catalyst security findings` |
+| accept a risk until a date | `catalyst security triage <FIND-id> --accept --until <YYYY-MM-DD> --reason "…"`, then with `--yes` |
+| say that a finding is not a real problem | `catalyst security triage <FIND-id> --false-positive --reason "…"`, then with `--yes` |
 
 ### Upgrade catalyst and modules
 
@@ -288,6 +317,7 @@ commit hook writes catalyst's signals into the message (`Catalyst-Note: -1` alwa
 | see a module's newer releases | `catalyst module available software-engineering` |
 | upgrade one module | `catalyst module upgrade software-engineering --plan`, then without `--plan` |
 | check that the module trees are untouched | `catalyst module verify` |
+| let this machine run the program behind a module's command group (since 0.143.0) | `catalyst module trust <id>`, then with `--yes` |
 | audit a module checkout's role ownership (its own roles only; since 0.130.0) | `catalyst module audit ../catalyst-<id>` |
 | take the mechanical migration steps (layout, templates, `.criterion/` paths) | `catalyst migrate --apply --kernel <…>` (`--template all` adds the module's new templates) |
 | convert a flat `catalyst.toml`, which no other command reads since 0.141.0 | `catalyst migrate --apply` (journaled, not committed; in 0.140.0, add `--sections`) |
@@ -352,7 +382,7 @@ Domains, in the order a project meets them:
 3. [Identity and people](#3-identity-and-people): `identity`, `user`, `role`, `userid`
 4. [Checks, reports and CI gates](#4-checks-reports-and-ci-gates): `check`, `validate`, `unrecorded`, `trace`,
    `gate`, `report`, `audit`, `badge`
-5. [Reading](#5-reading): `list`, `view`, `backlog`, `graph`, `impact`, `brief`, `inbox`, `why`, `spec`
+5. [Reading](#5-reading): `list`, `query`, `view`, `backlog`, `graph`, `impact`, `brief`, `inbox`, `why`, `spec`
 6. [Writing entities](#6-writing-entities): `new`, `rename`, `edit`, `status`, `link`, `unlink`, `restore`,
    `repair`, `index`, `id`
 7. [The journal](#7-the-journal): `journal`
@@ -363,6 +393,7 @@ Domains, in the order a project meets them:
 10. [Sharing](#10-sharing): `share`, `criterion`
 11. [The server](#11-the-server): `serve`, `members`
 12. [Analysis](#12-analysis): `analysis`
+13. [Commands a module adds](#13-commands-a-module-adds): `security` (the security module)
 
 ### 1. Setup and the machine
 
@@ -664,7 +695,8 @@ Then the break prints as `SETTLED` and passes (since 0.132.1).
 | Option | What it does |
 |---|---|
 | `<range>` | The commits to check (default `HEAD~1..HEAD`); for a pull request `"$BASE_SHA..$HEAD_SHA"`. |
-| `--rules` | List the rules in force and where each comes from (`module:<id>` or `project`). |
+| `--list` | List every gate in force, each with its source: the approval gates, the pull-request rules and the landing policy (since 0.143.0). Takes no range and no other mode. |
+| `--rules` | List the pull-request rules in force and where each comes from (`module:<id>` or `project`). |
 | `--proposals` | List the status moves that merges on the main branch propose (**propose** rules), for each artifact's owner to confirm with `status set`. |
 | `--decline <merge> <artifact>` | The owner declines a proposed move, journaled; that merge never proposes it again. Needs `--intent`; `--as` signs. |
 | `--from-provider` | With `--proposals`/`--decline`: also read the pull requests the provider lists as merged (squash and rebase merges leave no merge commit). |
@@ -672,7 +704,7 @@ Then the break prints as `SETTLED` and passes (since 0.132.1).
 | `--up-to-date` | With `--protect`: also require a pull request's branch to hold the protected branch's tip (GitHub's strict mode). Off by default, so a development branch that never takes main's merges back still merges. |
 | `--branch <b>` | The product branch for `--proposals`, `--decline` and `--protect` (default: the main one). |
 | `--yes` | With `--protect`: you agreed. |
-| `--json` | `{passed, checked, rules, breaches, problems}`, or the proposals. |
+| `--json` | `{passed, checked, rules, breaches, problems}`, or what `--list`, `--rules` or `--proposals` lists. |
 
 #### `catalyst report` ✅
 
@@ -713,8 +745,21 @@ roles template, for display), `template`, or `all`.
 
 | Option | What it does |
 |---|---|
-| `--filter KEY=VALUE` | Keep items whose field matches, with `*` and `?` wildcards. Repeatable. |
+| `--filter KEY=VALUE` | Keep items whose field matches, with `*` and `?` wildcards; a table row's cells are its fields. A field the type does not have is refused, naming those it has. Repeatable. |
 | `--type <family>` | With `template`: one template family. |
+
+#### `catalyst query <source>` ✅
+
+The items of one source that meet every condition (since 0.143.0). The source is an entity type (its prefix, name
+or folder), `rule`, or `gates` (what `gate --list` lists). A misspelt field, value or ID is refused, naming what is
+allowed.
+
+| Option | What it does |
+|---|---|
+| `--where "<condition>"` | `<Field> is`, `is not`, `in`, `not in`, `at least`, `at most` a value, or `is set`, `is empty`: a gate's `when`. `<Reference field>.<field>` reads what the item cites, one link away. Repeatable: all must hold. |
+| `--select <fields>` | The fields to print, comma-separated (default: ID, status and title; a gate's kind and source). |
+| `--count-by <field>` | How many items have each value, instead of the items. Not with `--select` or `--limit`. |
+| `--limit <n>` | Only the first ones; how many there are is still said. |
 
 #### `catalyst view <id>…` ✅
 
@@ -1008,6 +1053,7 @@ What the deployment is behind on. Without `--apply` it writes nothing and lists:
 | `module available <id> [--json]` | The release tags at the module's recorded repository, newest first, marked `installed` or `newer` (network). |
 | `module upgrade <id> [<source>]` | Moves one module to another release through `sync plan\|apply`. `--plan` writes nothing; also `--kernel`, `--base-kernel`, `--cli`, `--commands-dir`, `--as`, `--intent`, `--json`. |
 | `module verify [<id>] [--json]` | Recomputes each module tree's hash and exits `1` on a difference or a missing folder. |
+| `module trust <id> [--yes]` | Since 0.143.0. Shows the program a module's command group (`catalyst <group> …`) runs, with its SHA-256, and exits `3`; `--yes` lets this machine run that exact file. A changed program is asked about again. |
 | `module audit <path> [--kernel <dir>] [--warnings] [--json]` | Since 0.130.0. A module checkout's role-ownership audit: errors (exit `1`) for a `roles` entry with no name, a kernel role id, a command not its own, or a kernel or other module's role named in its files; warnings for a one-word role name. Reads only; needs no deployment. |
 
 #### `catalyst definition` 🔧
@@ -1139,6 +1185,39 @@ phase by phase, and each subcommand refuses to skip one. Every writing subcomman
 | `analysis status <id> [--json]` | The phase, the passes, the diff counts, the decisions, and what blocks it. |
 | `analysis list [--json]` | Every analysis, newest first. |
 
+### 13. Commands a module adds
+
+A module may add one command group of its own (since 0.143.0). `catalyst <group> …` runs the program the module
+ships, once this machine trusts that exact file (`catalyst module trust <id>`). These commands exist only where the
+module is installed, so they are not in the CLI's own parser and not in this page's counts.
+
+#### `catalyst security` ✅
+
+The security module's group ([40 §12](40-modules.md#12-module-security-sec); 0.1.0, not released yet). It has existing
+tools check what the project produces, and contains no scanner itself.
+
+| Subcommand | What it does |
+|---|---|
+| `security setup [--yes]` | Shows every download the project's settings need, and exits `3`; `--yes` installs the tools and the public lists on this machine. |
+| `security tools` | The tools of each check, and whether each works here. |
+| `security lists` | The project's red and black lists. |
+| `security models` | The AI models the project's files name, who allows each, and whether it may be used here. |
+| `security scan [<path>] [--changed]` | Checks the project and its git history, one path, or only the files changed since the last commit. `--record` keeps the findings as `FIND-` records and closes those a complete scan no longer reports; `--target <SCAN-id>` names the scan target when there are several. |
+| `security publish-check <path>` | Checks the exact files about to be published: a package, a site, a document, an image's file, or `docker:<name>`. `--audience public\|customers\|internal` says who receives it, `--to <host>` where it goes, `--target <SCAN-id>` keeps decisions from one version to the next, `--contents <folder>` writes an image's SBOM, `--record` keeps the findings, `--release <version>` keeps what an image holds, for `watch`. |
+| `security gate [<base>..<head>]` | Checks a pull request: the files of its last commit and every commit it adds. An older problem is listed and stops nothing, except a secret nobody has decided on. Records nothing. |
+| `security watch` | The daily check, with today's lists: the project, its history and the released images. Says what is new, overdue, or decided until a date that is near. `--record` and `--target` as for `scan`. |
+| `security released` | The released images `watch` checks. `--end <version> --reason "…"` stops checking one: it exits `3`, then `--yes`. |
+| `security findings [--all]` | The recorded findings, most severe first; `--all` adds those fixed or found false. |
+| `security triage <FIND-id> …` | Records a person's decision on one or more findings with the same cause: `--accept --until <YYYY-MM-DD>` or `--false-positive`, with `--reason "…"`. It shows the decision and exits `3`; `--yes` records it. |
+
+- **Exit codes:** `0` complete, nothing blocks · `1` something was not checked · `2` findings block · `3` it is asking
+  you. They differ from the CLI's own: here `1` is an incomplete check, never a clean one.
+- **`--refresh`** (`scan`, `publish-check`, `gate`) first downloads the public vulnerability lists that are missing or
+  too old. `watch` always does. Nothing about the project is sent.
+- **`--details`** shows the findings in a build log too, where only counts are printed otherwise. **`--json`** is taken
+  by every subcommand but `setup` and `triage`; a check's always holds its findings.
+- **`--as`** is taken by those that write: `scan`, `publish-check`, `watch`, `released` and `triage`.
+
 ---
 
 ## Part 3: Which commands earn their place
@@ -1199,7 +1278,7 @@ Everything else is marked ✅ above: one clear job, nobody else doing it. That c
 - setup: `init`, `setup`, `open`, `where`, `runtime`, `workspace`, `agent`;
 - identity: `identity` (minus `link`);
 - checks and reports: `check`, `unrecorded`, `gate`, `monitor`, `review`, `signal`, `report`, `audit`, `badge`;
-- reading: `list`, `view`, `backlog`, `graph`, `impact`, `brief`, `inbox`, `why`;
+- reading: `list`, `query`, `view`, `backlog`, `graph`, `impact`, `brief`, `inbox`, `why`;
 - writing: `new`, `rename`, `edit`, `link`, `unlink`, `restore`, and the journal's `append`, `adopt`,
   `verify`, `show` and `redact`;
 - review: `propose`, `reconcile`, `approve`, `approvals`;
@@ -1260,6 +1339,7 @@ Stakeholder with the kernel's grants; they are the software-engineering module's
 | QA / Tester | software-engineering 5.2.0 | `create-bug`, `create-fr`, `create-test` | `propose` |
 | Stakeholder | software-engineering 5.2.0 | none | `propose` since 5.2.0, once the roles are provisioned again; none before |
 | Knowledge Curator | knowledge-base 0.9.0 | `kb-setup`, `kb-import`, `kb-classify`, `kb-build`, `kb-refresh`, `kb-audit` | `propose` |
+| Security Officer | security 0.1.0 (not released) | `security-setup`, `security-scan`, `security-publish-check`, `security-models`, `security-watch`, `security-triage` | `propose` |
 
 **jōshi, duke and duchess are one role.** A single-user criterion (fw-IDENTITY-000016, kernel
 released in kernel 0.126.0) has exactly one person. The owner picks the title (`duke`,
@@ -1281,11 +1361,11 @@ role adds only its own commands (the module column below says which).
 
 These only read or only touch the user's own machine:
 
-- `list`, `view`, `backlog`, `graph`, `impact`, `brief`, `inbox`, `why`, `spec`;
+- `list`, `query`, `view`, `backlog`, `graph`, `impact`, `brief`, `inbox`, `why`, `spec`;
 - `check`, `validate`, `report`, `audit`, `badge`, `unrecorded`, `trace`, `approvals`, `landing show`;
 - `journal show`, `journal verify`, `journal restore` (the side-directory snapshot), `index regen`;
 - `gate` (without `--decline` or `--protect`), `analysis status`, `analysis list`;
-- `module list`, `module available`, `module verify`, `module audit`, `definition list`, `guide list`, `guide show`, `guide for`;
+- `module list`, `module available`, `module verify`, `module audit`, `module trust` (this machine's own record), `definition list`, `guide list`, `guide show`, `guide for`;
 - `where`, `open`, `runtime`, `agent`, `mcp`, `task`, `hook`;
 - `identity login`, `identity logout`, `identity status`, `identity whoami`, `identity start` (since 0.127.0) and
   `identity stop` (since 0.135.0), no deployment needed;
@@ -1293,7 +1373,9 @@ These only read or only touch the user's own machine:
 - `role document`, `share info`, `share status`, `share pull`, `share join`, `share login`;
 - `review`, `signal list` (since 0.126.0);
 - `criterion status`, `criterion sync`, `criterion join`, `criterion integrity`, and `criterion protect` (the
-  provider decides who may protect the branch).
+  provider decides who may protect the branch);
+- with the security module: `security setup`, `tools`, `lists`, `models`, `gate`, `findings`, and `scan`, `watch`,
+  `publish-check` and `released` as long as they record nothing.
 
 #### Writing verbs
 
@@ -1334,6 +1416,9 @@ These only read or only touch the user's own machine:
 | `members list\|add\|remove\|adopt` | an admin of the served criterion | — | — | — | — | ✓ | — | — |
 | `init`, `init --mode duke\|duchess\|jōshi` | none: whoever installs signs first | anyone | | | | | | |
 | `serve`, `serve token\|key\|landing\|members` | none in catalyst: whoever operates the server's host | host | | | | | | |
+| `security scan\|watch\|publish-check --record` (security 0.1.0) | `security-scan` | — | — | — | — | ✓ | ✓ | Security Officer |
+| `security publish-check --release`, `security released --end` (security 0.1.0) | `security-publish-check` | — | — | — | — | ✓ | ✓ | Security Officer |
+| `security triage --yes` (security 0.1.0) | `security-triage` | — | — | — | — | ✓ | ✓ | Security Officer |
 
 1. Only someone holding the role the gate names, never the author of the version approved. The jōshi
    approves alone, their own work included.
@@ -1360,6 +1445,7 @@ through the verbs above, so those verbs' grants apply too.
 | `/rule create\|amend\|retire` (kernel, since 0.126.0) | `rule` | RS (by default since 0.130.0), Adm, J |
 | `/review-changes <commit>` (kernel, since 0.126.0) | `review-changes` | Adm, J (run by the source's monitor) |
 | `/kb-setup`, `/kb-import`, `/kb-classify`, `/kb-build`, `/kb-refresh`, `/kb-audit` (knowledge-base 0.9.0) | their own | Knowledge Curator, Adm, J |
+| `/security-setup`, `/security-scan`, `/security-publish-check`, `/security-models`, `/security-watch`, `/security-triage` (security 0.1.0; each runs `catalyst security …`) | their own, once something is recorded | Security Officer, Adm, J |
 
 ### What the mapping shows
 

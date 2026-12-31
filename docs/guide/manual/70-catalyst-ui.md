@@ -20,7 +20,8 @@ Entra app. Refreshed again on 2026-12-30 for **0.87.0–0.98.1** (HEAD `0168f68`
 the package manifests): the paired kernel up to 0.142.0; children grouped by type; a power switch for catalyst-users; the
 upgrade as a modal; the agent picked in the settings and run headless, Copilot's calls in VS Code's Copilot Chat; the
 rotation settings; a single-user project shown without a login; a count of what needs you on the activity-bar icon; and
-a flat `catalyst.toml` no longer read. The new commands were read, not run interactively.
+a flat `catalyst.toml` no longer read. The new commands were read, not run interactively. On
+2026-12-31, **0.98.2**: kernel 0.143.0, Electron 45.8.3 and newer build tools, with no change to the views.
 
 Citations use the form `cantica-tech/catalyst-ui:path`. Other repositories are named by their GitHub names:
 `cantica-tech/catalyst` (the kernel and CLI), `cantica-tech/catalyst-users` (the identity facade),
@@ -66,12 +67,12 @@ project's private criterion repository (`<project>-criterion`).
 | ---------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Repository             | `cantica-tech/catalyst-ui` (public), npm workspaces monorepo named `catalyst-ui-monorepo` (`cantica-tech/catalyst-ui:package.json`)                                                                                                                       |
 | Product name           | **Catalyst Studio** (decision C3); the repository keeps the name `catalyst-ui`                                                                                                                                                                             |
-| Version                | `0.98.1`, kept identical in `cantica-tech/catalyst-ui:version.txt`, every `packages/*/package.json` and `catalyst-core/src/index.ts` `VERSION` (a test checks them)                                                                                       |
+| Version                | `0.98.2`, kept identical in `cantica-tech/catalyst-ui:version.txt`, every `packages/*/package.json` and `catalyst-core/src/index.ts` `VERSION` (a test checks them)                                                                                       |
 | Licence                | Apache-2.0 from 0.47.0 (`LICENSE`, `NOTICE`: copyright CanticaTech); earlier releases were proprietary (decision C4)                                                                                                                                       |
 | Deliverables           | (1) the VS Code extension `CanticaTech.catalyst-host-vscode` ("Catalyst Studio — rules, journal and traceability for AI-assisted development"); (2) the desktop app "Catalyst Studio" (Electron) for macOS/Windows/Linux; (3) the Studio web bundle served by `catalyst serve --local --static` |
 | Kernel compatibility   | Works with catalyst kernel `>=0.54.0` (`packages/catalyst-host-vscode/package.json` → `catalyst.kernelVersion`). Individual Studio features need newer kernels (each noted where used, e.g. Studio page serving needs 0.64.0, actions need 0.77.0+, share panel 0.90.0) |
-| Desktop app's own CLI  | `catalyst.pyz` of the kernel in `packages/catalyst-host-electron/catalyst-version.txt` (0.142.0 since 0.98.1; it followed each paired kernel: 0.120.0 in 0.70.0, 0.121.0 in 0.71.0, 0.122.0 to 0.129.0 in 0.74.0 to 0.85.0, 0.133.0 in 0.86.0, 0.134.0 to 0.141.0 in 0.87.0 to 0.98.0)                            |
-| Governance             | catalyst-governed: `cantica-tech/catalyst-ui:catalyst.toml` (in sections since 2026-12-27: `format = "1.0-rc"`; `[project]` `name = "catalyst-ui"`, `workspace = "catalyst-fleet"`; `[catalyst]` `kernel = "0.142.0"`, `module = "software-engineering"`, `agent = "claude-code"`; `[criterion]` `url` (its private `<project>-criterion` repository), `branch = "criterion"`). The criterion lives outside the repo in `$HOME/.catalyst/projects/catalyst-ui/criterion`; rule ID prefixes seen in code: `core`, `vscode`, `electron`, `env`, `studio` |
+| Desktop app's own CLI  | `catalyst.pyz` of the kernel in `packages/catalyst-host-electron/catalyst-version.txt` (0.143.0 since 0.98.2; it followed each paired kernel: 0.120.0 in 0.70.0, 0.121.0 in 0.71.0, 0.122.0 to 0.129.0 in 0.74.0 to 0.85.0, 0.133.0 in 0.86.0, 0.134.0 to 0.142.0 in 0.87.0 to 0.98.1)                            |
+| Governance             | catalyst-governed: `cantica-tech/catalyst-ui:catalyst.toml` (in sections since 2026-12-27: `format = "1.0-rc"`; `[project]` `name = "catalyst-ui"`, `workspace = "catalyst-fleet"`; `[catalyst]` `kernel = "0.143.0"`, `module = "software-engineering"`, `agent = "claude-code"`; `[criterion]` `url` (its private `<project>-criterion` repository), `branch = "criterion"`). The criterion lives outside the repo in `$HOME/.catalyst/projects/catalyst-ui/criterion`; rule ID prefixes seen in code: `core`, `vscode`, `electron`, `env`, `studio` |
 | Requirement IDs        | `REQ-0000NN-<userid>`, `BUG-0000NN-<userid>`; every commit cites one or is `chore:` (enforced by the CI `catalyst-trace` job)                                                                                                                              |
 
 What catalyst-ui does: it makes catalyst's chain (rules → work items/artifacts → domains, with journal and checks)
@@ -106,7 +107,7 @@ flowchart LR
 catalyst-ui/
 ├── package.json              # workspaces: packages/*; root scripts lint/format:check/typecheck/test; engines node >=24
 ├── package-lock.json         # npm ci source of truth
-├── version.txt               # 0.98.1 — product version
+├── version.txt               # 0.98.2 — product version
 ├── .nvmrc                    # 24 (since 0.70.0, as CI and the Desktop workflow)
 ├── Taskfile.yml              # the repo's own tasks (§5); includes ../standards/Taskfile.standards.yml optionally
 ├── catalyst.toml             # catalyst project file (the only catalyst file in the repo)
@@ -132,7 +133,7 @@ catalyst-ui/
     ├── catalyst-ui/            # React detail webviews and the Instances tree for VS Code (webview.js, instances.js)
     ├── catalyst-studio/        # the Studio SPA (React, elkjs) → dist/web/{index.html,studio.css,studio.js,embed.js}
     ├── catalyst-host-vscode/   # the VS Code extension (published)
-    └── catalyst-host-electron/ # the desktop app (Electron 30, electron-builder)
+    └── catalyst-host-electron/ # the desktop app (Electron 45, electron-builder)
 ```
 
 Ignored build outputs (`cantica-tech/catalyst-ui:.gitignore`): `node_modules/`, `dist/`, `out/`, `*.tsbuildinfo`,
@@ -181,8 +182,8 @@ Declared npm dependencies (all internal ones are `"*"` workspace links):
 | `catalyst-app-model`     | core                                        | `vitest`                                                                    | ESM         |
 | `catalyst-ui`            | core                                        | `react@18`, `react-dom@18`, `marked@18`; `esbuild`, `jsdom`, `vitest`       | ESM         |
 | `catalyst-studio`        | core, app-model                             | `react@18`, `react-dom@18`, `elkjs@0.12`; `axe-core`, `jsdom`, `esbuild`    | ESM         |
-| `catalyst-host-vscode`   | core, app-model (+ copies built ui, studio) | `@types/vscode@^1.85`, `@vscode/vsce@^2.27`, `@vscode/codicons` (copied to `dist/codicons`, CC-BY-4.0 licence beside it), `esbuild`, `mocha` | CJS output  |
-| `catalyst-host-electron` | core, studio, ui                            | `electron@^30` (`electronVersion: 30.5.1`), `electron-builder@^25`, `esbuild` | CJS output  |
+| `catalyst-host-vscode`   | core, app-model (+ copies built ui, studio) | `@types/vscode@^1.85`, `@vscode/vsce@^4.1`, `@vscode/codicons` (copied to `dist/codicons`, CC-BY-4.0 licence beside it), `esbuild`, `mocha` | CJS output  |
+| `catalyst-host-electron` | core, studio, ui                            | `electron@^45` (`electronVersion: 45.8.3`), `electron-builder@^26`, `esbuild` | CJS output  |
 
 TypeScript: every package is `composite` (project references, `tsc --build` from the root builds all six in
 dependency order and **emits** `dist/` + `tsconfig.tsbuildinfo` per package). `noUncheckedIndexedAccess` is ratcheted
@@ -208,7 +209,7 @@ import `vscode` (roadmap R6.1).
 | `discover.ts`                | `resolveCorpusRoot()` (where a project's criterion is, §3.9), `readDeployedKernelVersion()` (criterion `version.txt`), `REQUIRED_KERNEL_VERSION` (`>=0.54.0`), `workingCopyState()` (`reachable`/`dangling`/`missing`).      |
 | `project-file.ts`            | `catalyst.toml` reader (in sections; a flat file is refused since 0.98.0, read beside it in 0.97.0) with legacy `<name>.catalyst` JSON fallback; `catalystHome()` (`$CATALYST_HOME` or `~/.catalyst`); `homeCriterion(name)`.                                                         |
 | `workspace.ts`               | Deployment discovery inside a workspace folder: `findDeployments()` (BFS to depth 4, skipping `.git`, `.criterion`, `node_modules`, `dist`, `out`, `build`, `.venv`, `venv`, `__pycache__`, `target`), `.catalystignore` semantics (empty file = opt the whole directory out; lines = relative paths), `governs()`/`owningDeployment()` (nested deployments own their subtree). Mirrors the kernel's scope rule. |
-| `kernel-version.ts`          | `KERNEL_VERSION_FLOOR = "0.54.0"`, `VERIFIED_KERNEL_VERSION = "0.142.0"` (the paired kernel, since 0.70.0/0.71.0), `kernelSyncTarget()`, `restoreKernelVersion()`.                                                          |
+| `kernel-version.ts`          | `KERNEL_VERSION_FLOOR = "0.54.0"`, `VERIFIED_KERNEL_VERSION = "0.143.0"` (the paired kernel, since 0.70.0/0.71.0), `kernelSyncTarget()`, `restoreKernelVersion()`.                                                          |
 | `spec.ts`                    | **Generated** — types for every `--json` output (`GraphJson`, `CheckJson`, `RunEventJson`, …) from `spec/*.schema.json`. Never edit by hand (§3.11).                                                                       |
 | `graph-artifact.ts`          | Browser-safe helpers (`isRow`, `isEntity`, `fieldsOf`, `titleOf`) — exported as subpath `catalyst-core/graph-artifact`.                                                                                                     |
 | `ui-module-manager.ts`       | In-memory zip reader/writer (own PKZip + CRC32 + `zlib` deflate), `UiModuleManager` (activate a module zip if its `kernelVersion` specifier matches), `packageUiModule()`.                                                   |
@@ -531,7 +532,7 @@ is read directly for the status bar tooltip and kernel compatibility checks.
 
 ### 3.10 Kernel-version compatibility
 
-- `KERNEL_VERSION_FLOOR = "0.54.0"`, `VERIFIED_KERNEL_VERSION = "0.142.0"` (`catalyst-core/src/kernel-version.ts`).
+- `KERNEL_VERSION_FLOOR = "0.54.0"`, `VERIFIED_KERNEL_VERSION = "0.143.0"` (`catalyst-core/src/kernel-version.ts`).
   `REQUIRED_KERNEL_VERSION = ">=0.54.0"` (from the floor) must equal `catalyst-host-vscode/package.json`
   `catalyst.kernelVersion` (a test checks). Since 0.70.0 (BUG-000047) `VERIFIED_KERNEL_VERSION` is **the kernel each
   release is paired with**: a test fails while it is older than the desktop app's `catalyst-version.txt`, so it is
@@ -546,9 +547,9 @@ is read directly for the status bar tooltip and kernel compatibility checks.
 
 ### 3.11 The vendored `spec/` and generated types
 
-`packages/catalyst-core/spec/` holds catalyst's JSON Schemas for every `--json` output and `serve` route (65 schema
+`packages/catalyst-core/spec/` holds catalyst's JSON Schemas for every `--json` output and `serve` route (74 schema
 files +
-`KERNEL`, the tag they were copied from: `0.142.0` at HEAD). `scripts/spec.mjs`:
+`KERNEL`, the tag they were copied from: `0.143.0` at HEAD). `scripts/spec.mjs`:
 
 | Command                                                                   | Effect                                                                                                                         |
 | ------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
@@ -939,7 +940,7 @@ npm run build -w catalyst-studio      # catches a browser bundle reaching Node m
 
 (`task ci` = lint (+ standards:lint), format:check, typecheck, test.) Expected: all exit 0. (At HEAD `1ec35eb` on
 2026-10-31 `npm test` failed because `spec/KERNEL` (0.119.1) ≠ `catalyst-version.txt` (0.119.2); fixed the same day by
-`559e168`; both have followed the paired kernel since, 0.142.0 at 0.98.1.) Before a release, `task release:checklist`
+`559e168`; both have followed the paired kernel since, 0.143.0 at 0.98.2.) Before a release, `task release:checklist`
 lists this step with
 the others.
 
@@ -988,7 +989,7 @@ also available from
 `cantica-tech/cantica-tech:catalyst/vsix/v<version>/catalyst-host-vscode-v<version>.vsix` (with `manifest.json`
 naming the kernel range).
 
-Verify: `code --list-extensions --show-versions | grep -i catalyst-host-vscode` → `canticatech.catalyst-host-vscode@0.98.1`;
+Verify: `code --list-extensions --show-versions | grep -i catalyst-host-vscode` → `canticatech.catalyst-host-vscode@0.98.2`;
 reload the window in a folder containing `catalyst.toml`; the **Catalyst** activity-bar icon shows Instances and Users;
 the "Catalyst" output channel logs `reading <criterion> through catalyst serve`.
 
@@ -1067,18 +1068,18 @@ gitGraph
   checkout main
   merge development id: "PR development to main"
   checkout release
-  merge main id: "PR main to release" tag: "0.98.1"
+  merge main id: "PR main to release" tag: "0.98.2"
 ```
 
 ### 7.2 Version and kernel bookkeeping per release
 
-A release commit on `development` is a `chore:` titled like `chore: bump version to 0.98.1; pairs with catalyst 0.142.0;
+A release commit on `development` is a `chore:` titled like `chore: bump version to 0.98.2; pairs with catalyst 0.143.0;
 works with kernel >=0.54.0` (`pairs with catalyst <ver>` names the paired kernel) and updates, together:
 
 - `version.txt`, every `packages/*/package.json` `version`, root `package-lock.json`, `catalyst-core/src/index.ts`
   `VERSION` (tests compare them).
-- `catalyst-modules.md` release log row and its "As of" header (convention; it reads "As of 2026-12-29: catalyst
-  0.142.0, software-engineering module 5.2.0, knowledge-base module 0.11.0, catalyst UI 0.98.1").
+- `catalyst-modules.md` release log row and its "As of" header (convention; it reads "As of 2026-12-31: catalyst
+  0.143.0, software-engineering module 5.2.1, knowledge-base module 0.11.0, catalyst UI 0.98.2").
 - When the paired kernel changes: `VERIFIED_KERNEL_VERSION` to it (a test fails while it is older than
   `catalyst-version.txt`); `KERNEL_VERSION_FLOOR` and `catalyst-host-vscode/package.json` `catalyst.kernelVersion`
   together only if the floor moves.
@@ -1093,8 +1094,8 @@ works with kernel >=0.54.0` (`pairs with catalyst <ver>` names the paired kernel
 1. On `development`, from a **clean build** (§6.4) everything passes; push; wait for **CI** and **Standards** green.
 2. Open PR `development → main` titled `catalyst UI <version>` (e.g. #191); wait for CI + Standards on the PR; merge.
 3. Open PR `main → release` titled `catalyst UI <version>` (e.g. #192); wait; merge.
-4. Create the GitHub release on `release`: **tag `<version>` without `v`** (e.g. `0.98.1`), release name
-   `v<version>`: `gh release create 0.98.1 --target release --title v0.98.1 --notes …`.
+4. Create the GitHub release on `release`: **tag `<version>` without `v`** (e.g. `0.98.2`), release name
+   `v<version>`: `gh release create 0.98.2 --target release --title v0.98.2 --notes …`.
    Older tags (≤ 0.30.0) used `v<version>`; tooling accepts both.
 5. Publishing the release triggers the **Desktop** workflow, which builds macOS/Windows/Linux and attaches 11 files
    (`.dmg`/`.zip` ×2 mac, `.exe` ×3 win, `.AppImage`/`.deb` ×2 linux each) to the release. Verify:
@@ -1103,13 +1104,13 @@ works with kernel >=0.54.0` (`pairs with catalyst <ver>` names the paired kernel
    `task release:vsix:publish PUBLISH_DIR=<cantica-tech/cantica-tech checkout>` — builds from the tag in a temp
    worktree, writes `catalyst/vsix/v<version>/{catalyst-host-vscode-v<version>.vsix, manifest.json}` and the
    `catalyst/vsix/README.md` table, commits and **pushes** the distribution repo's `main`. Every release, not later
-   (the distribution repository holds `.vsix` v0.32.0 to v0.98.1).
+   (the distribution repository holds `.vsix` v0.32.0 to v0.98.2).
 7. **Marketplace only on explicit owner request**: `task publish:vscode-extension` (or
    `publish:vscode-extension:release` from a checkout of the exact tag, which also does step 6). `vsce` signs in with
    Microsoft Entra ID (`--azure-credential`) as the publishing app, a member of the `CanticaTech` publisher; never
    a Personal Access Token, which the Marketplace no longer takes. Never part of the routine cycle. The listing,
-   stuck at 0.66.0 on 2026-11-01, carries **0.98.1** (published 2026-12-29, checked on the Marketplace's gallery API; 0.87.0 and 0.96.0 were
-   never published there).
+   stuck at 0.66.0 on 2026-11-01, carries **0.98.1** (published 2026-12-29, checked on the Marketplace's gallery API; 0.87.0, 0.96.0 and
+   0.98.2 were never published there). `vsce` is at version 4 since 0.98.2, and no publish has been run with it yet.
 
 Verify the distribution copy: `cat <cantica-tech>/catalyst/vsix/v<version>/manifest.json` (`id`, `version`,
 `kernelVersion`, `vscode`, `file`).
@@ -1214,7 +1215,7 @@ Prerequisite: the kernel tag exists in a `cantica-tech/catalyst` checkout and it
 `cantica-tech/cantica-tech:catalyst/kernel/v<ver>/`.
 
 ```sh
-npm run spec:sync -w catalyst-core -- ../catalyst <tag>     # e.g. 0.142.0 — tag exactly as spec/KERNEL should read
+npm run spec:sync -w catalyst-core -- ../catalyst <tag>     # e.g. 0.143.0 — tag exactly as spec/KERNEL should read
 echo <ver> > packages/catalyst-host-electron/catalyst-version.txt
 # raise VERIFIED_KERNEL_VERSION in packages/catalyst-core/src/kernel-version.ts to <ver> (a test fails while it is older)
 npm test -w catalyst-core                                   # spec tests pass
@@ -1295,7 +1296,7 @@ Sources: `cantica-tech/catalyst-ui:docs/roadmap.md` (phase R6 of catalyst's road
 in `cantica-tech/catalyst:docs/roadmap.md`), `docs/decisions.md`, `docs/design/09, 23, 24, 25, 26,
 ui-potential-roadmap/`.
 
-**Done (as of 0.98.1):** R6.A foundations (host split, `HostPort`, `catalyst-app-model`, the Studio SPA, generated
+**Done (as of 0.98.2):** R6.A foundations (host split, `HostPort`, `catalyst-app-model`, the Studio SPA, generated
 `spec/` types R6.50); R6.B first views (trace, inbox, dashboard, drift, generated entity pages, palette and agent
 console); R6.C richer views (map, journal timeline, board, roadmap, rules, history/diffs, approvals, team, search);
 gap phases G1–G4 from design `24` (writes through the host W1, inbox settling, board moves, rollback, batch moves,
@@ -1319,7 +1320,7 @@ agent as the title (REQ-000140); 0.93.0–0.94.3 the agent picked in the setting
 REQ-000142), the upgrade confirmed in the modal (REQ-000143); 0.95.0 rotation settings and logged runs (REQ-000144);
 0.96.0 Copilot through Copilot Chat (REQ-000145); 0.97.0 single-user projects without a login (BUG-000088), the count of
 what needs you (REQ-000146); 0.97.0–0.98.0 `catalyst.toml` in sections, then only so (REQ-000147); 0.98.1 paired with
-kernel 0.142.0.
+kernel 0.142.0, and 0.98.2 with 0.143.0 (Electron 45.8.3, build tools with known vulnerabilities replaced, BUG-000109).
 
 **Open / next:**
 
@@ -1364,9 +1365,9 @@ kernel 0.142.0.
 **Oddities / gotchas**
 
 - ~~`development` HEAD (`1ec35eb`) is pushed and **CI fails** on the `spec/KERNEL` = `catalyst-version.txt` test.~~
-  Fixed 2026-10-31; a release now pairs `catalyst-version.txt`, `spec/KERNEL` and `VERIFIED_KERNEL_VERSION` (0.142.0
-  since 0.98.1).
-- Release tags are bare versions (`0.98.1`) with release names `v0.98.1`; tags up to 0.30.0 were `v`-prefixed. A
+  Fixed 2026-10-31; a release now pairs `catalyst-version.txt`, `spec/KERNEL` and `VERIFIED_KERNEL_VERSION` (0.143.0
+  since 0.98.2).
+- Release tags are bare versions (`0.98.2`) with release names `v0.98.2`; tags up to 0.30.0 were `v`-prefixed. A
   local clone may hold only old tags → `git fetch --tags` before `release:vsix:publish`.
 - ~~`.nvmrc` says 20; CI/Desktop use 24.~~ Node 24 everywhere since 0.70.0.
 - The package named `catalyst-ui` is the VS Code detail-webview package, not the Studio; the repo is also called
@@ -1392,7 +1393,7 @@ kernel 0.142.0.
 
 **Not verified in this review**
 
-- Running the VS Code extension or desktop app interactively (the 0.70.0–0.98.1 features included: Search Items,
+- Running the VS Code extension or desktop app interactively (the 0.70.0–0.98.2 features included: Search Items,
   Close/Reopen Bug, the log-in button, "Run catalyst open", the Instances webview and its context menu, Catalyst
   Actions…, View Markdown, Move to…, Publish my changes and Start catalyst-users were read from the code, the commits
   and the manifests, not exercised); the extension-development-host and unpackaged
@@ -1403,7 +1404,7 @@ kernel 0.142.0.
   it works in practice in the fleet, per the release log).
 - How `standards:lint`'s external tools (actionlint, zizmor, yamllint, markdownlint) are installed — see the
   standards chapter.
-- The Marketplace listing was checked on 2026-12-29 through the gallery's public query API (0.98.1); the Marketplace
+- The Marketplace listing was checked on 2026-12-31 through the gallery's public query API (0.98.1); the Marketplace
   publish itself was not run.
 - The only test run in this review was `vitest run src/test/spec.test.ts` in `catalyst-core` (3 passed, 1 failed as
   described) and `node scripts/spec.mjs check` (passes); no full build or packaging was run.
