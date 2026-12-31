@@ -64,8 +64,9 @@ classification: Public
   - [12.3 What is checked, and by which tool](#123-what-is-checked-and-by-which-tool)
   - [12.4 Red and black lists](#124-red-and-black-lists)
   - [12.5 Commands](#125-commands)
-  - [12.6 Entity types, role and laws](#126-entity-types-role-and-laws)
-  - [12.7 Limits](#127-limits)
+  - [12.6 The gate on GitHub, step by step](#126-the-gate-on-github-step-by-step)
+  - [12.7 Entity types, role and laws](#127-entity-types-role-and-laws)
+  - [12.8 Limits](#128-limits)
 
 ---
 
@@ -94,8 +95,8 @@ Two production modules exist, listed in `cantica-tech/catalyst:framework/modules
 | `software-engineering` | `cantica-tech/catalyst-software-engineering` | `main` | 5.2.1 (2026-12-29) | `>=0.139.0` |
 | `knowledge-base` | `cantica-tech/catalyst-knowledge-base` | `development` (since 2026-11-01; the catalogue lists `main`) | 0.11.0 (2026-12-16) | `>=0.130.0` |
 
-A third, `security` (`cantica-tech/catalyst-security`, 0.1.0, kernel `>=0.143.0`), is built but not released nor
-catalogued yet: §12.
+A third, `security` (`cantica-tech/catalyst-security`, 0.1.0 released on 2026-12-31, kernel `>=0.143.0`), is in the
+distribution; the catalogue lists it from the kernel release after 0.143.0: §12.
 
 `cantica-tech/catalyst:framework/modules/sample-process/` is an in-repo sample (format 3, grounding type `policy`,
 types `POLICY` and `TASK`, namespace `SP`) used by CI to prove the kernel knows no module; it is not catalogued and is
@@ -1920,14 +1921,14 @@ From `cantica-tech/catalyst:docs/roadmap.md` and the modules' own documents:
 produces, and keeping what they find as records people decide on. It contains no scanner. It works alone in a criterion
 or beside any other module.
 
-**Status (2026-12-31): 0.1.0, built and not released.** It is not in `framework/modules/catalog.md` nor in the
-distribution; it installs from its repository. It needs kernel 0.143.0, the first that runs a module's command group.
+**Status (2026-12-31): 0.1.0, released.** Its zip is in the distribution repository; `framework/modules/catalog.md`
+lists it from the kernel release after 0.143.0. It needs kernel 0.143.0, the first that runs a module's command group.
 Its design is `cantica-tech/catalyst:docs/design/36-security-module.md`.
 
 ### 12.2 Installing it
 
 ```sh
-catalyst module install https://github.com/cantica-tech/catalyst-security.git@<commit or tag> --kernel <framework/kernel at the deployed version>
+catalyst module install <cantica-tech checkout>/catalyst/modules/security/v0.1.0/security-v0.1.0.zip
 catalyst module trust security          # shows the program and its SHA-256; then with --yes, once per machine and version
 catalyst security setup                 # shows every download; then with --yes
 catalyst security scan                  # the first scan: records nothing
@@ -2017,11 +2018,65 @@ A risk is accepted for at most 90 days when it is critical or high, and a year o
 as often as needed, looking at it each time. A flaw in a container image that no newer version fixes has no due date;
 its days start when a fix appears, and the daily check then says `fix available`.
 
-**In CI**, `docs/github-actions.yml` of the module's repository runs the gate on each pull request and the daily check.
-Copy it into the project's workflows; it needs a read-only deploy key of the criterion, and its log shows counts only.
-The daily job cannot record: when it fails, somebody runs `catalyst security watch --record` on their machine.
+### 12.6 The gate on GitHub, step by step
 
-### 12.6 Entity types, role and laws
+A workflow checks what each change brings, and everything again every day. Do the steps in this order: the workflow
+reads its settings from the shared criterion, so they must be there before its first run.
+
+1. **Install and trust the module, then choose the tools** (§12.2).
+2. **Say which AI models the project may name** (`models.allowed` in `security/lists.yaml`, §12.4), then record the
+   change in the journal. Look first for models the project really uses: one for embeddings is easily forgotten.
+3. **Scan everything:** `catalyst security watch --record`. Read each line it names. Test values and settings whose
+   name holds the word `password` are the usual false alarms.
+4. **Decide on what is found** (`catalyst security triage`). Do not skip this: an old secret nobody has decided on
+   makes the gate report every change, whoever made it. A model name cannot be triaged. Allow it, or let it through
+   under `accepted` with a reason and an end date.
+5. **Give GitHub read access to the criterion.** Make a key pair for this project alone. Its public half is a
+   read-only deploy key of the criterion's repository; its private half is the project's secret
+   `CRITERION_DEPLOY_KEY`. Then delete the local copy.
+
+    ```sh
+    ssh-keygen -t ed25519 -N '' -C "<project> CI (read-only)" -f key
+    gh repo deploy-key add key.pub -R <owner>/<project>-criterion -t "<project> CI (read-only)"
+    gh secret set CRITERION_DEPLOY_KEY -R <owner>/<project> < key
+    rm key key.pub
+    ```
+
+6. **Publish the criterion** (`catalyst criterion push`) and have its pull request merged.
+7. **Add the workflow** as `.github/workflows/security.yml` and push it. Two versions to copy:
+
+| | `cantica-tech/catalyst-security:docs/github-actions.yml` | `cantica-tech/catalyst-ui:.github/workflows/security.yml` |
+|---|---|---|
+| Checks | each pull request | each pull request, and each push to `development` |
+| When something blocks | the job fails | a warning while `REPORT_ONLY` is `"true"`; the job fails once it is `"false"` |
+| Suits | a project where every change is a pull request | a project pushed to directly, or one still learning what the tools report |
+
+What the job does with the gate's answer:
+
+```mermaid
+flowchart TD
+  GATE["security gate base..head"] -- "0: nothing blocks" --> PASS["The job passes"]
+  GATE -- "2: something blocks" --> Q{"REPORT_ONLY?"}
+  GATE -- "1: not everything was checked" --> Q
+  Q -- "true" --> WARN["A warning, and the job passes"]
+  Q -- "false" --> FAIL["The job fails"]
+```
+
+- **To see what was found**, run on your machine the command the log gives. The log shows counts only, never a finding
+  or its place.
+- **To make it stop a merge**, set `REPORT_ONLY` to `"false"` and require the job `catalyst-security` in the branch's
+  rules. Until both are done, nothing is held back.
+- **The daily check fails** when something blocks or was not checked, whatever `REPORT_ONLY` says. It cannot record:
+  somebody then runs `catalyst security watch --record` on their machine.
+- **GitHub runs a schedule from the default branch only.** Where that is `main`, the daily check starts once a release
+  brings the workflow there. catalyst-ui's version still checks the latest `development`.
+- **A pull request from a fork** cannot read the secret, so its job fails. Someone who has the criterion runs the gate
+  for it.
+
+**In the fleet (2026-12-31):** catalyst-ui's version runs in every governed repository but the kernel's, which follows
+after kernel 0.144.0. It only reports for now.
+
+### 12.7 Entity types, role and laws
 
 | Type | Name | States | Grounded in |
 |---|---|---|---|
@@ -2036,7 +2091,7 @@ The module declares one role, **Security Officer**, which grants its six slash c
 - **SEC-L3 — What is found stays private.** No finding goes into a commit, an issue, a pull request or a build log, and
   nothing about the project is sent anywhere to check it.
 
-### 12.7 Limits
+### 12.8 Limits
 
 - A clean result means these tools, with these rules, found nothing. It does not mean there is nothing.
 - A file no tool can read, such as a compiled program, makes `publish-check` incomplete.
@@ -2044,3 +2099,8 @@ The module declares one role, **Security Officer**, which grants its six slash c
 - Tools run without network access on macOS, and on Linux where the system allows it. Elsewhere they are only told to
   stay offline, and the scan says so.
 - A program copied into an image without a package manager is not matched to its vulnerabilities.
+- In 0.1.0, a `triage` stopped halfway cannot simply be repeated: `catalyst edit` answers `nothing to edit` for the
+  finding it was on. Finish that one with `catalyst status set <FIND-id> "False positive" --command /security-triage
+  --intent "…"` (or `Accepted`), then triage those still open.
+- Installing refuses when a composed document of the criterion has local edits in the way. It names the document;
+  compare it with what `catalyst recompose` would write.

@@ -1214,6 +1214,9 @@ Optional. It adds trace checking to the product repository.
 
 This comes from `framework/kernel/CLI.md`. A private criterion needs a read-only deploy key or token for the clone. The criterion repository's own PR gate is written by `share create` (§10).
 
+The same key lets the security module check each change and, every day, everything:
+[40 §12.6](40-modules.md#126-the-gate-on-github-step-by-step) gives the steps, from the key to the workflow.
+
 ---
 
 ## 16. Legacy deployments

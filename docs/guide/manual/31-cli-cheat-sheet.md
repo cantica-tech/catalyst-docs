@@ -284,8 +284,8 @@ commit hook writes catalyst's signals into the message (`Catalyst-Note: -1` alwa
 
 ### Check for secrets, vulnerabilities and what must not be published
 
-With the security module installed ([40 §12](40-modules.md#12-module-security-sec); 0.1.0, not released yet) and its
-program trusted on this machine. Everything here is also a slash command, except the gate, `released` and the listings.
+With the security module installed ([40 §12](40-modules.md#12-module-security-sec); 0.1.0) and its program trusted on
+this machine. Everything here is also a slash command, except the gate, `released` and the listings.
 
 | I need to … | Run |
 |---|---|
@@ -1193,8 +1193,7 @@ module is installed, so they are not in the CLI's own parser and not in this pag
 
 #### `catalyst security` ✅
 
-The security module's group ([40 §12](40-modules.md#12-module-security-sec); 0.1.0, not released yet). It has existing
-tools check what the project produces, and contains no scanner itself.
+The security module's group ([40 §12](40-modules.md#12-module-security-sec); 0.1.0). It has existing tools check what the project produces, and contains no scanner itself.
 
 | Subcommand | What it does |
 |---|---|
@@ -1204,7 +1203,7 @@ tools check what the project produces, and contains no scanner itself.
 | `security models` | The AI models the project's files name, who allows each, and whether it may be used here. |
 | `security scan [<path>] [--changed]` | Checks the project and its git history, one path, or only the files changed since the last commit. `--record` keeps the findings as `FIND-` records and closes those a complete scan no longer reports; `--target <SCAN-id>` names the scan target when there are several. |
 | `security publish-check <path>` | Checks the exact files about to be published: a package, a site, a document, an image's file, or `docker:<name>`. `--audience public\|customers\|internal` says who receives it, `--to <host>` where it goes, `--target <SCAN-id>` keeps decisions from one version to the next, `--contents <folder>` writes an image's SBOM, `--record` keeps the findings, `--release <version>` keeps what an image holds, for `watch`. |
-| `security gate [<base>..<head>]` | Checks a pull request: the files of its last commit and every commit it adds. An older problem is listed and stops nothing, except a secret nobody has decided on. Records nothing. |
+| `security gate [<base>..<head>]` | Checks a pull request: the files of its last commit and every commit it adds. An older problem is listed and stops nothing, except a secret nobody has decided on. Records nothing. On GitHub: [40 §12.6](40-modules.md#126-the-gate-on-github-step-by-step). |
 | `security watch` | The daily check, with today's lists: the project, its history and the released images. Says what is new, what now has a fix, what is overdue, or decided until a date that is near. `--record` and `--target` as for `scan`. |
 | `security released` | The released images `watch` checks. `--end <version> --reason "…"` stops checking one: it exits `3`, then `--yes`. |
 | `security findings [--all]` | The recorded findings, most severe first; `--all` adds those fixed or found false. |

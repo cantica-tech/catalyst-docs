@@ -475,7 +475,7 @@ sequenceDiagram
 | Ollama with `nomic-embed-text` | kb-engine vectors |
 | Sibling checkouts: `../standards`, `../catalyst-software-engineering`, `../catalyst-knowledge-base` | `task lint`, purity scan, module tests |
 | `uvx ruff@0.16.10` | CI parity |
-| A `CRITERION_DEPLOY_KEY` secret in the UI's and catalyst-users' CI | Trace jobs |
+| A `CRITERION_DEPLOY_KEY` secret in each governed repository, with its read-only half on the criterion's | Security jobs (since 2026-12-31); trace jobs in the kernel's, the UI's and catalyst-users' CI |
 | For releases: a Microsoft Entra identity that is a member of the Marketplace publisher (no Personal Access Token since 2026-12-01), Apple and Azure signing for the desktop app, the API client's secret | Publishing, desktop signing, live checks |
 
 ### 10.2 Version-pin lag (as of 2026-12-31)
