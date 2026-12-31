@@ -6,10 +6,10 @@ name = "catalyst-docs"
 workspace = "catalyst-fleet"
 created = "2026-10-25"
 created_by = "Olivier Steck"
-updated = "2026-12-29"
+updated = "2026-12-31"
 
 [catalyst]
-kernel = "0.142.0"
+kernel = "0.143.0"
 module = "knowledge-base"
 agent = "claude-code"
 
