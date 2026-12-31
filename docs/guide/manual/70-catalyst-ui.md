@@ -23,7 +23,8 @@ rotation settings; a single-user project shown without a login; a count of what 
 a flat `catalyst.toml` no longer read. The new commands were read, not run interactively. On
 2026-12-31, **0.98.2**: kernel 0.143.0, Electron 45.8.3 and newer build tools, with no change to the views; and
 **0.98.3**: the desktop app stops the `catalyst serve` processes it started when it quits. The released macOS x64 app was
-run for this one (§11).
+run for this one (§11). On 2027-01-01, **0.98.4**: the sidebar no longer offers to close what is kept until it is
+retired, such as a scan target, and the desktop app shows long project paths whole.
 
 Citations use the form `cantica-tech/catalyst-ui:path`. Other repositories are named by their GitHub names:
 `cantica-tech/catalyst` (the kernel and CLI), `cantica-tech/catalyst-users` (the identity facade),
@@ -69,7 +70,7 @@ project's private criterion repository (`<project>-criterion`).
 | ---------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Repository             | `cantica-tech/catalyst-ui` (public), npm workspaces monorepo named `catalyst-ui-monorepo` (`cantica-tech/catalyst-ui:package.json`)                                                                                                                       |
 | Product name           | **Catalyst Studio** (decision C3); the repository keeps the name `catalyst-ui`                                                                                                                                                                             |
-| Version                | `0.98.3`, kept identical in `cantica-tech/catalyst-ui:version.txt`, every `packages/*/package.json` and `catalyst-core/src/index.ts` `VERSION` (a test checks them)                                                                                       |
+| Version                | `0.98.4`, kept identical in `cantica-tech/catalyst-ui:version.txt`, every `packages/*/package.json` and `catalyst-core/src/index.ts` `VERSION` (a test checks them)                                                                                       |
 | Licence                | Apache-2.0 from 0.47.0 (`LICENSE`, `NOTICE`: copyright CanticaTech); earlier releases were proprietary (decision C4)                                                                                                                                       |
 | Deliverables           | (1) the VS Code extension `CanticaTech.catalyst-host-vscode` ("Catalyst Studio — rules, journal and traceability for AI-assisted development"); (2) the desktop app "Catalyst Studio" (Electron) for macOS/Windows/Linux; (3) the Studio web bundle served by `catalyst serve --local --static` |
 | Kernel compatibility   | Works with catalyst kernel `>=0.54.0` (`packages/catalyst-host-vscode/package.json` → `catalyst.kernelVersion`). Individual Studio features need newer kernels (each noted where used, e.g. Studio page serving needs 0.64.0, actions need 0.77.0+, share panel 0.90.0) |
@@ -109,7 +110,7 @@ flowchart LR
 catalyst-ui/
 ├── package.json              # workspaces: packages/*; root scripts lint/format:check/typecheck/test; engines node >=24
 ├── package-lock.json         # npm ci source of truth
-├── version.txt               # 0.98.3 — product version
+├── version.txt               # 0.98.4 — product version
 ├── .nvmrc                    # 24 (since 0.70.0, as CI and the Desktop workflow)
 ├── Taskfile.yml              # the repo's own tasks (§5); includes ../standards/Taskfile.standards.yml optionally
 ├── catalyst.toml             # catalyst project file (the only catalyst file in the repo)
@@ -769,9 +770,11 @@ requirement is completed from the UI alone. The detail panel shows Move to… be
 states, decided for the signer as in the context menu, then the same ask, preview and yes; an untrusted workspace says
 why it offers none). An open item whose children are all closed (a requirement whose steps are done) is listed in
 Needs you as ready to close, and its panel offers its closing states only; this follows the types' grounding and
-closed states, never a type's name. While the criterion has unpublished changes (`GET /v1/share`), Needs you and the
-panel offer Publish my changes…: the message is asked, what goes out is shown (`catalyst share status`), and the
-dialog's yes is the assent for `catalyst share push --yes`.
+closed states, never a type's name. Since 0.98.4 (BUG-000112) a type that can only be dropped, such as a scan target
+or a knowledge base, whose one closed state is `Retired`, is never offered as ready to close; and an entity whose
+initial state is `Active` is listed under way, not as not started. While the criterion has unpublished changes (`GET
+/v1/share`), Needs you and the panel offer Publish my changes…: the message is asked, what goes out is shown
+(`catalyst share status`), and the dialog's yes is the assent for `catalyst share push --yes`.
 
 **Commands** (titled "Catalyst: …" unless noted): `catalyst.showNodeDetail`, `catalyst.viewMarkdown` (0.85.0),
 `catalyst.moveStatus` ("Move to…") and `catalyst.publish` ("Publish My Changes…", both 0.86.0),
@@ -994,7 +997,7 @@ also available from
 `cantica-tech/cantica-tech:catalyst/vsix/v<version>/catalyst-host-vscode-v<version>.vsix` (with `manifest.json`
 naming the kernel range).
 
-Verify: `code --list-extensions --show-versions | grep -i catalyst-host-vscode` → `canticatech.catalyst-host-vscode@0.98.3`;
+Verify: `code --list-extensions --show-versions | grep -i catalyst-host-vscode` → `canticatech.catalyst-host-vscode@0.98.4`;
 reload the window in a folder containing `catalyst.toml`; the **Catalyst** activity-bar icon shows Instances and Users;
 the "Catalyst" output channel logs `reading <criterion> through catalyst serve`.
 
@@ -1073,18 +1076,18 @@ gitGraph
   checkout main
   merge development id: "PR development to main"
   checkout release
-  merge main id: "PR main to release" tag: "0.98.3"
+  merge main id: "PR main to release" tag: "0.98.4"
 ```
 
 ### 7.2 Version and kernel bookkeeping per release
 
-A release commit on `development` is a `chore:` titled like `chore: bump version to 0.98.3; pairs with catalyst 0.143.0;
+A release commit on `development` is a `chore:` titled like `chore: bump version to 0.98.4; pairs with catalyst 0.143.0;
 works with kernel >=0.54.0` (`pairs with catalyst <ver>` names the paired kernel) and updates, together:
 
 - `version.txt`, every `packages/*/package.json` `version`, root `package-lock.json`, `catalyst-core/src/index.ts`
   `VERSION` (tests compare them).
 - `catalyst-modules.md` release log row and its "As of" header (convention; it reads "As of 2026-12-31: catalyst
-  0.143.0, software-engineering module 5.2.1, knowledge-base module 0.11.0, catalyst UI 0.98.3").
+  0.143.0, software-engineering module 5.2.1, knowledge-base module 0.11.0, catalyst UI 0.98.4").
 - When the paired kernel changes: `VERIFIED_KERNEL_VERSION` to it (a test fails while it is older than
   `catalyst-version.txt`); `KERNEL_VERSION_FLOOR` and `catalyst-host-vscode/package.json` `catalyst.kernelVersion`
   together only if the floor moves.
@@ -1099,8 +1102,8 @@ works with kernel >=0.54.0` (`pairs with catalyst <ver>` names the paired kernel
 1. On `development`, from a **clean build** (§6.4) everything passes; push; wait for **CI** and **Standards** green.
 2. Open PR `development → main` titled `catalyst UI <version>` (e.g. #191); wait for CI + Standards on the PR; merge.
 3. Open PR `main → release` titled `catalyst UI <version>` (e.g. #192); wait; merge.
-4. Create the GitHub release on `release`: **tag `<version>` without `v`** (e.g. `0.98.3`), release name
-   `v<version>`: `gh release create 0.98.3 --target release --title v0.98.3 --notes …`.
+4. Create the GitHub release on `release`: **tag `<version>` without `v`** (e.g. `0.98.4`), release name
+   `v<version>`: `gh release create 0.98.4 --target release --title v0.98.4 --notes …`.
    Older tags (≤ 0.30.0) used `v<version>`; tooling accepts both.
 5. Publishing the release triggers the **Desktop** workflow, which builds macOS/Windows/Linux and attaches 11 files
    (`.dmg`/`.zip` ×2 mac, `.exe` ×3 win, `.AppImage`/`.deb` ×2 linux each) to the release. Verify:
@@ -1109,12 +1112,12 @@ works with kernel >=0.54.0` (`pairs with catalyst <ver>` names the paired kernel
    `task release:vsix:publish PUBLISH_DIR=<cantica-tech/cantica-tech checkout>` — builds from the tag in a temp
    worktree, writes `catalyst/vsix/v<version>/{catalyst-host-vscode-v<version>.vsix, manifest.json}` and the
    `catalyst/vsix/README.md` table, commits and **pushes** the distribution repo's `main`. Every release, not later
-   (the distribution repository holds `.vsix` v0.32.0 to v0.98.3).
+   (the distribution repository holds `.vsix` v0.32.0 to v0.98.4).
 7. **Marketplace only on explicit owner request**: `task publish:vscode-extension` (or
    `publish:vscode-extension:release` from a checkout of the exact tag, which also does step 6). `vsce` signs in with
    Microsoft Entra ID (`--azure-credential`) as the publishing app, a member of the `CanticaTech` publisher; never
    a Personal Access Token, which the Marketplace no longer takes. Never part of the routine cycle. The listing,
-   stuck at 0.66.0 on 2026-11-01, carries **0.98.3** (published 2026-12-31, checked on the Marketplace's gallery API; 0.87.0 and 0.96.0 were
+   stuck at 0.66.0 on 2026-11-01, carries **0.98.4** (published 2027-01-01, checked on the Marketplace's gallery API; 0.87.0 and 0.96.0 were
    never published there). `vsce` is at version 4 since 0.98.2, and publishes with it.
 
 Verify the distribution copy: `cat <cantica-tech>/catalyst/vsix/v<version>/manifest.json` (`id`, `version`,
@@ -1150,7 +1153,7 @@ sequenceDiagram
 | --------------- | ------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `ci.yml` (CI)   | every `pull_request`; push to `development`, `main`, `release` (since 0.70.0) | **lint-typecheck-test** (ubuntu, Node 24): `npm ci`, `npm run lint`, `npm run format:check`, `npm run typecheck`, `npm test`. **catalyst-trace** (ubuntu, Python 3.13): clones the project's private criterion repository (branch from `catalyst.toml`) with secret `CRITERION_DEPLOY_KEY` into `$RUNNER_TEMP/catalyst/projects/<name>/criterion`, then `python3 <criterion>/bin/catalyst.pyz trace <range>` (PR base..head, push before..sha, or sha~1..sha): every commit must cite an artifact/rule ID or be `chore:`. |
 | `standards.yml` | every `pull_request`; push to `development`, `main`, `release` (since 0.70.0) | Reuses `cantica-tech/standards/.github/workflows/lint.yml@v0.1.3` (`ref: v0.1.3`, `typecheck: false`): standards drift check + linters.                                                                                                                                                                                                     |
-| `security.yml` (Security) | every `pull_request`; push to `development`; daily at 05:17 UTC, from `main` (since 2026-12-31; in `main` with the release after 0.98.3) | **catalyst-security** (ubuntu, Python 3.13): clones the criterion as `catalyst-trace` does, installs the tools it names, then `catalyst security gate <base>..<head>`, or `catalyst security watch` every day. The gate only warns while `REPORT_ONLY` is `"true"`; the log shows counts only ([40 §12.6](40-modules.md#126-the-gate-on-github-step-by-step)). |
+| `security.yml` (Security) | every `pull_request`; push to `development`; daily at 05:17 UTC, from `main` (in `main` since 2026-12-31, released with 0.98.4) | **catalyst-security** (ubuntu, Python 3.13): clones the criterion as `catalyst-trace` does, installs the tools it names, then `catalyst security gate <base>..<head>`, or `catalyst security watch` every day. The gate only warns while `REPORT_ONLY` is `"true"`; the log shows counts only ([40 §12.6](40-modules.md#126-the-gate-on-github-step-by-step)). |
 | `retry-stalled.yml` | `workflow_run` of Desktop, completed (since 0.75.0) | Reruns a Desktop run's failed jobs **once** when its first attempt ended with a macOS job that never got a runner (GitHub cancels it after 15 minutes of waiting, with no log); a real failure, or a job on another OS, is never retried (`scripts/retry-stalled.mjs` decides and says why). Runs from the default branch with the default token; never checks out the triggering run's code. |
 | `desktop.yml`   | `release: published`; `workflow_dispatch`  | Matrix macOS/Windows/Ubuntu (`timeout-minutes: 10` per job), environment `release`, Node 24, no npm cache: `npm ci`, `npx tsc --build`, `npm run build -w catalyst-studio`, `npm run bundle -w catalyst-host-electron`; downloads `catalyst.pyz` for `catalyst-version.txt` from `raw.githubusercontent.com/cantica-tech/cantica-tech/main/catalyst/kernel/v<ver>/catalyst.pyz` (checks the `#!` shebang); signing setup; `npx electron-builder --publish never`; Windows Azure Artifact Signing when `vars.AZURE_CLIENT_ID` is set; uploads to the release (`gh release upload --clobber`) or, for manual runs, as run artifacts `catalyst-studio-<os>`. |
 
@@ -1302,7 +1305,7 @@ Sources: `cantica-tech/catalyst-ui:docs/roadmap.md` (phase R6 of catalyst's road
 in `cantica-tech/catalyst:docs/roadmap.md`), `docs/decisions.md`, `docs/design/09, 23, 24, 25, 26,
 ui-potential-roadmap/`.
 
-**Done (as of 0.98.3):** R6.A foundations (host split, `HostPort`, `catalyst-app-model`, the Studio SPA, generated
+**Done (as of 0.98.4):** R6.A foundations (host split, `HostPort`, `catalyst-app-model`, the Studio SPA, generated
 `spec/` types R6.50); R6.B first views (trace, inbox, dashboard, drift, generated entity pages, palette and agent
 console); R6.C richer views (map, journal timeline, board, roadmap, rules, history/diffs, approvals, team, search);
 gap phases G1–G4 from design `24` (writes through the host W1, inbox settling, board moves, rollback, batch moves,
@@ -1327,7 +1330,8 @@ REQ-000142), the upgrade confirmed in the modal (REQ-000143); 0.95.0 rotation se
 0.96.0 Copilot through Copilot Chat (REQ-000145); 0.97.0 single-user projects without a login (BUG-000088), the count of
 what needs you (REQ-000146); 0.97.0–0.98.0 `catalyst.toml` in sections, then only so (REQ-000147); 0.98.1 paired with
 kernel 0.142.0, and 0.98.2 with 0.143.0 (Electron 45.8.3, build tools with known vulnerabilities replaced, BUG-000109); 0.98.3 no server left
-running when the desktop app quits (BUG-000110).
+running when the desktop app quits (BUG-000110); 0.98.4 a scan target in use no longer offered as ready to close
+(BUG-000112), long project paths whole in the desktop app (BUG-000111).
 
 **Open / next:**
 
@@ -1362,7 +1366,7 @@ running when the desktop app quits (BUG-000110).
    v0.1.1; design `27`'s status line; the extension's Marketplace README, which stopped at 0.73.0's features; the
    logs' folder in the text of `catalyst.rotation.logs.period`~~ (done 2026-12-30; the Marketplace shows the new README
    and text since 0.98.2).
-8. ~~**The VS Code Marketplace** stopped at 0.66.0.~~ Done: the listing carries 0.98.3 (2026-12-31), published by
+8. ~~**The VS Code Marketplace** stopped at 0.66.0.~~ Done: the listing carries 0.98.4 (2027-01-01), published by
    signing in with an Entra app; a publish stays the owner's call.
 
 ---
@@ -1374,7 +1378,7 @@ running when the desktop app quits (BUG-000110).
 - ~~`development` HEAD (`1ec35eb`) is pushed and **CI fails** on the `spec/KERNEL` = `catalyst-version.txt` test.~~
   Fixed 2026-10-31; a release now pairs `catalyst-version.txt`, `spec/KERNEL` and `VERIFIED_KERNEL_VERSION` (0.143.0
   since 0.98.2).
-- Release tags are bare versions (`0.98.3`) with release names `v0.98.3`; tags up to 0.30.0 were `v`-prefixed. A
+- Release tags are bare versions (`0.98.4`) with release names `v0.98.4`; tags up to 0.30.0 were `v`-prefixed. A
   local clone may hold only old tags → `git fetch --tags` before `release:vsix:publish`.
 - ~~`.nvmrc` says 20; CI/Desktop use 24.~~ Node 24 everywhere since 0.70.0.
 - The package named `catalyst-ui` is the VS Code detail-webview package, not the Studio; the repo is also called
@@ -1399,10 +1403,13 @@ running when the desktop app quits (BUG-000110).
 - The Electron main window is a separate, simpler UI (project list, counts, graph) than the Studio window.
 - ~~Quitting the desktop app left one `catalyst serve --local` running per tracked project.~~ Fixed in 0.98.3
   (BUG-000110). With 0.98.2 or earlier, end by hand those whose parent is process 1.
+- ~~The sidebar listed an active scan target as not started, and offered to close it once its findings were closed.~~
+  Fixed in 0.98.4 (BUG-000112). With an earlier version, do not take that offer: closing a scan target retires it.
+- ~~The desktop app cut off long project paths.~~ Fixed in 0.98.4 (BUG-000111).
 
 **Not verified in this review**
 
-- Running the VS Code extension or desktop app interactively (the 0.70.0–0.98.3 features included: Search Items,
+- Running the VS Code extension or desktop app interactively (the 0.70.0–0.98.4 features included: Search Items,
   Close/Reopen Bug, the log-in button, "Run catalyst open", the Instances webview and its context menu, Catalyst
   Actions…, View Markdown, Move to…, Publish my changes and Start catalyst-users were read from the code, the commits
   and the manifests, not exercised); the extension-development-host and unpackaged
@@ -1415,7 +1422,7 @@ running when the desktop app quits (BUG-000110).
   it works in practice in the fleet, per the release log).
 - How `standards:lint`'s external tools (actionlint, zizmor, yamllint, markdownlint) are installed — see the
   standards chapter.
-- The Marketplace listing was checked on 2026-12-31 through the gallery's public query API (0.98.3), after
+- The Marketplace listing was checked on 2027-01-01 through the gallery's public query API (0.98.4), after
   `task publish:vscode-extension` was run from the release tag; `publish:vscode-extension:release` was not.
 - The only test run in this review was `vitest run src/test/spec.test.ts` in `catalyst-core` (3 passed, 1 failed as
   described) and `node scripts/spec.mjs check` (passes); no full build or packaging was run.
