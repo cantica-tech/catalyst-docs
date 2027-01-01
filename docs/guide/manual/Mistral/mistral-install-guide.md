@@ -11,11 +11,11 @@ and removal.
 Other agents: [Claude Code](../Claude/claude-install-guide.md), [GitHub Copilot CLI](../Copilot/copilot-install-guide.md),
 [VS Code (Copilot Chat)](../vscode/vscode-install-guide.md).
 
-Written against kernel **0.133.0** (`cantica-tech/catalyst`: `scripts/catalyst/agents.py`, `agents/vibe.md`,
+Written against kernel **0.144.1** (`cantica-tech/catalyst`: `scripts/catalyst/agents.py`, `agents/vibe.md`,
 `framework/kernel/CLI.md`) and the Mistral Vibe documentation as of 2026-11-28 (`docs.mistral.ai/vibe/code/cli/…`:
 configuration, configuration reference, MCP servers, hooks, work with the CLI). `catalyst agent install vibe`, its
-uninstall and `catalyst hook start --format vibe` were re-run on 0.133.0 in the sandbox of
-[20 — Deploying the kernel](../20-deploy-kernel.md), without a live Vibe.
+uninstall were re-run on 0.144.1 in an empty home folder on macOS, and the hook tests of §9 in a governed project,
+without a live Vibe. What the guide says of Vibe itself was not checked again since that date.
 
 !!! note "Support level: `catalyst agent install vibe` (kernel 0.128.0 and later)"
     Since kernel 0.128.0, `catalyst agent install vibe` writes the MCP server table and both hooks for you (§7.1), in
@@ -51,7 +51,7 @@ uninstall and `catalyst hook start --format vibe` were re-run on 0.133.0 in the 
 | The project's commands | The server's `command` tool, **`catalyst_command`** | Vibe's documentation covers MCP tools, not MCP prompts: ask for a command by name and Vibe calls `catalyst_command`, which returns the procedure |
 | The laws and the project's state | A **`session_start` hook**: `catalyst hook start --format vibe` | Injected as `additional_context` with the next message |
 | A session baseline | The same hook | What `catalyst check` already fails on, so only new failures block (ADR-002) |
-| No turn ends with a broken deployment | A **`post_agent` hook**: `catalyst hook stop --format gemini` | On new failures it answers `{"decision":"deny","reason":…}`; Vibe feeds the reason back as a new message and the model keeps working |
+| No turn ends with a broken deployment, with one gap when other sessions are at work (§11) | A **`post_agent` hook**: `catalyst hook stop --format gemini` | On new failures it answers `{"decision":"deny","reason":…}`; Vibe feeds the reason back as a new message and the model keeps working |
 | Headless runs | `catalyst task` through `vibe -p` | `catalyst agent run` has no Vibe adapter (§12) |
 | Sub-agents | Vibe's own | Vibe sub-agents inherit the parent's hooks |
 
@@ -100,7 +100,17 @@ flowchart LR
 Every signed write — `catalyst init` included — needs a verified identity: a person logged in with
 `catalyst identity login`, or this machine's system account. The MCP server does not start the provider.
 
-For the local development provider, from a checkout of `cantica-tech/catalyst-users`:
+For the local development provider, you need a checkout of `cantica-tech/catalyst-users`. Once the launcher of Step 2
+exists, one command starts it and waits until it answers:
+
+```sh
+catalyst identity start --dir <catalyst-users checkout>   # later starts reuse the last checkout
+```
+
+It runs `docker compose up -d` there and waits up to 90 seconds for the realm (`--wait` changes that). Since 0.144.0 it
+also opens Docker Desktop when Docker is not running. `catalyst identity stop` stops the provider.
+
+Before the launcher exists, or to do it by hand, from the root of the checkout:
 
 ```sh
 uv sync --all-extras           # once per checkout
@@ -110,13 +120,11 @@ docker compose ps
 uv run catalyst-users whoami --system
 ```
 
-Since kernel 0.127.0, `catalyst identity start --dir <catalyst-users checkout>` runs the `docker compose up -d`
-for you and waits for the realm, once the launcher of Step 2 exists (later starts reuse the last checkout). A criterion only you will use can skip the
-provider altogether: `catalyst init --mode jōshi` (0.126.0) makes your local account its one person
-([20 §2](../20-deploy-kernel.md)).
+A criterion only you will use can skip the provider altogether: `catalyst init --mode jōshi` (0.126.0) makes your local
+account its one person ([20 §2](../20-deploy-kernel.md)).
 
 First-time bootstrap: [00 §3, step 2](../00-overview-and-runbook.md) and [50](../50-identity-users-mcp.md). With a
-hosted provider, skip Compose and confirm its issuer answers.
+hosted provider, start nothing locally and confirm its issuer answers.
 
 ## 5. Step 2 — Install the catalyst CLI and its launcher
 
@@ -155,7 +163,7 @@ catalyst agent install vibe
 catalyst agent status
 ```
 
-Observed on 0.133.0:
+Observed on 0.144.1:
 
 ```text
 <HOME>/.vibe/config.toml: set [[mcp_servers]]
@@ -167,7 +175,7 @@ and, from `agent status`, `vibe  installed  config.toml [[mcp_servers]] yes, hoo
 
 ### 7.1 What it writes, exactly
 
-Appended to `~/.vibe/config.toml` (observed on 0.133.0; the launcher's path is absolute):
+Appended to `~/.vibe/config.toml` (observed on 0.144.1; the launcher's path is absolute):
 
 ```toml
 [[mcp_servers]]
@@ -372,10 +380,10 @@ echo '{"cwd":"/tmp","session_id":"manual-test"}' | catalyst hook start --format 
 (With the manual wiring of §7.4, test `~/.vibe/catalyst-session-start.sh` in place of `catalyst hook start --format
 vibe`.)
 
-Expected (1 and 3 observed on 0.133.0):
+Expected (observed on 0.144.1, but for the failure in 2):
 
 1. A JSON object `{"hook_specific_output": {"additional_context": "catalyst: <name> — criterion … (home) …"}}` holding
-   the project's state and the laws (about 4 KB).
+   the project's state and the laws (about 5 KB).
 2. No output and `exit 0` on a healthy deployment; `{"decision": "deny", "reason": "catalyst checks failed — …"}` when
    this session introduced a failure.
 3. No output and `exit 0`: outside a project nothing happens.
@@ -423,6 +431,13 @@ sequenceDiagram
 ```
 
 - **Only new failures block** (ADR-002); older ones are reported on standard error and counted.
+- **In a project the session did not start in** there is no baseline, so older failures block there too, but since
+  0.144.1 not the files another session wrote.
+- **Vibe's own files can slip through when another session is at work.** Only Claude Code and Copilot have the hook that
+  records which session wrote a file (`catalyst hook edit`), so what Vibe writes is in no record. While Vibe is alone in
+  the project, a new unjournaled file blocks its turn as it should. When another session was at work there, from an hour
+  before Vibe's started, the file is only reported as nobody's (since 0.144.0). If you run Vibe beside another agent, ask
+  it to run `catalyst check` and journal its own files before it finishes.
 - **No endless loop**: Vibe does not send catalyst's `stop_hook_active` flag, but caps `post_agent` and `post_llm`
   retries at three per turn. After the third, the turn ends with the failures still reported.
 - **Fails closed**: a crash inside the check answers `deny` with the reason.
@@ -455,7 +470,7 @@ limit, or the model declined).
 
 ### 12.2 `catalyst agent run`
 
-Not available for Vibe in 0.133.0: the run adapters are `claude-code`, `copilot` and `gemini` only
+Not available for Vibe in 0.144.1: the run adapters are `claude-code`, `copilot` and `gemini` only
 (`scripts/catalyst/run.py`), so `catalyst agent run` with `vibe` recorded exits `1` (*no run adapter for agent 'vibe'
 yet*), and no run log, token count or cost is recorded. Use `catalyst task`, or Vibe's own
 `--output json|streaming` and `--output-dir` for a transcript.
@@ -477,7 +492,7 @@ catalyst agent uninstall vibe
 catalyst agent status
 ```
 
-Observed on 0.133.0:
+Observed on 0.144.1:
 
 ```text
 <HOME>/.vibe/config.toml: removed [[mcp_servers]]
@@ -504,18 +519,20 @@ Projects and criteria are untouched.
 | `catalyst_catalyst` times out on `check` | Large criterion | Raise `tool_timeout_sec` |
 | Laws never appear in the session | Session-start hook not running | `catalyst agent status`; run the §9 test; check the hook `name` is unique; with `VIBE_HOME` set, check where Vibe reads `hooks.toml` (§6) |
 | Hook warning about invalid output | §7.4's wrapper printed non-JSON (for example `python3` missing) | Run the §9 test; make sure `python3` is on the hook shell's `PATH`, or use `catalyst agent install vibe` |
-| Every turn is retried for old failures | No baseline for the session id | Check the session-start hook ran; the deny reason says *no baseline for this session* |
+| Every turn is retried for old failures | No baseline: the session started in another project, or the session-start hook did not run | Start `vibe` in the project itself; check the hook with the §9 test; the deny reason names the cause |
+| The stop hook reports a file "no session is recorded as writing" and lets the turn end | Another session was at work here, and Vibe's files are in no record (§11) | Journal it if Vibe wrote it |
 | The turn ends with failures still there | Vibe's three-retry cap reached | Ask Vibe to run `catalyst check` and fix the rest, or fix it yourself |
 | Headless `catalyst task` does nothing useful | Tools denied in programmatic mode | Allow the catalyst tools (§7.2), or choose an `AGENT_CMD` |
 | `catalyst agent run --agent vibe` exits `1` | No adapter | Use `catalyst task` |
-| `no verified identity` | Provider down or login expired | §4; `catalyst identity login` |
+| `no verified identity` | Provider down or still starting, or login expired | `catalyst identity start` (§4); `catalyst identity login` |
 | A command exits `3` | Assent gate (`catalyst init` too, since 0.132.0) | Read the plan; `--yes` only after your yes |
 
 ## 16. What is still missing
 
 Kernel 0.128.0 (REQ-000133) added `catalyst agent install vibe` (the `[[mcp_servers]]` and `[[hooks]]` tables, with
-backups, catalyst-only removal and a `vibe` row in `agent status`) and `hook start --format vibe`. As of 0.133.0, one
-piece is still to come, for whoever adds it to `cantica-tech/catalyst` (`scripts/catalyst/run.py`):
+backups, catalyst-only removal and a `vibe` row in `agent status`) and `hook start --format vibe`. As of 0.144.1, two
+pieces are still to come, for whoever adds them to `cantica-tech/catalyst`:
 
-- **An `agent run` adapter** reading `vibe -p … --output streaming` (one JSON object per message), mapping its tool
-  calls, denials and usage to catalyst's run events.
+- **An edit hook**, so that what Vibe writes is recorded as its session's (`scripts/catalyst/agents.py`, §11).
+- **An `agent run` adapter** (`scripts/catalyst/run.py`) reading `vibe -p … --output streaming` (one JSON object per
+  message), mapping its tool calls, denials and usage to catalyst's run events.
