@@ -7,11 +7,11 @@ This guide takes a machine from nothing to a Claude Code session working inside 
 covers every file catalyst writes, how to check each step, how the hooks behave, how to run catalyst commands
 headless, and how to remove it all again.
 
-It is written against kernel **0.140.0** (with module `software-engineering` 5.2.0). Claude Code is the one agent the
+It is written against kernel **0.144.1** (with module `software-engineering` 5.3.0). Claude Code is the one agent the
 owner tests end to end: everything below was read from `cantica-tech/catalyst` (`scripts/catalyst/agents.py`,
-`scripts/catalyst/mcp.py`, `scripts/catalyst/check.py`, `framework/kernel/CLI.md`, `CLAUDE.md`). The install, the
-wiring, the hook tests of §9 and the uninstall were re-run on 0.140.0 in the sandbox of
-[20 — Deploying the kernel](../20-deploy-kernel.md); a live Claude Code session was not.
+`scripts/catalyst/mcp.py`, `scripts/catalyst/check.py`, `framework/kernel/CLI.md`, `CLAUDE.md`). On 0.144.1, the wiring
+and its uninstall were re-run in an empty home folder on macOS, with a stand-in for the `claude` command, and the hook
+tests of §9 in a governed project. The steps that install the CLI and a project were last run on 0.140.0.
 
 The other agents have their own guides: [GitHub Copilot CLI](../Copilot/copilot-install-guide.md),
 [VS Code (Copilot Chat)](../vscode/vscode-install-guide.md) and [Mistral Vibe](../Mistral/mistral-install-guide.md).
@@ -100,7 +100,17 @@ Every signed write — `catalyst init` included — needs a **verified identity*
 `catalyst identity login`, or this machine's system account. There is no offline signing. Start the provider before
 anything else.
 
-For the local development provider, from a checkout of `cantica-tech/catalyst-users`:
+For the local development provider, you need a checkout of `cantica-tech/catalyst-users`. Once the launcher of Step 2
+exists, one command starts it and waits until it answers:
+
+```sh
+catalyst identity start --dir <catalyst-users checkout>   # later starts reuse the last checkout
+```
+
+It runs `docker compose up -d` there and waits up to 90 seconds for the realm (`--wait` changes that). Since 0.144.0 it
+also opens Docker Desktop when Docker is not running. `catalyst identity stop` stops the provider.
+
+Before the launcher exists, or to do it by hand, from the root of the checkout:
 
 ```sh
 uv sync --all-extras           # once per checkout
@@ -109,10 +119,8 @@ until curl -sf http://localhost:8080/realms/catalyst/.well-known/openid-configur
 docker compose ps
 ```
 
-Since kernel 0.127.0, `catalyst identity start --dir <catalyst-users checkout>` runs the `docker compose up -d`
-for you and waits for the realm, once the launcher of Step 2 exists (later starts reuse the last checkout). A criterion only you will use can skip the
-provider altogether: `catalyst init --mode jōshi` (0.126.0) makes your local account its one person
-([20 §2](../20-deploy-kernel.md)).
+A criterion only you will use can skip the provider altogether: `catalyst init --mode jōshi` (0.126.0) makes your local
+account its one person ([20 §2](../20-deploy-kernel.md)).
 
 A first-time machine also needs the realm's first administrator, `catalyst-users setup`, a login and the role
 provisioning: follow [00 §3, step 2](../00-overview-and-runbook.md) and
@@ -127,7 +135,7 @@ uv run catalyst-users whoami --system   # names the machine's system account
 
 Use one host spelling everywhere (`localhost`); tokens are issued for the host you logged in to.
 
-If your deployment uses a hosted provider, skip Compose and just confirm its issuer URL answers.
+If your deployment uses a hosted provider, start nothing locally and just confirm its issuer URL answers.
 
 ## 5. Step 2 — Install the catalyst CLI and its launcher
 
@@ -152,7 +160,7 @@ Check it:
 
 ```sh
 which catalyst            # ~/.catalyst/bin/catalyst
-catalyst --version        # e.g. 0.140.0+g125fdede55df
+catalyst --version        # e.g. 0.144.1+g5e0b511605cb
 catalyst runtime status   # runtimes, launcher_installed True
 ```
 
@@ -180,7 +188,7 @@ catalyst agent install claude-code
 catalyst agent status
 ```
 
-Expected output (observed on 0.144.0; the second line on 0.140.0):
+Expected output (observed on 0.144.1):
 
 ```text
 <HOME>/.claude/settings.json: set hooks.Stop, hooks.SessionStart, hooks.PostToolUse, hooks.PostToolUseFailure
@@ -275,7 +283,7 @@ catalyst init \
   same: it shows you the proposal and adds `--yes` only after your yes.
 - For a criterion only you will use, with no catalyst-users, replace `--identity-issuer …` with `--mode jōshi`
   (0.126.0): your local account becomes its one person ([20 §2](../20-deploy-kernel.md)).
-- `--kernel` can be left out: the launcher's runtime carries its kernel. SE 5.2.0 needs kernel 0.139.0 or later.
+- `--kernel` can be left out: the launcher's runtime carries its kernel. SE 5.3.0 needs kernel 0.144.0 or later.
 - `--agent claude-code` is what `catalyst task` uses to choose `claude -p` and the `/catalyst:` prompt prefix.
 - `--module-dir` can be left out when the module is checked out next to the project or to catalyst as
   `catalyst-<module-id>`.
@@ -318,8 +326,8 @@ echo "{\"cwd\":\"$PWD\",\"session_id\":\"manual-test\"}" | catalyst hook start -
 echo "{\"cwd\":\"$PWD\",\"session_id\":\"manual-test\"}" | catalyst hook stop;           echo "exit $?"
 ```
 
-Both should exit `0` on a healthy deployment (observed on 0.140.0); `hook stop` exits `2` only when this "session"
-introduced a failure (observed too, after an unjournaled change to `catalyst.toml`).
+Both should exit `0` on a healthy deployment (observed on 0.144.1); `hook stop` exits `2` only when this "session"
+introduced a failure (observed on 0.140.0, after an unjournaled change to `catalyst.toml`).
 
 Finally, in Claude Code, opened in the project:
 
@@ -370,6 +378,9 @@ Details worth knowing:
 
 - **Blocks on what the session broke, not on what it found** (ADR-002). Failures already in the baseline are reported
   and counted, not blocking.
+- **In a project the session did not start in** there is no baseline, so older failures block there too, but since
+  0.144.1 not the files another session wrote. A file Claude writes from one governed project into another is recorded
+  in the project it belongs to.
 - **No loop**: when Claude Code says a Stop hook already blocked this stop (`stop_hook_active`), the hook reports and
   lets the stop through.
 - **Fails closed**: if the check crashes, the hook exits `2` with the reason, never `1` (which Claude Code would
@@ -413,6 +424,10 @@ The Claude Code adapter reads `claude -p … --output-format stream-json`: every
 Claude's permissions**: a tool your settings do not allow is refused, and the run is reported as not `ok`, naming
 the denied tools. Exit `0` on success, `1` on failure or denial, `2` for a command §4 does not have.
 
+An upgrade (`catalyst agent run sync-framework`) is judged by what it left behind instead (since 0.144.0): the version
+asked for, the sync's journal entry and the four-eyes verification. A refused call that Claude made good another way
+does not fail it; a missing sync or verification does, whatever Claude says.
+
 The run log is yours alone: `~/.catalyst/projects/<name>/runs.jsonl`, never in the criterion or the project.
 
 ## 13. Permissions
@@ -447,7 +462,7 @@ catalyst agent uninstall claude-code   # removes catalyst's hooks and the user-s
 catalyst agent status
 ```
 
-Observed on 0.144.0 (the second line on 0.140.0):
+Observed on 0.144.1:
 
 ```text
 <HOME>/.claude/settings.json: removed hooks.Stop, hooks.SessionStart, hooks.PostToolUse, hooks.PostToolUseFailure
@@ -470,7 +485,7 @@ are untouched; to remove catalyst from a project see [20 §17](../20-deploy-kern
 | Every stop is blocked by old failures | No baseline: the session started in another project, the session-start hook is missing, or there is no session id | Start Claude Code in the project itself; `catalyst agent status` (SessionStart must be present); the message names the cause |
 | Stop hook reports files "no session is recorded as writing" | Another session was at work here, and a command wrote them without naming them, or an agent without the hook did | Journal them only if you wrote them |
 | Stop hook blocks on a real new failure | Working as designed | Fix it, or ask Claude to run `catalyst check` and explain |
-| `no verified identity: not logged in to <issuer>` | Token expired, provider down, no system account | Start Keycloak; `catalyst identity login` |
+| `no verified identity: not logged in to <issuer>` | Token expired, provider down, no system account | `catalyst identity start` (§4); `catalyst identity login` |
 | A command prints a plan and exits `3` | Assent gate (since 0.132.0 `catalyst init` too) | Read it; say yes only if you agree; Claude re-runs with `--yes` |
 | `catalyst agent run`: tool denied | Your Claude settings do not allow it | Allow that tool in `~/.claude/settings.json` (§13), knowingly |
 | Hooks run twice | Plugin and `agent install` both active | Keep one (§7.2) |
