@@ -15,9 +15,9 @@ release, 0.98.4, is on the VS Code Marketplace as
 `CanticaTech.catalyst-host-vscode` (`code --install-extension CanticaTech.catalyst-host-vscode`), and as a `.vsix` in
 `cantica-tech/cantica-tech:catalyst/vsix/v0.98.4/catalyst-host-vscode-v0.98.4.vsix`.
 
-Written against kernel **0.144.0**, from `cantica-tech/catalyst` (`scripts/catalyst/agents.py`,
+Written against kernel **0.144.1**, from `cantica-tech/catalyst` (`scripts/catalyst/agents.py`,
 `scripts/catalyst/mcp.py`, `scripts/catalyst/check.py`, `framework/kernel/CLI.md`, `COPILOT.md`).
-`catalyst agent install vscode` and `copilot` were re-run on 0.144.0 in an empty home folder on macOS, without a live
+`catalyst agent install vscode` and `copilot` were re-run on 0.144.1 in an empty home folder on macOS, without a live
 VS Code.
 
 !!! warning "Support level"
@@ -170,7 +170,7 @@ catalyst agent install copilot   # the hooks (and Copilot CLI's server and skill
 catalyst agent status
 ```
 
-Expected output of the first (observed on 0.144.0, macOS):
+Expected output of the first (observed on 0.144.1, macOS):
 
 ```text
 /Users/you/Library/Application Support/Code/User/mcp.json: set servers.catalyst
@@ -349,6 +349,8 @@ which `catalyst agent install copilot` writes. With them:
   Code: if its agent sends other tool names or arguments, its files stay in no record.
 - **agentStop** → `catalyst hook stop --format json`: on failures the session introduced, prints
   `{"decision":"block","reason":…}` and Copilot keeps working; older failures are reported, not blocking (ADR-002).
+  In a project the session did not start in, such as another folder of a multi-root workspace, there is no baseline:
+  older failures block there too, but since 0.144.1 not the files another session wrote.
 
 Agent hooks are recent in VS Code and may sit behind a preview setting or an organisation policy in your version. If
 they do not run, catalyst still works: ask Copilot to run `catalyst check` at the end of every artifact-changing
@@ -397,7 +399,7 @@ Reload the window afterwards. Backups (`*.before-catalyst`) stay. Projects and c
 | No `/mcp.catalyst.*` prompts | The server found no project: open the folder holding `catalyst.toml`; check `catalyst where` there |
 | Copilot works on the wrong project | Multi-root: §11 |
 | Turns end with a broken deployment | Hooks not installed or not running: §12; `catalyst agent install copilot` |
-| Every stop blocked by old failures | No baseline (no session id or no `sessionStart` hook); the reason says which |
+| Every stop blocked by old failures | No baseline: the session started in another project, no session id, or no `sessionStart` hook; the reason says which. Start the chat in the project's own window |
 | `no verified identity` | Provider down or still starting: `catalyst identity start` (§4). Login expired: `catalyst identity login` |
 | Identity provider unreachable | `catalyst identity start`, then `catalyst identity start --last` for its log entry. Still down: in the catalyst-users checkout, `docker compose ps`, `docker compose logs keycloak`, the discovery URL of §4 |
 | A command is refused for lack of grants | `catalyst identity whoami`; ask a catalyst administrator, never bypass |
