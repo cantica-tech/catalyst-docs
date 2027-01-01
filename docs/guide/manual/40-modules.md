@@ -4,7 +4,7 @@ classification: Public
 ---
 
 > Chapter of the catalyst fleet hand-off documentation. State as read on 2026-10-31, refreshed on 2026-11-01,
-> 2026-12-10, 2026-12-30 and 2026-12-31: kernel 0.143.0 (`cantica-tech/catalyst`), software-engineering module 5.2.1
+> 2026-12-10, 2026-12-30, 2026-12-31 and 2027-01-01: kernel 0.144.0 (`cantica-tech/catalyst`), software-engineering module 5.2.1
 > (`cantica-tech/catalyst-software-engineering`), knowledge-base module 0.11.0
 > (`cantica-tech/catalyst-knowledge-base`), distribution repository `cantica-tech/cantica-tech`.
 > Sources are cited as `cantica-tech/<repo>:<path>`. Everything here was read from the public repositories; the few things that could not be verified are listed in §11.
@@ -95,8 +95,8 @@ Two production modules exist, listed in `cantica-tech/catalyst:framework/modules
 | `software-engineering` | `cantica-tech/catalyst-software-engineering` | `main` | 5.2.1 (2026-12-29) | `>=0.139.0` |
 | `knowledge-base` | `cantica-tech/catalyst-knowledge-base` | `development` (since 2026-11-01; the catalogue lists `main`) | 0.11.0 (2026-12-16) | `>=0.130.0` |
 
-A third, `security` (`cantica-tech/catalyst-security`, 0.1.0 released on 2026-12-31, kernel `>=0.143.0`), is in the
-distribution; the catalogue lists it from the kernel release after 0.143.0: §12.
+A third, `security` (`cantica-tech/catalyst-security`, 0.1.1 released on 2026-12-31, kernel `>=0.143.0`), is in the
+distribution; the catalogue lists it since kernel 0.144.0: §12.
 
 `cantica-tech/catalyst:framework/modules/sample-process/` is an in-repo sample (format 3, grounding type `policy`,
 types `POLICY` and `TASK`, namespace `SP`) used by CI to prove the kernel knows no module; it is not catalogued and is
@@ -211,7 +211,9 @@ Under `entities:`, keyed by ID prefix, each type declares (`MODULE-SPECIFICATION
   differs from the template's text), `holds: <condition>` (`<Field> is|is not|in|not in|at least|at most <value>`,
   `<Field> is set|is empty`; enum order for `at least/at most`, else numbers or dates), and since kernel **0.133.0**
   `subsections_have: <section> / <label>` (every `###` subsection of `## <section>` has a `- **<label>**:` item
-  holding a link or a code span; a section with no subsection passes). Any guard may end with `since <YYYY-MM-DD>`
+  holding a link or a code span; a section with no subsection passes), and since kernel **0.144.0**
+  `children_status: <field> / <status>[, <status>]` (every artifact the field cites has one of these statuses, where
+  `children_closed` takes any closed one). Any guard may end with `since <YYYY-MM-DD>`
   (kernel 0.133.0): `catalyst check` then skips it for an artifact that entered the state before that date or at no
   journaled time, so a guard a module adds does not flag work closed before it existed. `catalyst status set`
   refuses to enter a guarded state while a guard fails (`--force` overrides, journaled); `catalyst check` warns about
@@ -1793,20 +1795,22 @@ Consumers: `catalyst module install <zip>`; `catalyst sync apply --module <zip>`
 
 The module each public fleet repository names in its `catalyst.toml` (its first module; a deployment's full module list
 and installed versions are kept in its criterion's `modules/modules.json`), as read on 2026-12-31. Every criterion governed by SE runs 5.2.1;
-catalyst-docs' runs KBM 0.11.0, which catalyst-users' has as its second module:
+catalyst-docs' runs KBM 0.11.0, which catalyst-users' has as its second module. All but the kernel's also have
+security 0.1.1:
 
 | Repository | `module` | `kernel` |
 |---|---|---|
-| `cantica-tech/catalyst` | software-engineering | 0.143.0 |
-| `cantica-tech/catalyst-ui` | software-engineering (and security 0.1.0, not released yet) | 0.143.0 |
-| `cantica-tech/catalyst-users` | software-engineering (and knowledge-base) | 0.143.0 |
-| `cantica-tech/catalyst-mcp` | software-engineering | 0.143.0 |
-| `cantica-tech/catalyst-kb-engine` | software-engineering | 0.143.0 |
-| `cantica-tech/catalyst-kb-container` | software-engineering | 0.143.0 |
-| `cantica-tech/catalyst-knowledge-base` (the KBM repo itself) | software-engineering | 0.143.0 |
-| `cantica-tech/catalyst-software-engineering` (the SE repo itself, since 2026-12-13) | software-engineering | 0.143.0 |
-| `cantica-tech/catalyst-user-management` (not published) | software-engineering | 0.143.0 |
-| `cantica-tech/catalyst-docs` | knowledge-base (alone) | 0.143.0 |
+| `cantica-tech/catalyst` | software-engineering | 0.144.0 |
+| `cantica-tech/catalyst-ui` | software-engineering (and security) | 0.144.0 |
+| `cantica-tech/catalyst-users` | software-engineering (and knowledge-base, security) | 0.144.0 |
+| `cantica-tech/catalyst-mcp` | software-engineering (and security) | 0.144.0 |
+| `cantica-tech/catalyst-kb-engine` | software-engineering (and security) | 0.144.0 |
+| `cantica-tech/catalyst-kb-container` | software-engineering (and security) | 0.144.0 |
+| `cantica-tech/catalyst-knowledge-base` (the KBM repo itself) | software-engineering (and security) | 0.144.0 |
+| `cantica-tech/catalyst-software-engineering` (the SE repo itself, since 2026-12-13) | software-engineering (and security) | 0.143.0 |
+| `cantica-tech/catalyst-security` (the SEC repo itself, since 2026-12-30) | software-engineering (and security) | 0.144.0 |
+| `cantica-tech/catalyst-user-management` (not published) | software-engineering (and security) | 0.144.0 |
+| `cantica-tech/catalyst-docs` | knowledge-base (and security) | 0.144.0 |
 
 ## 9. Oddities and gotchas
 
@@ -1921,14 +1925,14 @@ From `cantica-tech/catalyst:docs/roadmap.md` and the modules' own documents:
 produces, and keeping what they find as records people decide on. It contains no scanner. It works alone in a criterion
 or beside any other module.
 
-**Status (2026-12-31): 0.1.0, released.** Its zip is in the distribution repository; `framework/modules/catalog.md`
-lists it from the kernel release after 0.143.0. It needs kernel 0.143.0, the first that runs a module's command group.
+**Status (2026-12-31): 0.1.1, released.** Its zip is in the distribution repository; `framework/modules/catalog.md`
+lists it since kernel 0.144.0. It needs kernel 0.143.0, the first that runs a module's command group.
 Its design is `cantica-tech/catalyst:docs/design/36-security-module.md`.
 
 ### 12.2 Installing it
 
 ```sh
-catalyst module install <cantica-tech checkout>/catalyst/modules/security/v0.1.0/security-v0.1.0.zip
+catalyst module install <cantica-tech checkout>/catalyst/modules/security/v0.1.1/security-v0.1.1.zip
 catalyst module trust security          # shows the program and its SHA-256; then with --yes, once per machine and version
 catalyst security setup                 # shows every download; then with --yes
 catalyst security scan                  # the first scan: records nothing
@@ -2099,7 +2103,7 @@ The module declares one role, **Security Officer**, which grants its six slash c
 - Tools run without network access on macOS, and on Linux where the system allows it. Elsewhere they are only told to
   stay offline, and the scan says so.
 - A program copied into an image without a package manager is not matched to its vulnerabilities.
-- In 0.1.0, a `triage` stopped halfway cannot simply be repeated: `catalyst edit` answers `nothing to edit` for the
+- In 0.1.0 only, a `triage` stopped halfway cannot simply be repeated (fixed in 0.1.1): `catalyst edit` answers `nothing to edit` for the
   finding it was on. Finish that one with `catalyst status set <FIND-id> "False positive" --command /security-triage
   --intent "…"` (or `Accepted`), then triage those still open.
 - Installing refuses when a composed document of the criterion has local edits in the way. It names the document;

@@ -12,7 +12,7 @@ This is the step-by-step procedure for an engineer on a fresh machine. It covers
 
 Read `10-architecture-kernel.md` first for the concepts. Sources are cited as `cantica-tech/<repo>:<path>`. **Observed** means the step was run during this documentation in a throwaway sandbox: on 2026-12-27, kernel **0.140.0** and module `software-engineering` **5.2.0**, both from the distribution repository, `HOME` pointed at a sandbox, and a single-user (jōshi) criterion standing in for catalyst-users, since no Keycloak ran in the sandbox. Every observed output below comes from that run unless it is marked with an older version. The Keycloak steps of §2, the clone of §11 and every real push were not run. Changes since kernel 0.119.2, the version of the first sandbox run, come from `cantica-tech/catalyst:CHANGELOG.md` and `framework/kernel/CLI.md`.
 
-Current releases (2027-01-01): kernel 0.143.0, `software-engineering` 5.2.1, `knowledge-base` 0.11.0, catalyst UI 0.98.4 (Catalyst Studio for VS Code and the desktop app, [70](70-catalyst-ui.md)).
+Current releases (2027-01-01): kernel 0.144.0, `software-engineering` 5.2.1, `knowledge-base` 0.11.0, catalyst UI 0.98.4 (Catalyst Studio for VS Code and the desktop app, [70](70-catalyst-ui.md)).
 
 Conventions:
 
@@ -304,13 +304,13 @@ You have two options.
 
 ```sh
 git clone git@github.com:cantica-tech/cantica-tech.git            # public; branch main
-ls cantica-tech/catalyst/kernel/            # v0.34.0 … v0.143.0
+ls cantica-tech/catalyst/kernel/            # v0.34.0 … v0.144.0
 ls cantica-tech/catalyst/modules/software-engineering/   # … v5.2.1 (the only place module releases live)
 ls cantica-tech/catalyst/modules/knowledge-base/         # … v0.11.0
 mkdir -p ~/catalyst-dl/kernel ~/catalyst-dl/se
-(cd ~/catalyst-dl/kernel && unzip -q <dist>/catalyst/kernel/v0.143.0/kernel-v0.143.0.zip)
+(cd ~/catalyst-dl/kernel && unzip -q <dist>/catalyst/kernel/v0.144.0/kernel-v0.144.0.zip)
 (cd ~/catalyst-dl/se     && unzip -q <dist>/catalyst/modules/software-engineering/v5.2.1/software-engineering-v5.2.1.zip)
-python3 ~/catalyst-dl/kernel/bin/catalyst.pyz --version     # observed: catalyst 0.143.0+g92e8a5ab4296
+python3 ~/catalyst-dl/kernel/bin/catalyst.pyz --version     # observed: catalyst 0.144.0+g8e1d20ef780b
 ```
 
 Contents:
@@ -1144,7 +1144,9 @@ catalyst check
   - each migration's judgment steps (`catalyst migrate` lists them; for example 0.130.0 "upgrade the modules, provision the roles again (`catalyst role document`), give each person a kernel role", 0.126.0 "hand-made changes and single-user mode", 0.116.0 "choose the landing policy", 0.106.0 "point at catalyst-users, provision roles");
   - since 0.128.0, every `migrate` run also lists a `reference` step that rewrites `.criterion/` paths in the criterion's living documents to `$HOME/.catalyst/projects/<name>/criterion/`, taken by `--apply`;
   - update `DEPLOYMENT.md`;
-  - a four-eyes verification against `INSTANTIATION-GUIDE.md` (two independent sub-agents).
+  - a four-eyes verification against `INSTANTIATION-GUIDE.md` (two independent sub-agents). Since 0.144.0 it is
+    waived for a sync that changes only the CLI and the version and has no migration; `sync plan` and `sync apply`
+    say whether it is needed, and `sync apply` prints the command that records the approval.
 - **Shared criterion order:** sync, `share push --yes`, merge the PR. Teammates then `share pull`, and `catalyst open` refills their `.venv`.
 - **Refusals:**
   - A module needing a kernel newer than the one the shared criterion's CI gate runs: sync the **kernel alone**, publish and merge, pull, then sync the module. This applies to SE 5.2.0, which needs kernel `>=0.139.0`.

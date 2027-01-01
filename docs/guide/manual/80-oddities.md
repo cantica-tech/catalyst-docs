@@ -482,13 +482,13 @@ sequenceDiagram
 
 The 2026-11-01 lags that closed: catalyst-mcp pins catalyst-users 0.11.0 (0.4.2) and catalyst-kb-engine 0.11.1
 (0.16.3). Closed since 2026-12-10:
-every deployment of the fleet is at kernel 0.143.0, catalyst-docs' included, and SE's `.standards/` is current. What lags now:
+every deployment of the fleet but catalyst-software-engineering's (0.143.0) is at kernel 0.144.0, catalyst-docs' included, and SE's `.standards/` is current. What lags now:
 
 | Consumer | Pins | Current |
 |---|---|---|
 | catalyst-mcp → catalyst-users | 0.11.0 | 0.12.0 |
 | catalyst-kb-engine → catalyst-users | 0.11.1 | 0.12.0 |
-| catalyst-kb-container → engine, kernel, KBM | 0.16.3, 0.122.0, 0.7.0 | 0.20.0, 0.143.0, 0.11.0 |
+| catalyst-kb-container → engine, kernel, KBM | 0.16.3, 0.122.0, 0.7.0 | 0.20.0, 0.144.0, 0.11.0 |
 
 The same lag as a graph: each consumer, the version it pins, and the version that exists now.
 
@@ -497,7 +497,7 @@ flowchart LR
     m["catalyst-mcp"] -->|"pin 0.11.0"| cu["catalyst-users 0.12.0"]
     e["catalyst-kb-engine"] -->|"pin 0.11.1"| cu
     c["catalyst-kb-container"] -->|"0.16.3"| eng["catalyst-kb-engine 0.20.0"]
-    c -->|"0.122.0"| k["kernel 0.143.0"]
+    c -->|"0.122.0"| k["kernel 0.144.0"]
     c -->|"0.7.0"| kbm["KBM 0.11.0"]
 ```
 

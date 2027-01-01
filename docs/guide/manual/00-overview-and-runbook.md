@@ -5,11 +5,11 @@ classification: Public
 
 This manual is the technical companion of the guide. The guide explains what catalyst is; this manual is for the
 engineer who installs, operates and releases every part of it from nothing. It describes the fleet as it stands on
-2026-12-31: kernel **0.143.0**, software-engineering module **5.2.1**, knowledge-base module **0.11.0**, catalyst-users
+2027-01-01: kernel **0.144.0**, software-engineering module **5.2.1**, knowledge-base module **0.11.0**, catalyst-users
 **0.12.0**, catalyst-mcp **0.7.0**, catalyst-kb-engine **0.20.0**, catalyst-kb-container **0.16.3**, Catalyst Studio
 (catalyst-ui: VS Code extension and desktop app) **0.98.4**, catalyst-user-management **0.1.0** (new).
 
-What changed since the 2026-12-10 edition, in one place (kernel 0.134.0 to 0.143.0,
+What changed since the 2026-12-10 edition, in one place (kernel 0.134.0 to 0.144.0,
 `cantica-tech/catalyst:CHANGELOG.md`):
 
 - **Merges are decided part by part** (0.139.0 to 0.142.0): the **merge table** says, for every part of an entity,
@@ -25,10 +25,13 @@ What changed since the 2026-12-10 edition, in one place (kernel 0.134.0 to 0.143
   field that does not exist instead of finding nothing, and finds the items kept as table rows.
 - **A module can add a command group** (0.143.0): `catalyst <group> …` runs a program the module ships, once somebody
   on this machine has trusted that exact file (`catalyst module trust`, [40 §2](40-modules.md)). The first to do so is
-  the **security module** (0.1.0, released on 2026-12-31): `catalyst security …` has existing tools check the project,
+  the **security module** (0.1.1, released on 2026-12-31): `catalyst security …` has existing tools check the project,
   its pull requests and what it publishes ([40 §12](40-modules.md#12-module-security-sec)). On GitHub it checks each
   change, and everything every day, in every governed repository but the kernel's
   ([40 §12.6](40-modules.md#126-the-gate-on-github-step-by-step)).
+- **Safer syncs** (0.144.0): a project with no module gets its governing documents updated too, an upgrade run by an
+  agent is judged by what it left behind, and the four-eyes verification is waived when only the CLI and the version
+  change ([20](20-deploy-kernel.md)). `catalyst identity start` opens Docker Desktop when it is not running.
 - **`catalyst.toml` is written in sections** (`[project]`, `[catalyst]`, `[criterion]`…, 0.139.0 and 0.140.0). **Breaking
   in 0.141.0**: the flat layout is no longer read, and `catalyst migrate --apply` converts it.
 - **Python 3.13 is the minimum** (0.140.0); `init` journals every file it installs (0.140.0).
@@ -96,7 +99,7 @@ Where a chapter says "not verified", the behaviour was read from the code but no
 | `cantica-tech/catalyst-docs` | catalyst's documentation as a knowledge base: the guide, this manual, the public site on GitHub Pages and its vector database | Markdown, MkDocs | `development` → `main` | yes, KBM |
 | `cantica-tech/catalyst-ui` | **Catalyst Studio**: VS Code extension, desktop app (Electron), the Studio SPA, the core runtime | TypeScript, Node ≥ 24 | `development` → `main` → `release`; tags `X.Y.Z` | yes, SE |
 | `cantica-tech/standards` | Shared code standards and the shared lint workflow (pinned ruff, eslint) | — | tags | — |
-| `cantica-tech/cantica-tech` | The distribution repository: released kernel zips and `catalyst.pyz` (`catalyst/kernel/v<ver>/`, up to v0.143.0), module zips (`catalyst/modules/`, the only place a module release lives since kernel 0.121.0; SE up to v5.2.1, KBM up to v0.11.0, SEC v0.1.0), VS Code `.vsix` (`catalyst/vsix/`, up to v0.98.4) | — | `main` | — |
+| `cantica-tech/cantica-tech` | The distribution repository: released kernel zips and `catalyst.pyz` (`catalyst/kernel/v<ver>/`, up to v0.144.0), module zips (`catalyst/modules/`, the only place a module release lives since kernel 0.121.0; SE up to v5.2.1, KBM up to v0.11.0, SEC up to v0.1.1), VS Code `.vsix` (`catalyst/vsix/`, up to v0.98.4) | — | `main` | — |
 
 Each governed project's **criterion** — its rules, artifacts and journal — lives outside the project, at
 `$HOME/.catalyst/projects/<name>/criterion`, and is shared through its own private git repository, on the branch
@@ -316,7 +319,7 @@ provider, and `localhost`, `127.0.0.1` and `::1` name one provider.
 
 ### Step 3 — The kernel ([20 §3–§5](20-deploy-kernel.md))
 
-Either take a release from `cantica-tech/cantica-tech` (`catalyst/kernel/v0.143.0/`: `kernel-v0.143.0.zip` and
+Either take a release from `cantica-tech/cantica-tech` (`catalyst/kernel/v0.144.0/`: `kernel-v0.144.0.zip` and
 `catalyst.pyz`), or clone `cantica-tech/catalyst` at the tag and `task build:cli` to make `dist/catalyst.pyz`.
 The first `init` (or `catalyst runtime install`) creates the launcher `$HOME/.catalyst/bin/catalyst`, which runs each
 project's own criterion runtime; put `$HOME/.catalyst/bin` on PATH. Since 0.120.0 every `catalyst.pyz` carries its
@@ -327,7 +330,7 @@ The two ways to obtain the kernel converge on the same launcher:
 
 ```mermaid
 flowchart LR
-  Rel["release from cantica-tech/cantica-tech<br/>catalyst/kernel/v0.143.0/"] --> Pyz["catalyst.pyz"]
+  Rel["release from cantica-tech/cantica-tech<br/>catalyst/kernel/v0.144.0/"] --> Pyz["catalyst.pyz"]
   Src["clone cantica-tech/catalyst at the tag"] -- "task build:cli" --> Dist["dist/catalyst.pyz"]
   Pyz --> First["first init or catalyst runtime install"]
   Dist --> First

@@ -284,7 +284,7 @@ commit hook writes catalyst's signals into the message (`Catalyst-Note: -1` alwa
 
 ### Check for secrets, vulnerabilities and what must not be published
 
-With the security module installed ([40 §12](40-modules.md#12-module-security-sec); 0.1.0) and its program trusted on
+With the security module installed ([40 §12](40-modules.md#12-module-security-sec); 0.1.1) and its program trusted on
 this machine. Everything here is also a slash command, except the gate, `released` and the listings.
 
 | I need to … | Run |
@@ -869,7 +869,8 @@ Sets `Status`, checked against the type's statuses, its transitions, its guards,
 governing `WORKFLOW-`. A `RECON-` case is refused: only `reconcile` changes one. The refusal names each failing
 guard: `children_closed`, `nonempty`, `section_written`, `holds`, and since 0.133.0 `subsections_have: <section> /
 <label>`, which names each `###` subsection of `## <section>` with no `- **<label>**:` item holding a link or a
-code span (the software-engineering module 4.2.0 guards a requirement's Tests this way).
+code span (the software-engineering module 4.2.0 guards a requirement's Tests this way). Since 0.144.0 also
+`children_status: <field> / <status>[, <status>]`: every artifact the field cites has one of these statuses.
 
 | Option | What it does |
 |---|---|
@@ -1084,7 +1085,7 @@ marked. `sync` runs it.
 
 | Option | What it does |
 |---|---|
-| `--base-kernel <dir>` / `--base-module <dir>` | What the deployment was composed from (the old versions). `--base-module` is required only when the deployment has a module (after 0.143.0; until then a deployment with no module was refused). |
+| `--base-kernel <dir>` / `--base-module <dir>` | What the deployment was composed from (the old versions). `--base-module` is required only when the deployment has a module (since 0.144.0; before, a deployment with no module was refused). |
 | `--kernel <dir>` / `--module-dir <dir>` | The new ones (the module defaults to the deployed one). |
 | `--check` | Change nothing; exit `1` if a document would change. |
 | `--force` | Also merge documents listed in `.frozen`. |
@@ -1193,7 +1194,7 @@ module is installed, so they are not in the CLI's own parser and not in this pag
 
 #### `catalyst security` ✅
 
-The security module's group ([40 §12](40-modules.md#12-module-security-sec); 0.1.0). It has existing tools check what the project produces, and contains no scanner itself.
+The security module's group ([40 §12](40-modules.md#12-module-security-sec); 0.1.1). It has existing tools check what the project produces, and contains no scanner itself.
 
 | Subcommand | What it does |
 |---|---|
@@ -1338,7 +1339,7 @@ Stakeholder with the kernel's grants; they are the software-engineering module's
 | QA / Tester | software-engineering 5.2.0 | `create-bug`, `create-fr`, `create-test` | `propose` |
 | Stakeholder | software-engineering 5.2.0 | none | `propose` since 5.2.0, once the roles are provisioned again; none before |
 | Knowledge Curator | knowledge-base 0.9.0 | `kb-setup`, `kb-import`, `kb-classify`, `kb-build`, `kb-refresh`, `kb-audit` | `propose` |
-| Security Officer | security 0.1.0 (not released) | `security-setup`, `security-scan`, `security-publish-check`, `security-models`, `security-watch`, `security-triage` | `propose` |
+| Security Officer | security 0.1.0 | `security-setup`, `security-scan`, `security-publish-check`, `security-models`, `security-watch`, `security-triage` | `propose` |
 
 **jōshi, duke and duchess are one role.** A single-user criterion (fw-IDENTITY-000016, kernel
 released in kernel 0.126.0) has exactly one person. The owner picks the title (`duke`,

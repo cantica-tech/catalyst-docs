@@ -2193,7 +2193,9 @@ condition: `children_closed: <field>`, `nonempty: <field>`,
 `section_written: <heading>`, `holds: <condition>`, and since 0.133.0
 (REQ-000135) `subsections_have: <section> / <label>`, which names each `###`
 subsection of `## <section>` with no `- **<label>**:` item holding a link or a
-code span. A guard ending in `since <YYYY-MM-DD>` is applied by `status set` as
+code span. Since 0.144.0 also `children_status: <field> / <status>[, <status>]`:
+every artifact the field cites has one of these statuses, where `children_closed`
+takes any closed one. A guard ending in `since <YYYY-MM-DD>` is applied by `status set` as
 any other; only `check` dates it (§5.1).
 
 - `--force`: writes a value outside the statuses or past a failing **guard**
@@ -2476,8 +2478,8 @@ pointer only when it changes (BUG-000069: a release bump that had already set
 `kernel_version` stopped the sync half-applied). Since 0.130.0 the migration
 writes the roles template's next version, each role under its owner, keeping the
 criterion's own roles (judgment steps: upgrade the modules, provision the roles
-again, give each person a kernel role). After 0.143.0 `apply` also recomposes the
-governing documents of a project with no module (BUG-000117). Until then a sync raised
+again, give each person a kernel role). Since 0.144.0 `apply` also recomposes the
+governing documents of a project with no module (BUG-000117). Before, a sync raised
 its version and left them as installed; the next sync, even to the version already
 deployed, repairs them.
 
@@ -2517,7 +2519,7 @@ conflicts, or with `--check` if anything would change. `--force` also merges `.f
 documents. Used inside `sync apply`; rarely run by hand.
 
 `--base-module` is required when the deployment has a module (exit `2` without it).
-After 0.143.0 a deployment with no module needs only the two kernels: its documents are
+Since 0.144.0 a deployment with no module needs only the two kernels: its documents are
 merged from the kernel alone. Up to 0.143.0, `recompose` refused such a deployment (exit
 `1`, `the deployment has no active module`).
 
