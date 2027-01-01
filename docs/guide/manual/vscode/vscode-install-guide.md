@@ -10,13 +10,14 @@ baseline into VS Code (they come from the Copilot hooks), multi-root workspaces,
 The terminal agent has its own guide, [GitHub Copilot CLI](../Copilot/copilot-install-guide.md), and so do
 [Claude Code](../Claude/claude-install-guide.md) and [Mistral Vibe](../Mistral/mistral-install-guide.md). Catalyst Studio, catalyst's own VS Code
 extension (views, editor, Users panel), is a separate piece: see [70 — Catalyst Studio](../70-catalyst-ui.md). It works
-beside Copilot Chat and needs nothing from this guide. Its current release, 0.86.0, is on the VS Code Marketplace as
+beside Copilot Chat; with Copilot as its agent, its agent calls open in Copilot Chat (since 0.96.0). Its current
+release, 0.98.4, is on the VS Code Marketplace as
 `CanticaTech.catalyst-host-vscode` (`code --install-extension CanticaTech.catalyst-host-vscode`), and as a `.vsix` in
-`cantica-tech/cantica-tech:catalyst/vsix/v0.86.0/catalyst-host-vscode-v0.86.0.vsix`.
+`cantica-tech/cantica-tech:catalyst/vsix/v0.98.4/catalyst-host-vscode-v0.98.4.vsix`.
 
-Written against kernel **0.133.0**, from `cantica-tech/catalyst` (`scripts/catalyst/agents.py`,
+Written against kernel **0.144.0**, from `cantica-tech/catalyst` (`scripts/catalyst/agents.py`,
 `scripts/catalyst/mcp.py`, `scripts/catalyst/check.py`, `framework/kernel/CLI.md`, `COPILOT.md`).
-`catalyst agent install vscode` was re-run on 0.133.0 in the sandbox of [20](../20-deploy-kernel.md), without a live
+`catalyst agent install vscode` and `copilot` were re-run on 0.144.0 in an empty home folder on macOS, without a live
 VS Code.
 
 !!! warning "Support level"
@@ -104,7 +105,18 @@ and other forks keep their profile elsewhere: add the entry of §7.1 to their `m
 Every signed write needs a verified identity: a person logged in with `catalyst identity login`, or the machine's
 system account. Registering the MCP server does not start the provider.
 
-For the local development provider, from a checkout of `cantica-tech/catalyst-users`:
+For the local development provider, you need a checkout of `cantica-tech/catalyst-users`. Once the launcher of Step 2
+exists, one command starts it and waits until it answers:
+
+```sh
+catalyst identity start --dir <catalyst-users checkout>   # later starts reuse the last checkout
+```
+
+It runs `docker compose up -d` there and waits up to 90 seconds for the realm (`--wait` changes that). Since 0.144.0 it
+also opens Docker Desktop when Docker is not running. Run it whenever the provider is stopped, such as after a restart
+of the machine; `catalyst identity stop` stops it.
+
+Before the launcher exists, or to do it by hand, from the root of the checkout:
 
 ```sh
 uv sync --all-extras           # once per checkout
@@ -114,15 +126,16 @@ docker compose ps
 uv run catalyst-users whoami --system
 ```
 
-Since kernel 0.127.0, `catalyst identity start --dir <catalyst-users checkout>` runs the `docker compose up -d`
-for you and waits for the realm, once the launcher of Step 2 exists (later starts reuse the last checkout). A criterion only you will use can skip the
-provider altogether: `catalyst init --mode jōshi` (0.126.0) makes your local account its one person
-([20 §2](../20-deploy-kernel.md)).
+`whoami --system` names the machine's system account; it answers only after the first-time setup below. A criterion
+only you will use can skip the provider altogether: `catalyst init --mode jōshi` (0.126.0) makes your local account its
+one person ([20 §2](../20-deploy-kernel.md)).
 
 This development service binds to loopback only; never expose it or reuse its development credentials elsewhere. The
 first-time bootstrap (realm administrator, `catalyst-users setup`, role provisioning) is in
-[00 §3, step 2](../00-overview-and-runbook.md) and [50](../50-identity-users-mcp.md). With a hosted provider, skip
-Compose and confirm the issuer answers. Use one host spelling (`localhost`) everywhere.
+[00 §3, step 2](../00-overview-and-runbook.md), [50](../50-identity-users-mcp.md) and catalyst-users' own
+[setup runbook](https://github.com/cantica-tech/catalyst-users/blob/development/docs/start-and-setup.md); it is done
+once per machine, not at each session. With a hosted provider, start nothing locally and confirm the issuer answers.
+Use one host spelling (`localhost`) everywhere: Keycloak issues its tokens for that host.
 
 ## 5. Step 2 — Install the catalyst CLI and its launcher
 
@@ -153,11 +166,11 @@ Once per machine, at user level:
 
 ```sh
 catalyst agent install vscode    # the MCP server in VS Code's user mcp.json
-catalyst agent install copilot   # the hooks (and Copilot CLI's server) — recommended, see §12
+catalyst agent install copilot   # the hooks (and Copilot CLI's server and skill) — recommended, see §12
 catalyst agent status
 ```
 
-Expected output of the first (observed on 0.133.0, macOS):
+Expected output of the first (observed on 0.144.0, macOS):
 
 ```text
 /Users/you/Library/Application Support/Code/User/mcp.json: set servers.catalyst
@@ -189,7 +202,9 @@ The user profile's `mcp.json`:
 ```
 
 `agent install copilot` adds `~/.copilot/mcp-config.json` and `~/.copilot/hooks/catalyst.json`; their contents are in
-the [Copilot CLI guide, §7.1](../Copilot/copilot-install-guide.md#71-what-it-writes-exactly).
+the [Copilot CLI guide, §7.1](../Copilot/copilot-install-guide.md#71-what-it-writes-exactly). It also writes
+`~/.copilot/skills/catalyst/SKILL.md`, which gives Copilot CLI its `/catalyst <command>`; whether VS Code's agent reads
+it was not checked. Run it again on a machine wired before 0.144.0, to get the `postToolUse` hook of §12.
 
 Rules the installer follows:
 
@@ -226,6 +241,13 @@ Since 0.132.0 this prints a proposal (providers and pull-request gates) and exit
 agree. For a one-person criterion without catalyst-users, use `--mode jōshi` instead of `--identity-issuer`
 ([20 §2](../20-deploy-kernel.md)). If the project already has a `catalyst.toml`, do not run `init` again. All flags: [20 §7](../20-deploy-kernel.md);
 the judgment steps after it: [20 §8](../20-deploy-kernel.md).
+
+`init` also builds the project's runtime. If it was run with `--no-runtime`, run `catalyst runtime install` in the
+project afterwards; where no launcher exists yet, use the copy of the CLI the criterion carries:
+
+```sh
+python3 <criterion>/bin/catalyst.pyz --project <project root> runtime install
+```
 
 `--agent vscode` only records the agent. If you also want headless runs, record `copilot` instead (§13).
 
@@ -290,11 +312,11 @@ the failures as feedback).
   instructions, or a user prompt file) — not in the project's `.github/copilot-instructions.md`, which would add a
   catalyst file to the project:
 
-  > Before identity-dependent catalyst work, check that the catalyst-users provider is reachable, then run
-  > `catalyst identity status` and `catalyst identity whoami`; if a person must sign, ask them to run
-  > `catalyst identity login`. If the provider or the catalyst MCP server is unavailable, report the blocker instead
-  > of claiming success. Say whether a change was signed by the person or by the system account. Pass the project
-  > directory as `cwd` to catalyst's tools in a multi-root workspace.
+  > Before identity-dependent catalyst work, run `catalyst identity status` and `catalyst identity whoami`. If the
+  > provider is the local development one and does not answer, start it with `catalyst identity start` and check again.
+  > If a person must sign, ask them to run `catalyst identity login`. If the provider or the catalyst MCP server is
+  > unavailable, report the blocker instead of claiming success. Say whether a change was signed by the person or by
+  > the system account. Pass the project directory as `cwd` to catalyst's tools in a multi-root workspace.
 
 ## 11. Multi-root workspaces
 
@@ -358,7 +380,7 @@ The interactive work stays in VS Code; the choice recorded by `open` only affect
 
 ```sh
 catalyst agent uninstall vscode      # removes servers.catalyst from the user mcp.json
-catalyst agent uninstall copilot     # removes the hooks (and Copilot CLI's server)
+catalyst agent uninstall copilot     # removes the hooks (and Copilot CLI's server and skill)
 catalyst agent status
 ```
 
@@ -376,7 +398,7 @@ Reload the window afterwards. Backups (`*.before-catalyst`) stay. Projects and c
 | Copilot works on the wrong project | Multi-root: §11 |
 | Turns end with a broken deployment | Hooks not installed or not running: §12; `catalyst agent install copilot` |
 | Every stop blocked by old failures | No baseline (no session id or no `sessionStart` hook); the reason says which |
-| `no verified identity` | Provider down or login expired: §4, `catalyst identity login` |
-| Identity provider unreachable | In the catalyst-users checkout: `docker compose ps`, `docker compose logs keycloak`, the discovery URL of §4 |
+| `no verified identity` | Provider down or still starting: `catalyst identity start` (§4). Login expired: `catalyst identity login` |
+| Identity provider unreachable | `catalyst identity start`, then `catalyst identity start --last` for its log entry. Still down: in the catalyst-users checkout, `docker compose ps`, `docker compose logs keycloak`, the discovery URL of §4 |
 | A command is refused for lack of grants | `catalyst identity whoami`; ask a catalyst administrator, never bypass |
 | A command exits `3` | Assent gate (`catalyst init` too, since 0.132.0): read the plan; `--yes` only after your yes |

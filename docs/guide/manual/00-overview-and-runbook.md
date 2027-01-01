@@ -5,7 +5,7 @@ classification: Public
 
 This manual is the technical companion of the guide. The guide explains what catalyst is; this manual is for the
 engineer who installs, operates and releases every part of it from nothing. It describes the fleet as it stands on
-2027-01-01: kernel **0.144.0**, software-engineering module **5.2.1**, knowledge-base module **0.11.0**, catalyst-users
+2027-01-01: kernel **0.144.0**, software-engineering module **5.3.0**, knowledge-base module **0.11.0**, catalyst-users
 **0.12.0**, catalyst-mcp **0.7.0**, catalyst-kb-engine **0.20.0**, catalyst-kb-container **0.16.3**, Catalyst Studio
 (catalyst-ui: VS Code extension and desktop app) **0.98.4**, catalyst-user-management **0.1.0** (new).
 
@@ -27,7 +27,7 @@ What changed since the 2026-12-10 edition, in one place (kernel 0.134.0 to 0.144
   on this machine has trusted that exact file (`catalyst module trust`, [40 §2](40-modules.md)). The first to do so is
   the **security module** (0.1.1, released on 2026-12-31): `catalyst security …` has existing tools check the project,
   its pull requests and what it publishes ([40 §12](40-modules.md#12-module-security-sec)). On GitHub it checks each
-  change, and everything every day, in every governed repository but the kernel's
+  change, and everything every day, in every governed repository
   ([40 §12.6](40-modules.md#126-the-gate-on-github-step-by-step)).
 - **Safer syncs** (0.144.0): a project with no module gets its governing documents updated too, an upgrade run by an
   agent is judged by what it left behind, and the four-eyes verification is waived when only the CLI and the version
@@ -44,6 +44,7 @@ What changed since the 2026-12-10 edition, in one place (kernel 0.134.0 to 0.144
   changes that.
 - **Syncing from the distribution** (0.135.2): `catalyst sync plan|apply --kernel X.Y.Z` and `--module <id>@X.Y.Z` fetch
   the releases themselves. `catalyst identity stop` and `catalyst agent status` (0.135.0, 0.135.1).
+- SE 5.3.0 (2027-01-01) counts a `Disabled` test as closed, once it says why it is disabled.
 - SE 5.0.0 to 5.2.1 nest a test under the functional requirement it verifies and bring SE's merge table; KBM 0.10.0
   and 0.11.0 add a knowledge base's search weights and title vectors, which catalyst-kb-engine 0.17.0 to 0.20.0 build and
   search. catalyst-mcp 0.7.0 and the engine need Python 3.13 and refuse a flat `catalyst.toml`.
@@ -99,7 +100,7 @@ Where a chapter says "not verified", the behaviour was read from the code but no
 | `cantica-tech/catalyst-docs` | catalyst's documentation as a knowledge base: the guide, this manual, the public site on GitHub Pages and its vector database | Markdown, MkDocs | `development` → `main` | yes, KBM |
 | `cantica-tech/catalyst-ui` | **Catalyst Studio**: VS Code extension, desktop app (Electron), the Studio SPA, the core runtime | TypeScript, Node ≥ 24 | `development` → `main` → `release`; tags `X.Y.Z` | yes, SE |
 | `cantica-tech/standards` | Shared code standards and the shared lint workflow (pinned ruff, eslint) | — | tags | — |
-| `cantica-tech/cantica-tech` | The distribution repository: released kernel zips and `catalyst.pyz` (`catalyst/kernel/v<ver>/`, up to v0.144.0), module zips (`catalyst/modules/`, the only place a module release lives since kernel 0.121.0; SE up to v5.2.1, KBM up to v0.11.0, SEC up to v0.1.1), VS Code `.vsix` (`catalyst/vsix/`, up to v0.98.4) | — | `main` | — |
+| `cantica-tech/cantica-tech` | The distribution repository: released kernel zips and `catalyst.pyz` (`catalyst/kernel/v<ver>/`, up to v0.144.0), module zips (`catalyst/modules/`, the only place a module release lives since kernel 0.121.0; SE up to v5.3.0, KBM up to v0.11.0, SEC up to v0.1.1), VS Code `.vsix` (`catalyst/vsix/`, up to v0.98.4) | — | `main` | — |
 
 Each governed project's **criterion** — its rules, artifacts and journal — lives outside the project, at
 `$HOME/.catalyst/projects/<name>/criterion`, and is shared through its own private git repository, on the branch
@@ -141,7 +142,7 @@ flowchart TB
   MCPS["catalyst-mcp<br/>tools, gate by role and group"]
 
   subgraph Modules["Modules composed into each criterion"]
-    SE["SE module 5.2.1"]
+    SE["SE module 5.3.0"]
     KBM["KBM module 0.11.0"]
   end
 
@@ -182,7 +183,7 @@ Hard dependencies, in the order they bite:
    signing. The one exception, since kernel 0.126.0, is a single-user criterion (`init --mode`), whose jōshi is
    verified by the operating system and needs no provider. See [50 §4](50-identity-users-mcp.md) and
    [10 §12](10-architecture-kernel.md).
-2. **A module is required at install** (or `--no-module`, adding one later). SE 5.2.1 needs kernel ≥ 0.139.0, KBM
+2. **A module is required at install** (or `--no-module`, adding one later). SE 5.3.0 needs kernel ≥ 0.144.0, KBM
    0.11.0 needs ≥ 0.130.0 (`kernel_version` in each `module.yaml`); catalyst-mcp 0.7.0 needs kernel ≥ 0.132.0.
 3. **The Studio needs a kernel** ≥ 0.54.0 (≥ 0.64.0 for the Studio views), the criterion readied with `catalyst open`,
    and catalyst-users ≥ 0.9.0 for the Users panel and the password login. Since 0.98.0 it no longer reads a flat
@@ -197,7 +198,7 @@ The same five dependencies, with the minimum versions, as a graph (an arrow read
 ```mermaid
 flowchart LR
   IdP["Identity provider<br/>(Keycloak)"] -- "1. every write<br/>(not single-user)" --> Writes["init and every journaling command"]
-  K139["kernel ≥ 0.139.0"] -- "2." --> SEm["SE module 5.2.1"]
+  K144["kernel ≥ 0.144.0"] -- "2." --> SEm["SE module 5.3.0"]
   K130["kernel ≥ 0.130.0"] -- "2." --> KBMm["KBM module 0.11.0"]
   K132["kernel ≥ 0.132.0"] -- "2." --> MCPm["catalyst-mcp 0.7.0"]
   K64["kernel ≥ 0.54.0<br/>(≥ 0.64.0 for the views)"] -- "3." --> Studio["Catalyst Studio"]
@@ -361,7 +362,7 @@ flowchart LR
 
 ### Step 5 — Modules ([40 §5](40-modules.md))
 
-Get SE (5.2.1, kernel ≥ 0.139.0) and, if wanted, KBM (0.11.0, kernel ≥ 0.130.0): a sibling checkout named
+Get SE (5.3.0, kernel ≥ 0.144.0) and, if wanted, KBM (0.11.0, kernel ≥ 0.130.0): a sibling checkout named
 `catalyst-<id>` at its tag, a release zip from `cantica-tech/cantica-tech:catalyst/modules/`, or a git URL with `@tag`.
 Each module brings its own roles (provision them as in step 2); SE also brings its merge table and the
 `instruction-files` guide.

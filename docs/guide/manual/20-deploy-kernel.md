@@ -12,7 +12,7 @@ This is the step-by-step procedure for an engineer on a fresh machine. It covers
 
 Read `10-architecture-kernel.md` first for the concepts. Sources are cited as `cantica-tech/<repo>:<path>`. **Observed** means the step was run during this documentation in a throwaway sandbox: on 2026-12-27, kernel **0.140.0** and module `software-engineering` **5.2.0**, both from the distribution repository, `HOME` pointed at a sandbox, and a single-user (jōshi) criterion standing in for catalyst-users, since no Keycloak ran in the sandbox. Every observed output below comes from that run unless it is marked with an older version. The Keycloak steps of §2, the clone of §11 and every real push were not run. Changes since kernel 0.119.2, the version of the first sandbox run, come from `cantica-tech/catalyst:CHANGELOG.md` and `framework/kernel/CLI.md`.
 
-Current releases (2027-01-01): kernel 0.144.0, `software-engineering` 5.2.1, `knowledge-base` 0.11.0, catalyst UI 0.98.4 (Catalyst Studio for VS Code and the desktop app, [70](70-catalyst-ui.md)).
+Current releases (2027-01-01): kernel 0.144.0, `software-engineering` 5.3.0, `knowledge-base` 0.11.0, catalyst UI 0.98.4 (Catalyst Studio for VS Code and the desktop app, [70](70-catalyst-ui.md)).
 
 Conventions:
 
@@ -305,11 +305,11 @@ You have two options.
 ```sh
 git clone git@github.com:cantica-tech/cantica-tech.git            # public; branch main
 ls cantica-tech/catalyst/kernel/            # v0.34.0 … v0.144.0
-ls cantica-tech/catalyst/modules/software-engineering/   # … v5.2.1 (the only place module releases live)
+ls cantica-tech/catalyst/modules/software-engineering/   # … v5.3.0 (the only place module releases live)
 ls cantica-tech/catalyst/modules/knowledge-base/         # … v0.11.0
 mkdir -p ~/catalyst-dl/kernel ~/catalyst-dl/se
 (cd ~/catalyst-dl/kernel && unzip -q <dist>/catalyst/kernel/v0.144.0/kernel-v0.144.0.zip)
-(cd ~/catalyst-dl/se     && unzip -q <dist>/catalyst/modules/software-engineering/v5.2.1/software-engineering-v5.2.1.zip)
+(cd ~/catalyst-dl/se     && unzip -q <dist>/catalyst/modules/software-engineering/v5.3.0/software-engineering-v5.3.0.zip)
 python3 ~/catalyst-dl/kernel/bin/catalyst.pyz --version     # observed: catalyst 0.144.0+g8e1d20ef780b
 ```
 
@@ -320,7 +320,7 @@ Contents:
 - Each kernel version directory also holds a loose `catalyst.pyz` and `manifest.json`.
 - Keep the **previous** version's zip available in the same `…/v<ver>/kernel-v<ver>.zip` layout. `sync` uses it as the three-way merge base (§13).
 
-Compatibility (`module.yaml` `kernel_version`): SE 5.2.0 requires kernel `>=0.139.0`, `knowledge-base` 0.11.0 requires `>=0.130.0`. `init` refuses a pair that is out of range.
+Compatibility (`module.yaml` `kernel_version`): SE 5.3.0 requires kernel `>=0.144.0`, `knowledge-base` 0.11.0 requires `>=0.130.0`. `init` refuses a pair that is out of range.
 
 The two ways to get a kernel and a module, and the flags they feed:
 
