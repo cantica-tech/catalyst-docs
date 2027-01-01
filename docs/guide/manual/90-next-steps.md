@@ -410,7 +410,7 @@ What a switch costs:
 | ~~Refresh this manual for kernels 0.120.0–0.121.0, SE 3.6.0, catalyst UI 0.73.0~~ | Done 2026-11-01 | — | docs/guide/manual/ |
 | ~~Refresh this manual for kernel 0.133.0, SE 4.2.0, KBM 0.9.0, catalyst UI 0.86.0~~ | Done 2026-12-10 | — | docs/guide/manual/ |
 | ~~Refresh this manual for kernel 0.142.0, SE 5.2.1, KBM 0.11.0, catalyst UI 0.98.1~~ | Done 2026-12-30 | — | docs/guide/manual/ |
-| ~~Refresh this manual for kernel 0.144.0 and catalyst UI 0.98.4~~ | Done 2027-01-01 (this edition) | — | docs/guide/manual/ |
+| ~~Refresh this manual for kernel 0.144.1 and catalyst UI 0.98.4~~ | Done 2027-01-01 (this edition) | — | docs/guide/manual/ |
 | **Merge `development` into `main` often**: the site is built from `main`, which stood at 2026-12-03 while the manual moved on | #15 merged 2026-12-30; a habit to keep | Ongoing | .github/workflows/pages.yml |
 | ~~Re-sync `.standards/` to v0.1.3~~ | Done 2026-12-30 | — | .standards/VERSION |
 | ~~Move `pages.yml` to engine 0.20.0, so the public vector build gains title vectors~~ | Done 2026-12-30 | — | .github/workflows/pages.yml |

@@ -4,7 +4,7 @@ classification: Public
 ---
 
 > Chapter of the catalyst fleet hand-off documentation. State as read on 2026-10-31, refreshed on 2026-11-01,
-> 2026-12-10, 2026-12-30, 2026-12-31 and 2027-01-01: kernel 0.144.0 (`cantica-tech/catalyst`), software-engineering module 5.3.0
+> 2026-12-10, 2026-12-30, 2026-12-31 and 2027-01-01: kernel 0.144.1 (`cantica-tech/catalyst`), software-engineering module 5.3.0
 > (`cantica-tech/catalyst-software-engineering`), knowledge-base module 0.11.0
 > (`cantica-tech/catalyst-knowledge-base`), distribution repository `cantica-tech/cantica-tech`.
 > Sources are cited as `cantica-tech/<repo>:<path>`. Everything here was read from the public repositories; the few things that could not be verified are listed in §11.
@@ -1801,17 +1801,17 @@ security 0.1.1:
 
 | Repository | `module` | `kernel` |
 |---|---|---|
-| `cantica-tech/catalyst` | software-engineering (and security) | 0.144.0 |
-| `cantica-tech/catalyst-ui` | software-engineering (and security) | 0.144.0 |
-| `cantica-tech/catalyst-users` | software-engineering (and knowledge-base, security) | 0.144.0 |
-| `cantica-tech/catalyst-mcp` | software-engineering (and security) | 0.144.0 |
-| `cantica-tech/catalyst-kb-engine` | software-engineering (and security) | 0.144.0 |
-| `cantica-tech/catalyst-kb-container` | software-engineering (and security) | 0.144.0 |
-| `cantica-tech/catalyst-knowledge-base` (the KBM repo itself) | software-engineering (and security) | 0.144.0 |
-| `cantica-tech/catalyst-software-engineering` (the SE repo itself, since 2026-12-13) | software-engineering (and security) | 0.144.0 |
-| `cantica-tech/catalyst-security` (the SEC repo itself, since 2026-12-30) | software-engineering (and security) | 0.144.0 |
-| `cantica-tech/catalyst-user-management` (not published) | software-engineering (and security) | 0.144.0 |
-| `cantica-tech/catalyst-docs` | knowledge-base (and security) | 0.144.0 |
+| `cantica-tech/catalyst` | software-engineering (and security) | 0.144.1 |
+| `cantica-tech/catalyst-ui` | software-engineering (and security) | 0.144.1 |
+| `cantica-tech/catalyst-users` | software-engineering (and knowledge-base, security) | 0.144.1 |
+| `cantica-tech/catalyst-mcp` | software-engineering (and security) | 0.144.1 |
+| `cantica-tech/catalyst-kb-engine` | software-engineering (and security) | 0.144.1 |
+| `cantica-tech/catalyst-kb-container` | software-engineering (and security) | 0.144.1 |
+| `cantica-tech/catalyst-knowledge-base` (the KBM repo itself) | software-engineering (and security) | 0.144.1 |
+| `cantica-tech/catalyst-software-engineering` (the SE repo itself, since 2026-12-13) | software-engineering (and security) | 0.144.1 |
+| `cantica-tech/catalyst-security` (the SEC repo itself, since 2026-12-30) | software-engineering (and security) | 0.144.1 |
+| `cantica-tech/catalyst-user-management` (not published) | software-engineering (and security) | 0.144.1 |
+| `cantica-tech/catalyst-docs` | knowledge-base (and security) | 0.144.1 |
 
 ## 9. Oddities and gotchas
 

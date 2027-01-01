@@ -3,7 +3,7 @@ title: "80 — Oddities, gotchas and sharp edges"
 classification: Public
 ---
 
-This chapter lists what surprises a newcomer to the catalyst fleet: known bugs and their fixes, CI quirks, environmental requirements, historical traps, and design choices that look wrong but are deliberate (with their rationale). It reflects the state on **2026-10-31**, refreshed on **2026-11-01**, **2026-12-10**, **2026-12-29**, **2026-12-31** and **2027-01-01**: kernel **0.143.0**, SE module 5.2.1, KBM 0.11.0, catalyst-ui 0.98.4, catalyst-users 0.12.0, catalyst-mcp 0.7.0, catalyst-kb-engine 0.20.0. An entry fixed since is struck through (~~like this~~) and says what fixed it; entries new on 2026-11-01 say **New**, those new later carry their date, as **New (2026-12-29)**. Section 11 gathers the new facts. The 2026-12-10 refresh re-checked the open entries of this chapter; the 2026-12-29 one re-checked those about versions, pins, CI and the distribution repository. The kernel's own releases 0.122.0–0.143.0 are in chapter [30](30-cli-catalyst.md), and only what closes or changes an entry here is recorded.
+This chapter lists what surprises a newcomer to the catalyst fleet: known bugs and their fixes, CI quirks, environmental requirements, historical traps, and design choices that look wrong but are deliberate (with their rationale). It reflects the state on **2026-10-31**, refreshed on **2026-11-01**, **2026-12-10**, **2026-12-29**, **2026-12-31** and **2027-01-01**: kernel **0.144.1**, SE module 5.3.0, KBM 0.11.0, catalyst-ui 0.98.4, catalyst-users 0.12.0, catalyst-mcp 0.7.0, catalyst-kb-engine 0.20.0. An entry fixed since is struck through (~~like this~~) and says what fixed it; entries new on 2026-11-01 say **New**, those new later carry their date, as **New (2026-12-29)**. Section 11 gathers the new facts. The 2026-12-10 refresh re-checked the open entries of this chapter; the 2026-12-29 one re-checked those about versions, pins, CI and the distribution repository. The kernel's own releases 0.122.0–0.144.1 are in chapter [30](30-cli-catalyst.md), and only what closes or changes an entry here is recorded.
 
 Each entry gives:
 
@@ -482,13 +482,13 @@ sequenceDiagram
 
 The 2026-11-01 lags that closed: catalyst-mcp pins catalyst-users 0.11.0 (0.4.2) and catalyst-kb-engine 0.11.1
 (0.16.3). Closed since 2026-12-10:
-every deployment of the fleet is at kernel 0.144.0, catalyst-docs' included, and SE's `.standards/` is current. What lags now:
+every deployment of the fleet is at kernel 0.144.1, catalyst-docs' included, and SE's `.standards/` is current. What lags now:
 
 | Consumer | Pins | Current |
 |---|---|---|
 | catalyst-mcp → catalyst-users | 0.11.0 | 0.12.0 |
 | catalyst-kb-engine → catalyst-users | 0.11.1 | 0.12.0 |
-| catalyst-kb-container → engine, kernel, KBM | 0.16.3, 0.122.0, 0.7.0 | 0.20.0, 0.144.0, 0.11.0 |
+| catalyst-kb-container → engine, kernel, KBM | 0.16.3, 0.122.0, 0.7.0 | 0.20.0, 0.144.1, 0.11.0 |
 
 The same lag as a graph: each consumer, the version it pins, and the version that exists now.
 
@@ -497,7 +497,7 @@ flowchart LR
     m["catalyst-mcp"] -->|"pin 0.11.0"| cu["catalyst-users 0.12.0"]
     e["catalyst-kb-engine"] -->|"pin 0.11.1"| cu
     c["catalyst-kb-container"] -->|"0.16.3"| eng["catalyst-kb-engine 0.20.0"]
-    c -->|"0.122.0"| k["kernel 0.144.0"]
+    c -->|"0.122.0"| k["kernel 0.144.1"]
     c -->|"0.7.0"| kbm["KBM 0.11.0"]
 ```
 

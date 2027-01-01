@@ -8,7 +8,7 @@ identity provider (a local Keycloak), the `catalyst-users` facade and CLI, how t
 and the `catalyst-mcp` MCP server that orchestrates both.
 
 State described: `cantica-tech/catalyst-users` **0.12.0** (2026-12-04), `cantica-tech/catalyst-mcp` **0.7.0**
-(2026-12-27), catalyst kernel **0.144.0** (identity core vendored from catalyst-users 0.12.0 since 0.131.0; roles
+(2026-12-27), catalyst kernel **0.144.1** (identity core vendored from catalyst-users 0.12.0 since 0.131.0; roles
 under their owner since 0.130.0), Keycloak image `quay.io/keycloak/keycloak:26.4.0`. Refreshed on 2026-11-01,
 2026-12-10 and 2026-12-30 from the repositories' `CHANGELOG.md`, code and documents; the password login, the shared login and the
 0.12.0 provisioning options were not verified live against Keycloak. Every claim cites its
@@ -85,7 +85,7 @@ flowchart TB
 - All three repos involved are themselves catalyst-governed: `catalyst.toml` in `cantica-tech/catalyst-users`
   (`name = "catalyst-users"`, its criterion in a private criterion repository, branch `criterion`,
   rule prefixes `env-…`, `id-…`) and `cantica-tech/catalyst-mcp` (`name = "catalyst-mcp"`, a private
-  criterion repository, rule prefix `mcp-…`). Both at kernel `0.144.0`, module
+  criterion repository, rule prefix `mcp-…`). Both at kernel `0.144.1`, module
   `software-engineering`, agent `claude-code`.
 
 ---
