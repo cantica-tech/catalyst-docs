@@ -10,10 +10,10 @@ headless runs with `catalyst agent run`, and removal.
 For Copilot **Chat inside VS Code**, read [the VS Code guide](../vscode/vscode-install-guide.md); the two share the hooks this guide
 installs. Other agents: [Claude Code](../Claude/claude-install-guide.md), [Mistral Vibe](../Mistral/mistral-install-guide.md).
 
-It is written against kernel **0.133.0**, from `cantica-tech/catalyst` (`scripts/catalyst/agents.py`,
+It is written against kernel **0.144.1**, from `cantica-tech/catalyst` (`scripts/catalyst/agents.py`,
 `scripts/catalyst/run.py`, `scripts/catalyst/mcp.py`, `scripts/catalyst/check.py`, `framework/kernel/CLI.md`,
-`COPILOT.md`). `catalyst agent install copilot` and the hook tests of §9 were re-run on 0.133.0 in the sandbox of
-[20 — Deploying the kernel](../20-deploy-kernel.md), without a live Copilot CLI.
+`COPILOT.md`). On 0.144.1, `catalyst agent install copilot` was re-run in an empty home folder on macOS, and the hook
+tests of §9 in a governed project, without a live Copilot CLI.
 
 !!! warning "Support level"
     Only Claude Code is tested end to end by the owner. The Copilot wiring is shipped and covered by catalyst's unit
@@ -43,7 +43,7 @@ It is written against kernel **0.133.0**, from `cantica-tech/catalyst` (`scripts
 
 | Capability | How Copilot CLI gets it | Notes |
 |---|---|---|
-| The project's commands | The `catalyst mcp` server's **`command` tool** | Copilot CLI is treated as a client without MCP prompts: type `/check-rules` (or "run the catalyst command check-rules") and Copilot calls `command`, which returns the procedure |
+| The project's commands | **`/catalyst <command> [<arguments>]`** (since 0.141.0), a personal skill that calls the `catalyst mcp` server's **`command` tool** | Type `/catalyst check-rules`; `command` returns the project's own procedure and Copilot follows it. `/catalyst` alone lists the commands. Naming one in plain words ("run the catalyst command check-rules") works too |
 | The CLI as a tool | The server's **`catalyst` tool** | Runs any verb through the launcher, in the project's pinned version |
 | The laws | The server's **instructions**, and the session-start hook's context | `hook start --format json` injects the project's state and the laws as `additionalContext` |
 | A session baseline | **`sessionStart` hook** | Records what `catalyst check` already fails on (ADR-002) |
@@ -60,6 +60,7 @@ flowchart LR
   subgraph User["Your user account (once per machine)"]
     M["~/.copilot/mcp-config.json<br/>mcpServers.catalyst"]
     H["~/.copilot/hooks/catalyst.json<br/>sessionStart + postToolUse + agentStop"]
+    K["~/.copilot/skills/catalyst/SKILL.md<br/>/catalyst command"]
     L["~/.catalyst/bin/catalyst<br/>(the launcher)"]
   end
   subgraph Home["~/.catalyst/projects/name/criterion"]
@@ -71,7 +72,9 @@ flowchart LR
   KC["Identity provider"]
   CP["copilot session"] -- "stdio" --> M
   M -- "launcher mcp" --> L
-  H -- "hook start / hook stop --format json" --> L
+  CP -- "/catalyst" --> K
+  K -- "command tool" --> M
+  H -- "hook start / hook edit / hook stop" --> L
   L --> Crit
   T -- "names" --> Crit
   L -- "verifies who signs" --> KC
@@ -96,7 +99,17 @@ Every signed write — `catalyst init` included — needs a verified identity: a
 `catalyst identity login`, or this machine's system account. Registering the MCP server does **not** start the
 provider; Copilot cannot sign anything while it is down.
 
-For the local development provider, from a checkout of `cantica-tech/catalyst-users`:
+For the local development provider, you need a checkout of `cantica-tech/catalyst-users`. Once the launcher of Step 2
+exists, one command starts it and waits until it answers:
+
+```sh
+catalyst identity start --dir <catalyst-users checkout>   # later starts reuse the last checkout
+```
+
+It runs `docker compose up -d` there and waits up to 90 seconds for the realm (`--wait` changes that). Since 0.144.0 it
+also opens Docker Desktop when Docker is not running. `catalyst identity stop` stops the provider.
+
+Before the launcher exists, or to do it by hand, from the root of the checkout:
 
 ```sh
 uv sync --all-extras           # once per checkout
@@ -106,10 +119,9 @@ docker compose ps
 uv run catalyst-users whoami --system
 ```
 
-Since kernel 0.127.0, `catalyst identity start --dir <catalyst-users checkout>` runs the `docker compose up -d`
-for you and waits for the realm, once the launcher of Step 2 exists (later starts reuse the last checkout). A criterion only you will use can skip the
-provider altogether: `catalyst init --mode jōshi` (0.126.0) makes your local account its one person
-([20 §2](../20-deploy-kernel.md)).
+`whoami --system` names the machine's system account; it answers only after the first-time setup below. A criterion
+only you will use can skip the provider altogether: `catalyst init --mode jōshi` (0.126.0) makes your local account its
+one person ([20 §2](../20-deploy-kernel.md)).
 
 The first-time bootstrap (realm administrator, `catalyst-users setup`, role provisioning) is in
 [00 §3, step 2](../00-overview-and-runbook.md) and [50 — Identity, users and MCP](../50-identity-users-mcp.md).
@@ -149,12 +161,13 @@ catalyst agent install copilot
 catalyst agent status
 ```
 
-Expected output (observed on 0.133.0):
+Expected output (observed on 0.144.1):
 
 ```text
 <HOME>/.copilot/mcp-config.json: set mcpServers.catalyst
 <HOME>/.copilot/hooks/catalyst.json: set (catalyst's own file)
-note: VS Code's agent reads ~/.copilot/hooks too; register its MCP server with `catalyst agent install vscode`.
+<HOME>/.copilot/skills/catalyst/SKILL.md: set (catalyst's own file)
+note: In Copilot CLI, type `/catalyst <command>`, e.g. `/catalyst check-rules`. VS Code's agent reads ~/.copilot/hooks too; register its MCP server with `catalyst agent install vscode`.
 ```
 
 ### 7.1 What it writes, exactly
@@ -209,10 +222,20 @@ note: VS Code's agent reads ~/.copilot/hooks too; register its MCP server with `
 }
 ```
 
+**`~/.copilot/skills/catalyst/SKILL.md`** (since 0.141.0) — a personal skill, which Copilot CLI shows as the slash
+command `/catalyst`. It has Copilot call the server's `command` tool with what you typed and follow the procedure that
+comes back. One skill serves every project, so it lists no project's commands. Copilot does not start it on its own
+(`disable-model-invocation: true`).
+
+On a machine wired with an older kernel, run `catalyst agent install copilot` again: `catalyst agent status` names the
+parts that are missing.
+
 Rules the installer follows:
 
 - Only catalyst's entries change, recognised by the launcher's path; `uninstall` removes only them, and deletes
   `hooks/catalyst.json` when nothing else is left in it.
+- `SKILL.md` carries a line that marks it as catalyst's. A file of that name without the line is yours, and is never
+  touched.
 - Each JSON file that already held something of yours is backed up once as `<file>.before-catalyst`; a file catalyst
   created is not, and `uninstall` removes it (since 0.129.0).
 - A file that is not plain JSON is not rewritten: the command fails and prints the snippet to merge by hand.
@@ -275,7 +298,7 @@ echo "{\"cwd\":\"$PWD\",\"sessionId\":\"manual-test\"}" | catalyst hook stop --f
 
 The first prints `{"hookSpecificOutput": {"hookEventName": "SessionStart", "additionalContext": "…"}}` with the
 project's state and the laws. The second prints nothing and exits `0` on a healthy deployment (both observed on
-0.133.0), or
+0.144.1), or
 `{"decision": "block", "reason": "catalyst checks failed — …"}` (still exit `0`) when the session introduced a failure.
 
 Then in Copilot CLI, started from the project:
@@ -283,15 +306,15 @@ Then in Copilot CLI, started from the project:
 1. `/mcp` — the `catalyst` server is listed and connected.
 2. *"Use the catalyst tool to run `where`."* — Copilot asks to use `catalyst`, then reports the criterion.
 3. *"What are the catalyst laws for this project?"* — answered from the session-start context.
-4. `/check-rules` or *"run the catalyst command check-rules"* — Copilot calls the `command` tool, then follows the
+4. `/catalyst check-rules`, or *"run the catalyst command check-rules"* — Copilot calls the `command` tool, then follows the
    procedure it returns.
 
 ## 10. Working day to day
 
 - **Start `copilot` in the project** (or a folder inside it). The server serves the project of the client's roots,
   else its working directory, else the `cwd` a tool call passes.
-- **Commands** are the deployment's `CODE-OF-CONDUCT.md` §4 (`catalyst spec` lists them). Name one with `/<name>` or
-  in plain words; the procedure comes from the `command` tool, read at runtime, so it is correct after every
+- **Commands** are the deployment's `CODE-OF-CONDUCT.md` §4 (`catalyst spec` lists them). Run one with
+  `/catalyst <name> [<arguments>]` or in plain words; the procedure comes from the `command` tool, read at runtime, so it is correct after every
   `/sync-framework`.
 - **State the tier** (chore, fix, feature) before work starts (law L2).
 - **The assent gate** (law L3): a command that would publish exits `3` and prints its plan. Copilot shows it to you
@@ -299,10 +322,11 @@ Then in Copilot CLI, started from the project:
 - **Identity first.** Give Copilot this standing instruction (in your Copilot custom instructions, not in the
   project):
 
-  > Before identity-dependent catalyst work, check that the catalyst-users provider is reachable, then run
-  > `catalyst identity status` and `catalyst identity whoami`. If a person must sign, ask them to run
-  > `catalyst identity login`. If the provider or the MCP server is unavailable, report the blocker instead of
-  > claiming success, and always say whether a change was signed by the person or by the system account.
+  > Before identity-dependent catalyst work, run `catalyst identity status` and `catalyst identity whoami`. If the
+  > provider is the local development one and does not answer, start it with `catalyst identity start` and check again.
+  > If a person must sign, ask them to run `catalyst identity login`. If the provider or the MCP server is unavailable,
+  > report the blocker instead of claiming success, and always say whether a change was signed by the person or by the
+  > system account.
 
 ## 11. How the hooks behave
 
@@ -356,6 +380,12 @@ exits — `ok` on exit `0` with no `session.error` and nothing denied. Tokens ar
 `assistant.usage`; otherwise the run is kept with `measured: false`. `cost_usd` is always null: Copilot bills
 premium requests, not dollars.
 
+An upgrade (`catalyst agent run sync-framework`) is the exception, in two ways:
+
+- It is judged by what it left behind, not by a refused call: a missing sync or verification fails it, whatever Copilot
+  says (since 0.144.0).
+- It gets the few permissions it needs, for that run only (§13).
+
 ### 12.2 `catalyst task`
 
 ```sh
@@ -368,8 +398,9 @@ With `--agent copilot` recorded, each task runs `copilot -p "/<name> <arguments>
 
 ## 13. Permissions
 
-catalyst passes **no flag that widens Copilot's permissions**, interactive or headless. In `-p` mode Copilot denies
-any tool your configuration has not allowed, and `agent run` reports the run as not `ok`, naming the denied tools.
+catalyst passes **no flag that widens Copilot's permissions**, interactive or headless, except for an upgrade. In `-p`
+mode Copilot denies any tool your configuration has not allowed, and `agent run` reports the run as not `ok`, naming the
+denied tools.
 Allow catalyst's tools in Copilot's own configuration (or with its allow-tool options in an `AGENT_CMD` you choose),
 knowingly:
 
@@ -377,13 +408,18 @@ knowingly:
 - `catalyst` runs every CLI verb, including journaled writes. Publishing verbs remain behind the exit-`3` assent gate,
   but signed writes do not.
 
+**The exception is a headless upgrade**, `catalyst agent run sync-framework`, which could otherwise run nothing. For that
+run only, catalyst allows its own MCP server (`--allow-tool=catalyst`, since 0.141.0) and lets Copilot read and edit the
+project's criterion, but never write to the criterion's `.git` and `.venv`. Since 0.144.0 it also hides the shell from Copilot and
+its sub-agents, even where your settings allow one.
+
 The `tools: ["*"]` in `mcp-config.json` exposes all of the server's tools to Copilot; it does not pre-approve them.
 
 ## 14. Several agents, several machines
 
 - `catalyst open --agent <id>` switches the agent for a project, for you, on this machine.
 - `catalyst agent install copilot` and `catalyst agent install vscode` are complementary: the first gives Copilot CLI
-  the server and both hooks (which VS Code's agent also reads); the second registers the server in VS Code.
+  the server, the skill and the hooks (which VS Code's agent also reads); the second registers the server in VS Code.
 - A second machine: §5, `catalyst agent install copilot`, clone, `catalyst open --agent copilot`.
 
 ## 15. Uninstall
@@ -393,7 +429,8 @@ catalyst agent uninstall copilot
 catalyst agent status
 ```
 
-This removes `mcpServers.catalyst` from `~/.copilot/mcp-config.json` and deletes `~/.copilot/hooks/catalyst.json`.
+This removes `mcpServers.catalyst` from `~/.copilot/mcp-config.json` and deletes `~/.copilot/hooks/catalyst.json` and
+`~/.copilot/skills/catalyst/SKILL.md`. A `mcp-config.json` that held nothing else is removed too.
 Backups (`*.before-catalyst`) stay. Note that VS Code's agent loses the hooks too.
 
 ## 16. Troubleshooting
@@ -404,11 +441,12 @@ Backups (`*.before-catalyst`) stay. Note that VS Code's agent loses the hooks to
 | `… cannot be rewritten (not plain JSON)` | Comments in `mcp-config.json` | Merge the printed snippet by hand |
 | `/mcp` does not list `catalyst`, or it failed | Launcher missing, or the config was edited by hand | `catalyst agent status`; `catalyst runtime status`; re-run `agent install copilot` |
 | Copilot answers about the wrong project | Started outside it, or roots name another folder | Start `copilot` in the project; ask it to pass `cwd` to the tool |
-| `/check-rules` is treated as an unknown command | Copilot CLI's own slash commands come first | Say *"run the catalyst command check-rules"*; Copilot calls `command` |
+| `/check-rules` is treated as an unknown command | catalyst's commands are not slash commands of their own in Copilot CLI | Type `/catalyst check-rules` |
+| `/catalyst` is not in the slash menu | Wired before 0.141.0, or Copilot CLI was already running | `catalyst agent install copilot` again, then restart `copilot` |
 | Every stop is blocked, including old failures | No baseline: the session started in another project, no session id, or no `sessionStart` hook | Start `copilot` in the project itself; `catalyst agent status`; the block reason names the cause |
 | Hooks do not run at all | Copilot version without user-level hooks, or the file was moved | Check `~/.copilot/hooks/catalyst.json` exists; update Copilot CLI |
 | `agent run` exits `1`: CLI not on `PATH` | `copilot` not found | Install it (§6) or fix `PATH` |
 | `agent run` not `ok`, tools denied | Your Copilot permissions | §13 |
 | `agent runs` shows `measured: false` | Copilot did not report usage | Expected; the run itself is valid |
-| `no verified identity` | Provider down or login expired | §4; `catalyst identity login` |
+| `no verified identity` | Provider down or still starting, or login expired | `catalyst identity start` (§4); `catalyst identity login` |
 | A command exits `3` | Assent gate (`catalyst init` too, since 0.132.0) | Read the plan; re-run with `--yes` only after the user's yes |
