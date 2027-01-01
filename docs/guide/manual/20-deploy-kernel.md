@@ -12,7 +12,7 @@ This is the step-by-step procedure for an engineer on a fresh machine. It covers
 
 Read `10-architecture-kernel.md` first for the concepts. Sources are cited as `cantica-tech/<repo>:<path>`. **Observed** means the step was run during this documentation in a throwaway sandbox: on 2026-12-27, kernel **0.140.0** and module `software-engineering` **5.2.0**, both from the distribution repository, `HOME` pointed at a sandbox, and a single-user (jōshi) criterion standing in for catalyst-users, since no Keycloak ran in the sandbox. Every observed output below comes from that run unless it is marked with an older version. The Keycloak steps of §2, the clone of §11 and every real push were not run. Changes since kernel 0.119.2, the version of the first sandbox run, come from `cantica-tech/catalyst:CHANGELOG.md` and `framework/kernel/CLI.md`.
 
-Current releases (2027-01-01): kernel 0.144.0, `software-engineering` 5.3.0, `knowledge-base` 0.11.0, catalyst UI 0.98.4 (Catalyst Studio for VS Code and the desktop app, [70](70-catalyst-ui.md)).
+Current releases (2027-01-01): kernel 0.144.1, `software-engineering` 5.3.0, `knowledge-base` 0.11.0, catalyst UI 0.98.4 (Catalyst Studio for VS Code and the desktop app, [70](70-catalyst-ui.md)).
 
 Conventions:
 
@@ -304,13 +304,13 @@ You have two options.
 
 ```sh
 git clone git@github.com:cantica-tech/cantica-tech.git            # public; branch main
-ls cantica-tech/catalyst/kernel/            # v0.34.0 … v0.144.0
+ls cantica-tech/catalyst/kernel/            # v0.34.0 … v0.144.1
 ls cantica-tech/catalyst/modules/software-engineering/   # … v5.3.0 (the only place module releases live)
 ls cantica-tech/catalyst/modules/knowledge-base/         # … v0.11.0
 mkdir -p ~/catalyst-dl/kernel ~/catalyst-dl/se
-(cd ~/catalyst-dl/kernel && unzip -q <dist>/catalyst/kernel/v0.144.0/kernel-v0.144.0.zip)
+(cd ~/catalyst-dl/kernel && unzip -q <dist>/catalyst/kernel/v0.144.1/kernel-v0.144.1.zip)
 (cd ~/catalyst-dl/se     && unzip -q <dist>/catalyst/modules/software-engineering/v5.3.0/software-engineering-v5.3.0.zip)
-python3 ~/catalyst-dl/kernel/bin/catalyst.pyz --version     # observed: catalyst 0.144.0+g8e1d20ef780b
+python3 ~/catalyst-dl/kernel/bin/catalyst.pyz --version     # observed: catalyst 0.144.1+g5e0b511605cb
 ```
 
 Contents:
@@ -386,7 +386,7 @@ flowchart LR
 
 There is no package install. `catalyst init` (or `catalyst runtime install`) builds:
 
-- `$CATALYST_HOME/runtimes/<version>/`: a venv whose `site-packages/` holds `catalyst.pyz` and `catalyst.pth`;
+- `$CATALYST_HOME/runtimes/<version>/`: a venv whose `site-packages/` holds `catalyst.pyz`, `catalyst.pth` and, since 0.144.1, `catalyst-app/`, the same code unpacked and compiled once;
 - the launcher `$CATALYST_HOME/bin/catalyst` (plus `catalyst.cmd`).
 
 Add the launcher's directory to PATH once, for example in `~/.zshrc` or `~/.bashrc`:
@@ -1103,6 +1103,15 @@ catalyst check
 ```
 
 - **Base kernel.** The base is found next to the target zip as `…/v<deployed>/kernel-v<deployed>.zip`, or from the checkout's git tag of the deployed version. Otherwise pass `--base-kernel`.
+- **From 0.144.0 or older, install the new runtime first**, once per machine (BUG-000119):
+
+  ```sh
+  python3 <dist>/catalyst/kernel/v0.144.1/catalyst.pyz runtime install
+  ```
+
+  The catalyst that runs an upgrade builds the runtime, and one from 0.144.0 or older builds it without the compiled
+  code: the upgrade works, but commands stay slow. Once that runtime is installed, every upgrade on the machine copies
+  it. To check: `<criterion>/.venv/lib/python3*/site-packages/catalyst-app` exists.
 - **`apply` does:**
   - re-vendors `bin/catalyst.pyz`;
   - copies `INVARIANTS*`, `ANALYSIS-PLAYBOOK.md` and `definitions/README.md`;

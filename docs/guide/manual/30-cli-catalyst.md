@@ -73,6 +73,10 @@ Added on 2026-12-30 for kernel **0.143.0** (released 2026-12-31), and only this:
 questions about its artifacts, rules and gates (REQ-000151), with the other
 read-only commands.
 
+Added on 2027-01-01 for kernel **0.144.1**, and only this: what a runtime holds
+(BUG-000119), §3.4, and the stop hook in a project the session did not start in
+(BUG-000118), §4.5.
+
 **Conventions used here.**
 
 - `$CATALYST_HOME` is catalyst's home on a machine; it defaults to `$HOME/.catalyst`.
@@ -614,7 +618,7 @@ by another process — retry, or remove it if no catalyst command is running`.
 | Path | Content | Written by |
 |---|---|---|
 | `bin/catalyst` (+ `catalyst.cmd` on Windows) | The launcher | `runtime install`, `open` |
-| `runtimes/<version>/` | One venv per catalyst version/build, with `catalyst.pyz` + `catalyst.pth` in site-packages and a `catalyst-version` marker | `runtime install`, `open`, `init`, `sync apply` |
+| `runtimes/<version>/` | One venv per catalyst version/build, with `catalyst.pyz`, `catalyst.pth` and, since 0.144.1, `catalyst-app/` (the code, compiled once) in site-packages, and a `catalyst-version` marker | `runtime install`, `open`, `init`, `sync apply` |
 | `projects/<name>/criterion/` | The criterion (git repository) | `init`, `open`, `share join`, `criterion join`, `move --to-home` |
 | `projects/<name>/criterion/.venv/` | Copy of the runtime the project runs (git-ignored) | `init` (unless `--no-runtime`), `open`, `runtime install`, `sync apply` |
 | `projects/<name>/agent` | This user's agent for the project | `open --agent <id>` |
@@ -947,11 +951,14 @@ catalyst runtime prune [--yes] [--json]
 
 - `install`: extracts the running CLI as a pyz, builds
   `$CATALYST_HOME/runtimes/<version>/` once (uv `--relocatable` venv, else `venv`;
-  `catalyst.pyz` + `catalyst.pth` in site-packages; marker `catalyst-version`),
+  `catalyst.pyz` + `catalyst.pth` in site-packages and, since 0.144.1, the same code
+  unpacked and compiled once in `catalyst-app/`; marker `catalyst-version`),
   (re)writes the launcher `$CATALYST_HOME/bin/catalyst`, and, in a home-store
   project, copies the runtime into `<criterion>/.venv`. In a legacy deployment it
   says to run `catalyst migrate --apply` first. Prints `put <bin> on PATH`. Exit `1`
-  on a build failure (no uv and Python < 3.13, etc.).
+  on a build failure (no uv and Python < 3.13, etc.). Before upgrading projects from
+  0.144.0 or older, run it with the new version's own file (`python3 catalyst.pyz
+  runtime install`): an older catalyst builds the runtime without the compiled code.
 - `status`: `version`, `home`, `runtimes` (all installed), `launcher`,
   `launcher_installed`, `criterion`, `criterion_runtime`
   (`spec/runtime-status.schema.json`). Always exit `0`.
@@ -1244,7 +1251,7 @@ Decision sequence:
 4. Input has `stop_hook_active: true` (a stop hook already blocked this stop) →
    report on stderr, do **not** block again (no infinite loop), exit `0`.
 5. No session id → block with every failure, saying why. No baseline either: up to
-   0.144.0 the same; after 0.144.0 (BUG-000118) older failures count as this session's,
+   0.144.0 the same; since 0.144.1 (BUG-000118) older failures count as this session's,
    but step 7 still applies. A session has no baseline in a project it did not start in,
    or when its agent has no session-start hook.
 6. Otherwise block only on failures **not** in the session's baseline; if all
@@ -1265,8 +1272,8 @@ names it decides.
 | no one, and another session was at work here | reports it: "no session is recorded as writing" it. Journal it only if you wrote it |
 
 A session was at work beside this one when a hook of its ran at most an hour before
-this one started, or later; with no baseline, when one ran in the last hour (after
-0.144.0). A file the edit tools of both wrote blocks both. From 0.138.0 to
+this one started, or later; with no baseline, when one ran in the last hour (since
+0.144.1). A file the edit tools of both wrote blocks both. From 0.138.0 to
 0.143.0 only Claude Code's edit tools were recorded, and a file in no record blocked every
 session (BUG-000098).
 
@@ -1308,7 +1315,7 @@ after-tool hook, wired for Claude Code and, since 0.144.0, Copilot:
   changed as it ran. A file a command writes without naming it, such as a generator's
   output, is not found.
 - A Copilot sub-agent's files count as its parent session's.
-- After 0.144.0 a file of another governed project is recorded in that project
+- Since 0.144.1 a file of another governed project is recorded in that project
   (BUG-000118). A session whose agent sits in a folder no project governs records nothing.
 - It prints nothing and always exits `0`. After a shell command it runs in the
   background, so the command does not wait for it (Copilot in PowerShell aside).

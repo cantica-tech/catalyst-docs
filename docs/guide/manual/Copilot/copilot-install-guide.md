@@ -327,7 +327,7 @@ sequenceDiagram
 
 - Only failures the session **introduced** block; older ones are reported and counted (ADR-002). Without a session
   id every failure blocks. Without a baseline, as in a project the session did not start in, older failures block too,
-  but after 0.144.0 not the files another session wrote. The reason says why.
+  but since 0.144.1 not the files another session wrote. The reason says why.
 - After each edit and shell command, `postToolUse` records the files written (since 0.144.0). It runs in the background,
   except in PowerShell. A new unjournaled file another session wrote is left to that session; one no session is recorded
   for blocks only a session that was alone ([30 §4.5](../30-cli-catalyst.md#45-catalyst-hook-stop)). Wired before 0.144.0?
