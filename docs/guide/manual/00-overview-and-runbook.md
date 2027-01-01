@@ -34,7 +34,8 @@ What changed since the 2026-12-10 edition, in one place (kernel 0.134.0 to 0.143
 - **Python 3.13 is the minimum** (0.140.0); `init` journals every file it installs (0.140.0).
 - **`catalyst brief <file>`** (0.138.0) shows what went wrong in a file before, for whoever is about to change it.
   `catalyst hook edit` records which session wrote each file, so the Stop hook blocks a session on its own files only
-  (run `catalyst agent install claude-code` again to wire it).
+  (run `catalyst agent install claude-code` again to wire it). Since 0.144.0 it also records what a session's shell
+  commands write, and works for Copilot: run `catalyst agent install claude-code` or `copilot` again.
 - **Logs and rotation** (0.136.0, 0.137.0): every `catalyst` run is logged under
   `$HOME/.catalyst/projects/<part>/logs/`; logs and journal shards rotate, daily by default, and `catalyst settings`
   changes that.

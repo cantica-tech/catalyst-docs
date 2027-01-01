@@ -442,7 +442,7 @@ catalyst agent install claude-code
 catalyst agent status
 ```
 
-Observed output (0.140.0; `hooks.PostToolUse` is new since 0.138.0):
+Observed output (0.140.0; `hooks.PostToolUse` is new since 0.138.0, and 0.144.0 adds `hooks.PostToolUseFailure` to both lines):
 
 ```text
 <HOME>/.claude/settings.json: set hooks.Stop, hooks.SessionStart, hooks.PostToolUse
@@ -458,7 +458,8 @@ What it writes:
 - **`~/.claude/settings.json`**:
   - `hooks.Stop` → `<launcher> hook stop`, the end-of-turn check, which blocks on failures the session introduced (ADR-002);
   - `hooks.SessionStart` → `<launcher> hook start --quiet`, which records the session's baseline of existing failures;
-  - `hooks.PostToolUse` (after `Edit`, `Write`, `MultiEdit`, `NotebookEdit`) → `<launcher> hook edit`, which records the files this session writes, so `hook stop` leaves another session's to it (since 0.138.0).
+  - `hooks.PostToolUse` (after `Edit`, `Write`, `MultiEdit`, `NotebookEdit`) → `<launcher> hook edit`, which records the files this session writes, so `hook stop` leaves another session's to it (since 0.138.0);
+  - `hooks.PostToolUse` and `hooks.PostToolUseFailure` (after `Bash`, `PowerShell`) → the same, in the background, for the files a shell command names and changes (since 0.144.0).
 - **Backups:** each JSON file that already held something of yours is backed up once as `<file>.before-catalyst`;
   a file catalyst created is not, and `uninstall` removes it, with the directories it leaves empty (since 0.129.0,
   BUG-000068). Observed: on a sandbox with no `~/.claude/settings.json` before, `uninstall` left none.
@@ -468,7 +469,7 @@ What `catalyst agent install claude-code` touches, all at user level:
 ```mermaid
 flowchart LR
   Cmd["catalyst agent install claude-code"] -- "claude mcp add --scope user" --> J["~/.claude.json<br/>MCP server catalyst: launcher mcp, stdio"]
-  Cmd --> S["~/.claude/settings.json<br/>hooks.Stop: hook stop<br/>hooks.SessionStart: hook start --quiet<br/>hooks.PostToolUse: hook edit"]
+  Cmd --> S["~/.claude/settings.json<br/>hooks.Stop: hook stop<br/>hooks.SessionStart: hook start --quiet<br/>hooks.PostToolUse, hooks.PostToolUseFailure: hook edit"]
   J -. "backup once" .-> BJ["~/.claude.json.before-catalyst"]
   S -. "backup once" .-> BS["settings.json.before-catalyst"]
   Cmd -. "nothing" .-> P["any project"]

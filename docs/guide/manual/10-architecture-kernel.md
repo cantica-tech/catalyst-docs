@@ -527,6 +527,7 @@ $HOME/.catalyst/projects/<name>/criterion/
     catalyst/                   local state, never committed or pushed:
       last-check.json           last `check` result (feeds the footer line)
       sessions/<session>.json   hook-start baselines (ADR-002), pruned after a week
+      sessions/<session>.edits  the files its edit tools wrote (0.138.0); .shell: its shell commands' (0.144.0)
       ids.json                  per-prefix / per-domain high-water marks
       integrity                 cached integrity results per merge HEAD
     refs/catalyst/journal       pins of criterion blobs; refs/catalyst/remote-journal once shared
@@ -1098,8 +1099,8 @@ flowchart TD
 
 | Agent | What `install` writes |
 |---|---|
-| `claude-code` | `claude mcp add --scope user catalyst -- $CATALYST_HOME/bin/catalyst mcp` (into `~/.claude.json`); `~/.claude/settings.json` `hooks.Stop` = `catalyst hook stop`, `hooks.SessionStart` = `catalyst hook start --quiet`, `hooks.PostToolUse` = `catalyst hook edit` (0.138.0) |
-| `copilot` | `~/.copilot/mcp-config.json`, `~/.copilot/hooks/catalyst.json` (also read by VS Code's agent) |
+| `claude-code` | `claude mcp add --scope user catalyst -- $CATALYST_HOME/bin/catalyst mcp` (into `~/.claude.json`); `~/.claude/settings.json` `hooks.Stop` = `catalyst hook stop`, `hooks.SessionStart` = `catalyst hook start --quiet`, `hooks.PostToolUse` = `catalyst hook edit` (0.138.0; after shell commands too, with `hooks.PostToolUseFailure`, 0.144.0) |
+| `copilot` | `~/.copilot/mcp-config.json`, `~/.copilot/hooks/catalyst.json` (`sessionStart`, `agentStop` and, since 0.144.0, `postToolUse`; also read by VS Code's agent) |
 | `vscode` | user-profile `mcp.json` |
 | `cursor` | `~/.cursor/mcp.json`, `hooks.json` |
 | `codex` | `[mcp_servers.catalyst]` in `~/.codex/config.toml`; `$CODEX_HOME/hooks.json` (else `~/.codex`) with the Stop hook and, since 0.120.0, the session-start hook `catalyst hook start --quiet` (BUG-000048) |
@@ -1124,6 +1125,7 @@ Only catalyst's entries change (they are recognised by the launcher path, in JSO
 
 - It runs the same pass as `check`.
 - **ADR-002**: a failure present in the session's baseline is reported but does not block; only new failures block (exit 2). With no session id or baseline, every failure blocks.
+- A new unjournaled file is charged to the session recorded as writing it (0.138.0, 0.144.0): see [30 §4.5](30-cli-catalyst.md#45-catalyst-hook-stop).
 - If the hook has already blocked this stop, it reports without blocking again, so a session cannot loop.
 - It fails closed: an internal error gives exit 2. Outside a deployment it exits 0. With `governance = "suspended"` it exits 0.
 - `--format exit2|json|gemini|cursor` adapts the output to each agent.
@@ -1141,7 +1143,9 @@ flowchart TD
   B -- "no" --> C["run the check pass"]
   C -- "internal error" --> X1["exit 2, fails closed"]
   C --> N{"a failure not in the session baseline?<br/>no baseline: every failure counts"}
-  N -- "yes" --> X2["exit 2: block"]
+  N -- "yes" --> W{"every one about a file another session wrote,<br/>or of no recorded writer beside another session?"}
+  W -- "no" --> X2["exit 2: block"]
+  W -- "yes" --> Z3["exit 0, those files reported"]
   N -- "no" --> Z2["exit 0, baseline failures reported"]
 ```
 

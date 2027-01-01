@@ -32,7 +32,7 @@ It is written against kernel **0.133.0**, from `cantica-tech/catalyst` (`scripts
 8. [Step 5 — Put a project under catalyst, or open one](#8-step-5--put-a-project-under-catalyst-or-open-one)
 9. [Step 6 — Verify the whole chain](#9-step-6--verify-the-whole-chain)
 10. [Working day to day](#10-working-day-to-day)
-11. [How the two hooks behave](#11-how-the-two-hooks-behave)
+11. [How the hooks behave](#11-how-the-hooks-behave)
 12. [Running commands headless](#12-running-commands-headless)
 13. [Permissions](#13-permissions)
 14. [Several agents, several machines](#14-several-agents-several-machines)
@@ -47,6 +47,7 @@ It is written against kernel **0.133.0**, from `cantica-tech/catalyst` (`scripts
 | The CLI as a tool | The server's **`catalyst` tool** | Runs any verb through the launcher, in the project's pinned version |
 | The laws | The server's **instructions**, and the session-start hook's context | `hook start --format json` injects the project's state and the laws as `additionalContext` |
 | A session baseline | **`sessionStart` hook** | Records what `catalyst check` already fails on (ADR-002) |
+| Another session's work does not block yours | **`postToolUse` hook**: `catalyst hook edit` (since 0.144.0) | Records the files this session's edit tools and shell commands write; a sub-agent's count as its parent's |
 | No turn ends with a broken deployment | **`agentStop` hook**: `catalyst hook stop --format json` | Prints `{"decision":"block","reason":…}` on new failures, which keeps Copilot working |
 | Headless runs | `catalyst agent run` (Copilot adapter) | `copilot -p … --output-format json`; replies, tools, denials, turns, duration; tokens when Copilot reports them; no dollar cost |
 
@@ -58,7 +59,7 @@ Nothing is written into a project. A governed project holds `catalyst.toml` and 
 flowchart LR
   subgraph User["Your user account (once per machine)"]
     M["~/.copilot/mcp-config.json<br/>mcpServers.catalyst"]
-    H["~/.copilot/hooks/catalyst.json<br/>sessionStart + agentStop"]
+    H["~/.copilot/hooks/catalyst.json<br/>sessionStart + postToolUse + agentStop"]
     L["~/.catalyst/bin/catalyst<br/>(the launcher)"]
   end
   subgraph Home["~/.catalyst/projects/name/criterion"]
@@ -187,6 +188,15 @@ note: VS Code's agent reads ~/.copilot/hooks too; register its MCP server with `
         "timeoutSec": 30
       }
     ],
+    "postToolUse": [
+      {
+        "type": "command",
+        "matcher": "edit|create|apply_patch|bash|powershell",
+        "bash": "input=$(cat); (printf '%s' \"$input\" | /Users/you/.catalyst/bin/catalyst hook edit) >/dev/null 2>&1 &",
+        "powershell": "/Users/you/.catalyst/bin/catalyst hook edit",
+        "timeoutSec": 30
+      }
+    ],
     "agentStop": [
       {
         "type": "command",
@@ -294,7 +304,7 @@ Then in Copilot CLI, started from the project:
   > `catalyst identity login`. If the provider or the MCP server is unavailable, report the blocker instead of
   > claiming success, and always say whether a change was signed by the person or by the system account.
 
-## 11. How the two hooks behave
+## 11. How the hooks behave
 
 ```mermaid
 sequenceDiagram
@@ -317,10 +327,14 @@ sequenceDiagram
 
 - Only failures the session **introduced** block; older ones are reported and counted (ADR-002). Without a session
   id or a baseline every failure blocks, and the reason says why.
+- After each edit and shell command, `postToolUse` records the files written (since 0.144.0). It runs in the background,
+  except in PowerShell. A new unjournaled file another session wrote is left to that session; one no session is recorded
+  for blocks only a session that was alone ([30 §4.5](../30-cli-catalyst.md#45-catalyst-hook-stop)). Wired before 0.144.0?
+  Run `catalyst agent install copilot` again.
 - If the agent marks a stop as already blocked (`stop_hook_active`), the hook reports without blocking again, so an
   unfixable failure cannot loop. Copilot's own retry limits apply too.
 - A crash inside the check is a block with the reason (fail closed).
-- Outside a project both hooks print nothing and exit `0`.
+- Outside a project the hooks print nothing and exit `0`.
 - `governance = "suspended"` in `catalyst.toml` (an owner's decision) turns the stop check off.
 - Time-outs: 30 s for the start, 120 s for the stop. A very large criterion may need a longer `timeoutSec`; edit
   `hooks/catalyst.json` and re-check after any `agent install`, which rewrites it.
