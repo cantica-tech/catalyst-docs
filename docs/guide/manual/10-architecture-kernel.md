@@ -184,7 +184,7 @@ flowchart LR
 |---|---|---|
 | `cantica-tech/catalyst` | public | Kernel sources, CLI sources, docs, ADRs, release scripts. Branches `development` → `main` → `release`; tags `X.Y.Z` (older tags `vX.Y.Z`). |
 | `cantica-tech/cantica-tech` | public | **Distribution repository**: released kernel zips, module zips, VS Code `.vsix`, an example project. Branch `main` only. |
-| `cantica-tech/catalyst-software-engineering` | public | Process module `software-engineering` (5.2.1 on 2026-12-29, `kernel_version >=0.139.0`). Tags on `main` (no `release` branch); no release zip in the repository since 3.5.0. |
+| `cantica-tech/catalyst-software-engineering` | public | Process module `software-engineering` (5.3.0 on 2027-01-01, `kernel_version >=0.144.0`). Tags on `main` (no `release` branch); no release zip in the repository since 3.5.0. |
 | `cantica-tech/catalyst-knowledge-base` | public | Process module `knowledge-base` (KBM, 0.11.0, `kernel_version >=0.130.0`). It is also a CI fixture of the kernel (tag `0.11.0` in `tests.yml` since 2026-12-30). |
 | `cantica-tech/catalyst-users` | public | Identity facade (Keycloak). Its stdlib core is **vendored** into the kernel under `scripts/catalyst/identity/` (release 0.12.0 since kernel 0.131.0, see `VERSION`). |
 | `<project>-criterion` (convention) | **private** | Each project's own criterion repository (shared branch `criterion`). |
@@ -280,7 +280,7 @@ catalyst/
   tests/                  pytest suite
   beta/                   QUICKSTART.md, TRIAL.md, FEEDBACK.md
   docs/                   roadmap.md, decisions.md, adr/ (ADR-001..022), design/ (01a..35), results/, plans/
-  .github/workflows/      deployment-rules.yml, tests.yml, standards.yml, retry-stalled.yml
+  .github/workflows/      deployment-rules.yml, tests.yml, tests-optional.yml, standards.yml, security.yml, retry-stalled.yml
   dist/                   (git-ignored) dist/catalyst.pyz from `task build:cli`
   catalyst/               (git-ignored) release output: catalyst/kernel/v<ver>/{kernel-v<ver>.zip,catalyst.pyz,manifest.json}
 ```
@@ -641,7 +641,7 @@ Legacy keys are read, never written: `name`, `framework_version`, `agent-source`
 
 - A module repository holds `module.yaml` (manifest: id, version, `kernel_version` range, entity types/ETDs, tiers, aliases, namespace, `required_paths`…; in manifest format 3 the types are declared inline under `entities`, as SE 4.x does, else in `schemas/*.yaml`), `templates/`, `definitions/`, `rules-of-rules.module.md`, `code-of-conduct.module.md`, `INVARIANTS.module.md`, `migrations/`, and optionally `guides/` (since kernel 0.129.0), `skills/` and `ui/`. Since kernel 0.130.0 the manifest's `roles` declares the module's **own** roles (`id`, `name`, `actions`, `reconciliation`), granting only its own commands; it never names or extends a kernel role (the kernel keeps Contributor, Rule Steward, Release Manager, Observer, Admin and Criterion Admin), and `catalyst role document` prints the kernel's roles then each module's, each with its `owner`. A type may also name its one creating command (`created_by`, since 0.122.0; `created_by_exclusive`, since 0.124.0). `Taskfile.module.yml` has not been read since kernel 0.70.0 (`MODULE-SPECIFICATION.md` §2, §6.5); SE removed its copy in 3.5.0, and the manifest's `contributions.taskfile` is deprecated and ignored.
 - **Release tree.** A module release zip is the shipped files plus a `manifest.json`; it lives only in the distribution repository (`cantica-tech/cantica-tech:catalyst/modules/<id>/v<ver>/`) since kernel 0.121.0, and its manifest's `entry` names a UI bundle only when the release ships one. `init` and `sync` seed the same tree into `criterion/modules/<id>/` and record its sha256 (LF-normalised) in `modules/modules.json`. `catalyst module verify` and `check` recompute the hash.
-- **Kernel range.** `init` refuses a module whose `kernel_version` excludes the kernel (`versions.py`). SE 5.2.1 declares `>=0.139.0` (the first kernel that reads its merge table), KBM 0.11.0 `>=0.130.0`.
+- **Kernel range.** `init` refuses a module whose `kernel_version` excludes the kernel (`versions.py`). SE 5.3.0 declares `>=0.144.0` (the first kernel with its `children_status` guard), KBM 0.11.0 `>=0.130.0`.
 - **Several modules.** `catalyst module install <dir|zip|git-url[@ref]>` adds one beside the first. It refuses collisions on: ID, prefix, folder, definition, namespace, meta-rule ID, command, conflicting tier, a different grounding type, a role id already held (since 0.130.0), or a guide name already installed (since 0.129.0). `catalyst module audit <module checkout>` runs a module's role-ownership audit. Modules are loaded in `modules.json` order. The second module's invariants stay in its own folder.
 - **Kernel purity (INV-30).** `scripts/check_kernel_purity.py` derives a denylist from the catalogued modules and fails if the kernel, `scripts/` or root docs (CHANGELOG included) name a module, prefix, folder or command, or (since 0.130.0) a module's role outside the frozen migrations.
 
@@ -1439,7 +1439,7 @@ flowchart LR
 - `task release` packages and runs the checks without publishing. `task release:publish PUBLISH_DIR=<dir> -- [--module <id>] [--no-kernel]` adds `--push`, which commits and pushes **the distribution repository alone**: since 0.121.0 (REQ-000112) nothing is written into a module repository (before, each module's zip was committed to its own `main`). A release manifest's `entry` names the module's built UI bundle (`module.yaml`'s `entry`, else `ui/index.js`) only when the release ships it.
 - Distribution layout (`cantica-tech/cantica-tech`):
   - `catalyst/kernel/v<ver>/{kernel-v<ver>.zip, catalyst.pyz, manifest.json}` (v0.34.0 … v0.144.0 present on 2027-01-01);
-  - `catalyst/modules/software-engineering/v<ver>/software-engineering-v<ver>.zip` (+manifest; latest v5.2.1);
+  - `catalyst/modules/software-engineering/v<ver>/software-engineering-v<ver>.zip` (+manifest; latest v5.3.0);
   - `catalyst/modules/knowledge-base/v<ver>/…` (latest v0.11.0);
   - `catalyst/vsix/` (VS Code extension, published from catalyst-ui);
   - `catalyst/example/` (a small governed project).
@@ -1451,22 +1451,24 @@ flowchart LR
 
 ## 23. CI workflows
 
-`cantica-tech/catalyst:.github/workflows/`; the first three are triggered on `pull_request` and on push to `development`, with `contents: read` permissions:
+`cantica-tech/catalyst:.github/workflows/`; the first four are triggered on `pull_request` and on push to `development`, with `contents: read` permissions:
 
 | Workflow | Jobs |
 |---|---|
 | `deployment-rules.yml` | Python 3.13. Clones every catalogued module. For each one, installs a **scratch deployment** (`python3 -m catalyst init …` into a scratch `CATALYST_HOME`, one per module, with `CATALYST_ALLOW_STATIC_IDENTITY=1`; the legacy `--at` is gone since 0.120.0), then runs `check_deployment.py --require`, `check_command_parity.py --require` and `catalyst check`. Then runs `check_kernel_purity.py` (modules dir from `CATALYST_MODULES_DIR`) and `catalyst trace --pattern-only <range>` (every commit cites an ID or is `chore:`). Job `journal` (since 0.123.0): clones the private criterion with the read-only deploy key `CRITERION_DEPLOY_KEY` and runs `catalyst unrecorded --strict` and a full `catalyst trace` over the pushed or pull-request range (`scripts/ci_range.py`); it fails a pull request into `main` or `release`, warns elsewhere, and without the secret prints a notice and checks nothing. Job `catalyst-gate` (since 0.131.0, pull requests only): clones the criterion the same way and runs `catalyst gate --rules` and `catalyst gate "$BASE_SHA..$HEAD_SHA"`; without the secret it fails rather than skipping. |
 | `tests.yml` | pytest on ubuntu/macos/windows × Python 3.13 (3.15 in `tests-optional.yml`, on pushes to `development` only, never blocking and never retried), with `cantica-tech/catalyst-knowledge-base@0.11.0` checked out as the second-module fixture (`CATALYST_KB_MODULE`, `CATALYST_REQUIRE_FIXTURES=1`). Time limits: 50 minutes on Windows, 20 on macOS (12 before 2026-12-29), 5 on Linux. |
 | `standards.yml` | `cantica-tech/standards/.github/workflows/lint.yml@v0.1.3` (ruff lint/format, typecheck). |
+| `security.yml` | Since 2027-01-01, also every day once it is on `main`: clones the criterion, installs the tools it names, then `catalyst security gate <base>..<head>`, or `catalyst security watch` every day. The gate only warns while `REPORT_ONLY` is `"true"`; the log shows counts only ([40 §12.6](40-modules.md#126-the-gate-on-github-step-by-step)). |
 | `retry-stalled.yml` | On a completed `Tests` run that did not succeed: reruns its failed jobs once when `scripts/retry_stalled.py` finds a macOS job that stalled (never got a runner); never checks out the run's code. |
 
-The three main workflows and what each runs:
+The four main workflows and what each runs:
 
 ```mermaid
 flowchart LR
   Ev["pull_request, or push to development"] --> DR["deployment-rules.yml"]
   Ev --> T["tests.yml"]
   Ev --> St["standards.yml"]
+  Ev --> Se["security.yml"]
   DR --> DR1["a scratch deployment per catalogued module"]
   DR1 --> DR2["check_deployment.py, check_command_parity.py, catalyst check"]
   DR --> DR3["check_kernel_purity.py"]
@@ -1475,6 +1477,7 @@ flowchart LR
   DR --> DR6["catalyst-gate job, pull requests:<br/>catalyst gate base..head"]
   T --> T1["pytest on ubuntu, macos, windows<br/>Python 3.13<br/>KBM 0.11.0 as the second-module fixture"]
   St --> S1["standards lint.yml@v0.1.3<br/>ruff lint and format, typecheck"]
+  Se --> Se1["catalyst security gate base..head<br/>every day: catalyst security watch"]
 ```
 
 `task check:all` runs the same checks locally (deployment, command parity, kernel purity, pytest). The standards tasks come from a sibling `../standards` checkout (`STANDARDS_DIR`, optional include).

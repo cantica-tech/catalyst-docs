@@ -316,7 +316,7 @@ flowchart LR
 | 2.2 | ~~**Release zips committed in the module repo**~~ (removed in 3.5.0) | ~~34 committed zips under `catalyst/modules/…`.~~ | An old release flow wrote distribution-layout output into the repo; since kernel 0.121.0 the packager writes nothing there. | The distribution repo is the only home. | commit `85beef4` |
 | 2.3 | ~~**`ROADMAP.md` is a stale "Draft/Proposed" plan**~~ | — | Marked historical on 2026-10-31. | Read it as history. | ROADMAP.md |
 | 2.4 | **Aliases are load-bearing** | The 3.1.0 regression broke `/create-*` and <code>/roadmap-add\&#124;update\&#124;merge\&#124;remove</code>; fixed in 3.1.1. 3.1.0 is not in the distribution repo. | ADR-020/021 keep old names as aliases. | Test aliases on every release. | commit `23cea3c`; cantica-tech/catalyst:docs/adr/ADR-020, ADR-021 |
-| 2.5 | **Minimum-kernel pins** | 3.0.0 needs ≥ 0.57.0; 3.3.0 to 3.6.0 need ≥ 0.83.0; 4.2.0 needs ≥ 0.133.0 (its `subsections_have` guard and guards that apply from a date); 5.2.1, the current release, needs ≥ 0.139.0 (its merge table). | See 1.4.1. | — | module.yaml |
+| 2.5 | **Minimum-kernel pins** | 3.0.0 needs ≥ 0.57.0; 3.3.0 to 3.6.0 need ≥ 0.83.0; 4.2.0 needs ≥ 0.133.0 (its `subsections_have` guard and guards that apply from a date); 5.2.1 needs ≥ 0.139.0 (its merge table); 5.3.0, the current release, needs ≥ 0.144.0 (its `children_status` guard). | See 1.4.1. | — | module.yaml |
 | 2.6 | **CI is lint and the roles audit only** | No tests run on the module itself. | It is exercised by the kernel's Deployment Rules job instead (1.1.2). Since 4.0.0 a Roles workflow runs the latest kernel's `catalyst module audit` (kernel 0.130.0) on it. | — | .github/workflows/standards.yml, roles.yml |
 | 2.8 | ~~**`REQ.Feature`'s back-reference was named `Requirements`**~~ (fixed in 3.5.0) | The feature's field is `Requirement(s)`. | Fixed in 3.5.0. | — | commit `cc6872a` |
 | 2.9 | **New, 3.6.0: a roadmap row is Done once every linked item is closed** | A row linking only features turns `Done` when they close; before, only linked requirements could make it `Done`. | `/show-backlog`'s rule. | Run `/show-backlog` after closing features. | commit `e43c912` |
@@ -482,7 +482,7 @@ sequenceDiagram
 
 The 2026-11-01 lags that closed: catalyst-mcp pins catalyst-users 0.11.0 (0.4.2) and catalyst-kb-engine 0.11.1
 (0.16.3). Closed since 2026-12-10:
-every deployment of the fleet but catalyst-software-engineering's (0.143.0) is at kernel 0.144.0, catalyst-docs' included, and SE's `.standards/` is current. What lags now:
+every deployment of the fleet is at kernel 0.144.0, catalyst-docs' included, and SE's `.standards/` is current. What lags now:
 
 | Consumer | Pins | Current |
 |---|---|---|
@@ -582,7 +582,7 @@ of these were fixed but 7.3 and 8.2's Ollama install, and 9.1's cause was found.
 | A proposal is refused only when a part it changes has moved | kernel 0.141.0 | 1.7 |
 | Zipped journal shards need kernel 0.136.0 or later | kernel 0.136.0 | 1.4.15 |
 | The macOS tests may take 20 minutes | 2026-12-29 | 1.1.14 |
-| SE 5.2.1 needs kernel ≥ 0.139.0; KBM 0.11.0 still ≥ 0.130.0 | 2026-12 | 1.4.1, 2.5, 3.2 |
+| SE 5.3.0 needs kernel ≥ 0.144.0; KBM 0.11.0 still ≥ 0.130.0 | 2027-01 | 1.4.1, 2.5, 3.2 |
 | A single-user project is shown without a login | catalyst UI 0.97.0 | 4.20 |
 | Search weights and title vectors belong to the build | engine 0.17.0, 0.18.0 | 7.7, 7.10 |
 | The public site shows `main`, last merged 2026-12-03 | open | 8.7 |

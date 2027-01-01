@@ -4,7 +4,7 @@ classification: Public
 ---
 
 > Chapter of the catalyst fleet hand-off documentation. State as read on 2026-10-31, refreshed on 2026-11-01,
-> 2026-12-10, 2026-12-30, 2026-12-31 and 2027-01-01: kernel 0.144.0 (`cantica-tech/catalyst`), software-engineering module 5.2.1
+> 2026-12-10, 2026-12-30, 2026-12-31 and 2027-01-01: kernel 0.144.0 (`cantica-tech/catalyst`), software-engineering module 5.3.0
 > (`cantica-tech/catalyst-software-engineering`), knowledge-base module 0.11.0
 > (`cantica-tech/catalyst-knowledge-base`), distribution repository `cantica-tech/cantica-tech`.
 > Sources are cited as `cantica-tech/<repo>:<path>`. Everything here was read from the public repositories; the few things that could not be verified are listed in §11.
@@ -92,7 +92,7 @@ Two production modules exist, listed in `cantica-tech/catalyst:framework/modules
 
 | Id | Repository | Default branch | Version | Kernel range |
 |---|---|---|---|---|
-| `software-engineering` | `cantica-tech/catalyst-software-engineering` | `main` | 5.2.1 (2026-12-29) | `>=0.139.0` |
+| `software-engineering` | `cantica-tech/catalyst-software-engineering` | `main` | 5.3.0 (2027-01-01) | `>=0.144.0` |
 | `knowledge-base` | `cantica-tech/catalyst-knowledge-base` | `development` (since 2026-11-01; the catalogue lists `main`) | 0.11.0 (2026-12-16) | `>=0.130.0` |
 
 A third, `security` (`cantica-tech/catalyst-security`, 0.1.1 released on 2026-12-31, kernel `>=0.143.0`), is in the
@@ -170,7 +170,7 @@ catalyst-governed project, as `catalyst-knowledge-base` is).
 |---|---|---|---|---|
 | `id` | yes | lowercase-hyphen id; equals the repo suffix | `software-engineering` | `knowledge-base` |
 | `name` | yes | human name | Software Engineering Process Module | Knowledge Base Module |
-| `version` | yes | SemVer; keep equal to `version.txt` | 5.2.1 | 0.11.0 |
+| `version` | yes | SemVer; keep equal to `version.txt` | 5.3.0 | 0.11.0 |
 | `description` | yes | one line | … | … |
 | `grounding_type` | yes | kernel entity every module artifact grounds to (INV-5) | `rule` | `rule` |
 | `kernel_version` | no | version specifier; enforced by `init`, `sync`, `module install`, reported by `check`; becomes `kernelVersion` in the release manifest | `>=0.139.0` | `>=0.130.0` |
@@ -419,7 +419,7 @@ and the KBM repository itself).
 | Path | Role |
 |---|---|
 | `module.yaml` (≈35 KB) | format 3: tiers, namespace `SE`, aliases, `pull_requests`, `guides`, the 9 types, 11 commands, the merge table, templates, definitions, required paths, `roles`, contributions |
-| `version.txt` | `5.2.1` |
+| `version.txt` | `5.3.0` |
 | `code-of-conduct.module.md` | §3 type table, §4 commands and their procedures |
 | `rules-of-rules.module.md` | the tier table and `rr-SE-001`..`rr-SE-007` |
 | `INVARIANTS.module.md` | law SE-L1 and the invariants |
@@ -476,9 +476,9 @@ and `ADR` each declare `created_by` (`/create-bug`, `/create-req`, `/create-test
 |---|---|---|---|---|---|
 | `BUG-` | Bug | `development/bugs/` | required, `Targets` → rule | `Open` → `Under Review` → `Fixed` → **`Closed`**, **`WontFix`** | `Fixed`, `Closed`: `children_closed: Steps` |
 | `REQ-` | Requirement | `requirements/` | required, `Targets` → rule | `Draft` → `Proposed` → `Vetted` → `Active` → **`Completed`**, **`Abandoned`** | `Completed`: `nonempty: Steps`, `children_closed: Steps`, `children_closed: Functional requirements since 2026-12-10` (5.0.0); `Steps` `required_when_closed` |
-| `FR-` | Functional requirement | `functional-requirements/` | inherited via `Requirement` | `Draft` → `Specified` → **`Verified`**, **`Not testable`**, **`Dropped`** | `Verified`: `nonempty: Tests`, `children_closed: Tests` (since 2026-12-10); `Not testable`: `section_written: Why no test` |
+| `FR-` | Functional requirement | `functional-requirements/` | inherited via `Requirement` | `Draft` → `Specified` → **`Verified`**, **`Not testable`**, **`Dropped`** | `Verified`: `nonempty: Tests`, `children_status: Tests / Passing` (since 2026-12-10; `children_closed: Tests` before 5.3.0); `Not testable`: `section_written: Why no test` |
 | `HK-` | House-keeping | `development/house-keeping/` | required, `Targets` → rule (may say "none" explicitly) | `Open` → **`Completed`** | — |
-| `TEST-` | Test | `tests/` | required, `Targets` → rule; shown under its first `Functional requirements` (`parent_field`) | `Draft`, `Active`, **`Passing`**, `Failing`, `Disabled` | `Passing`: `nonempty: Last passed since 2026-12-10` (4.2.0) |
+| `TEST-` | Test | `tests/` | required, `Targets` → rule; shown under its first `Functional requirements` (`parent_field`) | `Draft`, `Active`, **`Passing`**, `Failing`, **`Disabled`** (closed since 5.3.0) | `Passing`: `nonempty: Last passed since 2026-12-10` (4.2.0) |
 | `STEP-` | Step | `steps/` | inherited via `Parent` | `planned` → `in-progress` → **`done`**, **`abandoned`** (lowercase) | `done`: `section_written: Verification` |
 | `FEAT-` | Feature | `features/` | none | `Draft` → `Triaged` → `Active` → **`Completed`**, **`Abandoned`** | — |
 | `ADR-` | Decision | `decisions/` | none | `Proposed` → **`Accepted`**, **`Rejected`**, **`Superseded`** | — |
@@ -627,7 +627,7 @@ and Last passed (text: the date of its last successful run and the command that 
 `Passing` without `Last passed` (guard `nonempty: Last passed since 2026-12-10`; a test already `Passing` before then
 is not flagged).
 
-The test states (closed state `Passing`; `Failing` and `Disabled` record why in Actual outcome):
+The test states (closed states `Passing` and, since 5.3.0, `Disabled`; `Failing` and `Disabled` record why in Actual outcome):
 
 ```mermaid
 stateDiagram-v2
@@ -932,6 +932,7 @@ The releases after 5.0.2 have no migration either:
 | 5.1.0 | 0.134.0 (takes effect from 0.138.0) | `BUG` declares `in_brief` and `brief_order: Severity`: `catalyst brief <file>` shows a file's past bugs, the most severe first, without `--type` | nothing |
 | 5.2.0 | 0.139.0 | the merge table for `REQ` (§3.11); a Stakeholder's reconciliation level is `propose`, no longer `none` | provision the roles again (`catalyst role document`, then `catalyst-users roles provision`) |
 | 5.2.1 | 0.139.0 | only the texts: what the merge table does once an admin turns it on (kernel 0.142.0) | nothing |
+| 5.3.0 | 0.144.0 | a `Disabled` test is closed and leaves the backlog, once its Actual outcome says why (tests disabled before 2026-12-31 are spared); a functional requirement is still `Verified` only when all its tests are `Passing` | nothing |
 
 ### 3.10 UI package
 
@@ -1784,7 +1785,7 @@ flowchart TD
 ```text
 cantica-tech/cantica-tech:catalyst/modules/
   README.md
-  software-engineering/v1.0.0 … v5.2.1/{manifest.json, software-engineering-v<ver>.zip}
+  software-engineering/v1.0.0 … v5.3.0/{manifest.json, software-engineering-v<ver>.zip}
   knowledge-base/v0.2.0 … v0.11.0/{manifest.json, knowledge-base-v<ver>.zip}   (v0.4.x not published)
 ```
 
@@ -1795,19 +1796,19 @@ Consumers: `catalyst module install <zip>`; `catalyst sync apply --module <zip>`
 
 The module each public fleet repository names in its `catalyst.toml` (its first module; a deployment's full module list
 and installed versions are kept in its criterion's `modules/modules.json`), as read on 2026-12-31. Every criterion governed by SE runs 5.2.1;
-catalyst-docs' runs KBM 0.11.0, which catalyst-users' has as its second module. All but the kernel's also have
+catalyst-docs' runs KBM 0.11.0, which catalyst-users' has as its second module. All of them also have
 security 0.1.1:
 
 | Repository | `module` | `kernel` |
 |---|---|---|
-| `cantica-tech/catalyst` | software-engineering | 0.144.0 |
+| `cantica-tech/catalyst` | software-engineering (and security) | 0.144.0 |
 | `cantica-tech/catalyst-ui` | software-engineering (and security) | 0.144.0 |
 | `cantica-tech/catalyst-users` | software-engineering (and knowledge-base, security) | 0.144.0 |
 | `cantica-tech/catalyst-mcp` | software-engineering (and security) | 0.144.0 |
 | `cantica-tech/catalyst-kb-engine` | software-engineering (and security) | 0.144.0 |
 | `cantica-tech/catalyst-kb-container` | software-engineering (and security) | 0.144.0 |
 | `cantica-tech/catalyst-knowledge-base` (the KBM repo itself) | software-engineering (and security) | 0.144.0 |
-| `cantica-tech/catalyst-software-engineering` (the SE repo itself, since 2026-12-13) | software-engineering (and security) | 0.143.0 |
+| `cantica-tech/catalyst-software-engineering` (the SE repo itself, since 2026-12-13) | software-engineering (and security) | 0.144.0 |
 | `cantica-tech/catalyst-security` (the SEC repo itself, since 2026-12-30) | software-engineering (and security) | 0.144.0 |
 | `cantica-tech/catalyst-user-management` (not published) | software-engineering (and security) | 0.144.0 |
 | `cantica-tech/catalyst-docs` | knowledge-base (and security) | 0.144.0 |
@@ -1871,7 +1872,7 @@ security 0.1.1:
     completes once every one is closed, each `Verified` one with its tests passing. Requirements and tests
     closed before 2026-12-10 are not flagged by `catalyst check` (the guards' `since`), but `catalyst status set`
     applies the guard to every new move.
-23. **Module floors rose.** SE 5.2.1 needs kernel ≥0.139.0 (4.2.0 needed ≥0.133.0) and KBM 0.11.0 kernel ≥0.130.0 (SE 3.6.0 needed ≥0.83.0,
+23. **Module floors rose.** SE 5.3.0 needs kernel ≥0.144.0 (5.2.1 needed ≥0.139.0, 4.2.0 ≥0.133.0) and KBM 0.11.0 kernel ≥0.130.0 (SE 3.6.0 needed ≥0.83.0,
     KBM 0.6.1 ≥0.107.0): on a shared criterion, sync and merge the kernel first (§2.7).
 24. **New, SE 5.2.0: the merge table is there, but decides nothing by itself.** It names who decides each part of a
     `REQ-`; an admin turns it on with `catalyst merge on` (kernel 0.142.0), and a line a new module version changes waits
@@ -2077,8 +2078,7 @@ flowchart TD
 - **A pull request from a fork** cannot read the secret, so its job fails. Someone who has the criterion runs the gate
   for it.
 
-**In the fleet (2026-12-31):** catalyst-ui's version runs in every governed repository but the kernel's, which follows
-after kernel 0.144.0. It only reports for now.
+**In the fleet (2027-01-01):** catalyst-ui's version runs in every governed repository. It only reports for now.
 
 ### 12.7 Entity types, role and laws
 
