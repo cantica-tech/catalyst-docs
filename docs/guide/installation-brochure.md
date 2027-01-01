@@ -113,8 +113,9 @@ catalyst agent install claude-code
 ```
 
 - **MCP server:** registered through `claude mcp add --scope user catalyst -- ~/.catalyst/bin/catalyst mcp`.
-- **Hooks:** `SessionStart` (`catalyst hook start --quiet`), `PostToolUse` after a file edit (`catalyst hook edit`)
-  and `Stop` (`catalyst hook stop`), all in `~/.claude/settings.json`.
+- **Hooks:** `SessionStart` (`catalyst hook start --quiet`), `PostToolUse` after a file edit or, since 0.144.0, a
+  shell command (`catalyst hook edit`; `PostToolUseFailure` for one that fails) and `Stop` (`catalyst hook stop`), all
+  in `~/.claude/settings.json`.
 - **Commands:** the project's commands are MCP prompts, for example `/catalyst:check-rules`.
 - **Alternative:** the `agents/claude-code/plugin` directory of `cantica-tech/catalyst` does the same wiring as a
   Claude Code plugin.
@@ -126,8 +127,8 @@ catalyst agent install copilot
 ```
 
 - **MCP server:** `~/.copilot/mcp-config.json`.
-- **Hooks:** `~/.copilot/hooks/catalyst.json`, with `sessionStart` (`catalyst hook start --format json`) and
-  `agentStop` (`catalyst hook stop --format json`).
+- **Hooks:** `~/.copilot/hooks/catalyst.json`, with `sessionStart` (`catalyst hook start --format json`),
+  `postToolUse` (`catalyst hook edit`, since 0.144.0) and `agentStop` (`catalyst hook stop --format json`).
 - **Commands:** say *"run the catalyst command check-rules"*. Copilot calls the server's `command` tool and follows the
   procedure it returns, because Copilot's own slash commands take priority over `/check-rules`.
 - `catalyst open --agent copilot` makes `catalyst agent run` and `catalyst task` hand work to `copilot -p`.

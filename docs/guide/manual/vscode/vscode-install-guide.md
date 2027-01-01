@@ -323,6 +323,8 @@ which `catalyst agent install copilot` writes. With them:
   state and the laws as `additionalContext`. This matters in VS Code: the MCP server builds its instructions when it
   starts, before VS Code sends its folders, so the laws reach the instructions only when the server's working
   directory is itself in the project.
+- **postToolUse** (since 0.144.0) → `catalyst hook edit`: records the files Copilot CLI's tools write. Not checked in VS
+  Code: if its agent sends other tool names or arguments, its files stay in no record.
 - **agentStop** → `catalyst hook stop --format json`: on failures the session introduced, prints
   `{"decision":"block","reason":…}` and Copilot keeps working; older failures are reported, not blocking (ADR-002).
 

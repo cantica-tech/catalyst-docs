@@ -574,6 +574,7 @@ if the criterion is not a git repository). `scripts/catalyst/lock.py`.
 | `journal.lock` | every journal append | Serialises appends. |
 | `last-check.json` | `check` (and `hook stop`) | The status line's data. |
 | `sessions/<session>.json` | `hook start` (with a session id) | ADR-002 baseline: what `check` already failed on at session start; files older than 7 days are deleted. |
+| `sessions/<session>.edits`, `sessions/<session>.shell` | `hook edit` | The files the session's edit tools wrote (since 0.138.0), and those its shell commands named and changed (since 0.144.0): paths only, never the command. Deleted like the baselines. |
 | `integrity/` | `check` when the criterion's HEAD is a merge | Integrity result cached per HEAD. |
 
 Locks are `O_CREAT|O_EXCL` files; wait up to 60 s; a lock older than 30 s is
@@ -1096,8 +1097,8 @@ Wires catalyst into an agent **at user level, never in a project**
 
 | Agent | What `install` writes |
 |---|---|
-| `claude-code` | `claude mcp remove --scope user catalyst` then `claude mcp add --scope user catalyst -- $CATALYST_HOME/bin/catalyst mcp` (stored in `~/.claude.json`); in `~/.claude/settings.json`: `hooks.Stop` → `catalyst hook stop`, `hooks.SessionStart` → `catalyst hook start --quiet`, and since 0.138.0 `hooks.PostToolUse` → `catalyst hook edit`. If `claude` is not on `PATH`, the MCP command to run by hand is printed. |
-| `copilot` | `~/.copilot/mcp-config.json` `mcpServers.catalyst` (`type: local`, `tools: ["*"]`); `~/.copilot/hooks/catalyst.json` (catalyst's own file: `sessionStart` → `hook start --format json` (30 s), `agentStop` → `hook stop --format json` (120 s), bash and powershell). VS Code's agent reads these hooks too. |
+| `claude-code` | `claude mcp remove --scope user catalyst` then `claude mcp add --scope user catalyst -- $CATALYST_HOME/bin/catalyst mcp` (stored in `~/.claude.json`); in `~/.claude/settings.json`: `hooks.Stop` → `catalyst hook stop`, `hooks.SessionStart` → `catalyst hook start --quiet`, since 0.138.0 `hooks.PostToolUse` → `catalyst hook edit`, and since 0.144.0 the same after `Bash` and `PowerShell`, in the background, on `hooks.PostToolUse` and `hooks.PostToolUseFailure`. If `claude` is not on `PATH`, the MCP command to run by hand is printed. |
+| `copilot` | `~/.copilot/mcp-config.json` `mcpServers.catalyst` (`type: local`, `tools: ["*"]`); `~/.copilot/hooks/catalyst.json` (catalyst's own file: `sessionStart` → `hook start --format json` (30 s), `agentStop` → `hook stop --format json` (120 s) and, since 0.144.0, `postToolUse` → `hook edit` after `edit`, `create`, `apply_patch`, `bash` and `powershell`; bash and powershell). VS Code's agent reads these hooks too. |
 | `vscode` | The VS Code user profile's `mcp.json` `servers.catalyst` (`type: stdio`). No hooks (use `copilot` for those). |
 | `cursor` | `~/.cursor/mcp.json` `mcpServers.catalyst`; `~/.cursor/hooks.json` `hooks.sessionStart` → `hook start --format cursor`, `hooks.stop` → `hook stop --format cursor`. |
 | `codex` | `[mcp_servers.catalyst]` table in `$CODEX_HOME/config.toml` (default `~/.codex`); `$CODEX_HOME/hooks.json` `hooks.Stop` → `hook stop --format json` and, since 0.120.0 (BUG-000048), a session-start hook → `hook start --quiet`. |
@@ -1242,9 +1243,32 @@ Decision sequence:
    warnings too with `--strict`) → exit `0`.
 4. Input has `stop_hook_active: true` (a stop hook already blocked this stop) →
    report on stderr, do **not** block again (no infinite loop), exit `0`.
-5. No session id or no baseline → block with every failure, saying why.
+5. No session id → block with every failure, saying why. No baseline either: up to
+   0.144.0 the same; after 0.144.0 (BUG-000118) older failures count as this session's,
+   but step 7 still applies. A session has no baseline in a project it did not start in,
+   or when its agent has no session-start hook.
 6. Otherwise block only on failures **not** in the session's baseline; if all
    failures pre-date the session, report them and exit `0`.
+7. A new unjournaled file blocks only the session it is charged to (below). When
+   nothing else is new, report those files and exit `0`.
+
+Whose a new unjournaled file is (since 0.144.0, BUG-000116): the first record that
+names it decides.
+
+| Recorded by `hook edit` as written by | This session's stop |
+|---|---|
+| this session's edit tool | blocks |
+| another session's edit tool | reports it as that session's |
+| this session's shell command | blocks |
+| another session's shell command | reports it as that session's |
+| no one, and this session was alone | blocks |
+| no one, and another session was at work here | reports it: "no session is recorded as writing" it. Journal it only if you wrote it |
+
+A session was at work beside this one when a hook of its ran at most an hour before
+this one started, or later; with no baseline, when one ran in the last hour (after
+0.144.0). A file the edit tools of both wrote blocks both. From 0.138.0 to
+0.143.0 only Claude Code's edit tools were recorded, and a file in no record blocked every
+session (BUG-000098).
 
 The decision sequence as a flow:
 
@@ -1260,10 +1284,12 @@ flowchart TD
     E -- yes --> OK2["exit 0"]
     E -- no --> F{"stop_hook_active?"}
     F -- yes --> OK3["Report, do not block again, exit 0"]
-    F -- no --> G{"Session id and baseline present?"}
+    F -- no --> G{"Session id present?"}
     G -- no --> BLK2["Block on every failure, saying why"]
-    G -- yes --> H{"Failures not in the baseline?"}
-    H -- yes --> BLK3["Block on the new failures only"]
+    G -- yes --> H{"Failures not in the baseline? (no baseline: all of them)"}
+    H -- yes --> W{"All about files charged to another session, or to no one?"}
+    W -- no --> BLK3["Block on this session's new failures only"]
+    W -- yes --> OK5["Report them, exit 0"]
     H -- no --> OK4["Report them, exit 0"]
 ```
 
@@ -1273,6 +1299,22 @@ Copilot CLI/VS Code, Claude Code); `gemini` → `{"decision": "deny", ...}`;
 `cursor` → `{"followup_message": ...}`. Any unexpected exception inside the hook
 blocks (`catalyst hook stop crashed — ...`), never exits `1` (agents treat `1` as
 non-blocking).
+
+**`catalyst hook edit`** (since 0.138.0) keeps those records. It is the agent's
+after-tool hook, wired for Claude Code and, since 0.144.0, Copilot:
+
+- An edit tool names the file it wrote.
+- Of a shell command (since 0.144.0) it records the files the command names that
+  changed as it ran. A file a command writes without naming it, such as a generator's
+  output, is not found.
+- A Copilot sub-agent's files count as its parent session's.
+- After 0.144.0 a file of another governed project is recorded in that project
+  (BUG-000118). A session whose agent sits in a folder no project governs records nothing.
+- It prints nothing and always exits `0`. After a shell command it runs in the
+  background, so the command does not wait for it (Copilot in PowerShell aside).
+
+The other agents are not wired with it: what their sessions write is in no record. An
+agent wired before 0.144.0 needs `catalyst agent install <agent>` again.
 
 ### 4.6 `catalyst hook commit-msg`
 
@@ -2151,7 +2193,9 @@ condition: `children_closed: <field>`, `nonempty: <field>`,
 `section_written: <heading>`, `holds: <condition>`, and since 0.133.0
 (REQ-000135) `subsections_have: <section> / <label>`, which names each `###`
 subsection of `## <section>` with no `- **<label>**:` item holding a link or a
-code span. A guard ending in `since <YYYY-MM-DD>` is applied by `status set` as
+code span. Since 0.144.0 also `children_status: <field> / <status>[, <status>]`:
+every artifact the field cites has one of these statuses, where `children_closed`
+takes any closed one. A guard ending in `since <YYYY-MM-DD>` is applied by `status set` as
 any other; only `check` dates it (§5.1).
 
 - `--force`: writes a value outside the statuses or past a failing **guard**
@@ -2434,8 +2478,8 @@ pointer only when it changes (BUG-000069: a release bump that had already set
 `kernel_version` stopped the sync half-applied). Since 0.130.0 the migration
 writes the roles template's next version, each role under its owner, keeping the
 criterion's own roles (judgment steps: upgrade the modules, provision the roles
-again, give each person a kernel role). After 0.143.0 `apply` also recomposes the
-governing documents of a project with no module (BUG-000117). Until then a sync raised
+again, give each person a kernel role). Since 0.144.0 `apply` also recomposes the
+governing documents of a project with no module (BUG-000117). Before, a sync raised
 its version and left them as installed; the next sync, even to the version already
 deployed, repairs them.
 
@@ -2475,7 +2519,7 @@ conflicts, or with `--check` if anything would change. `--force` also merges `.f
 documents. Used inside `sync apply`; rarely run by hand.
 
 `--base-module` is required when the deployment has a module (exit `2` without it).
-After 0.143.0 a deployment with no module needs only the two kernels: its documents are
+Since 0.144.0 a deployment with no module needs only the two kernels: its documents are
 merged from the kernel alone. Up to 0.143.0, `recompose` refused such a deployment (exit
 `1`, `the deployment has no active module`).
 
@@ -3215,6 +3259,7 @@ Every command and its options, from the CLI itself; sections 3–10 describe eac
 | `catalyst setup` | ready this machine: the repository provider init proposes (design 35 §3) | `--repository`, `--yes` |
 | `catalyst check` | run every check: structure, chain, journal, indexes | `--json`, `--strict` |
 | `catalyst hook stop` | end-of-turn hook: block the stop with the failures | `--format`, `--strict` |
+| `catalyst hook edit` | after an agent's edit tool writes a file: record it for this session's stop hook, so another session's unjournaled work does not block it (BUG-000098); never blocks | — |
 | `catalyst hook commit-msg <message_file>` | git commit-msg hook: the message must trace to the chain | `--route` |
 | `catalyst hook install` | install the commit-msg hook in the project's git repository (previews; --yes writes) | `--yes` |
 | `catalyst hook start` | session-start hook: print the invariants, record the session's baseline | `--format`, `--quiet` |

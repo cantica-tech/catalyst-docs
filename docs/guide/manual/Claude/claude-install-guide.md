@@ -44,7 +44,7 @@ The other agents have their own guides: [GitHub Copilot CLI](../Copilot/copilot-
 | A command's procedure on demand | The server's **`command` tool** (`name`, `arguments`, `cwd`) | The same text as the prompt, for when Claude needs it mid-task |
 | The laws in every session | The server's **instructions** | The ten laws plus the active module's law(s) are in the session from its first turn, with the globs of each module guide (0.129.0) |
 | A session baseline | **SessionStart hook**: `catalyst hook start --quiet` | Records what `catalyst check` already fails on, so the session is blocked only on what it breaks (ADR-002) |
-| Another session's work does not block yours | **PostToolUse hook**: `catalyst hook edit` (since 0.138.0) | Records the files this session writes; the Stop hook leaves another session's new unjournaled files to it |
+| Another session's work does not block yours | **PostToolUse hook**: `catalyst hook edit` (since 0.138.0; after shell commands too, since 0.144.0) | Records the files this session writes; the Stop hook leaves another session's new unjournaled files to it |
 | No turn ends with a broken deployment | **Stop hook**: `catalyst hook stop` | Runs `catalyst check` at the end of each turn; exits `2` with the failures, which keeps Claude working |
 | Headless runs with cost and token accounting | `catalyst agent run` (Claude Code adapter) | Dispatches one command to `claude -p … --output-format stream-json` and reports turns, tokens, cost |
 | Parallel analysis passes, persistent notes | Claude Code's own sub-agents and memory | Used by `BOOTSTRAP.md` §1 and `ANALYSIS-PLAYBOOK.md` |
@@ -58,7 +58,7 @@ Nothing of this is written into a project. A governed project holds `catalyst.to
 flowchart LR
   subgraph User["Your user account (once per machine)"]
     CJ["~/.claude.json<br/>MCP server catalyst"]
-    CS["~/.claude/settings.json<br/>hooks Stop + SessionStart + PostToolUse"]
+    CS["~/.claude/settings.json<br/>hooks Stop + SessionStart + PostToolUse<br/>+ PostToolUseFailure"]
     L["~/.catalyst/bin/catalyst<br/>(the launcher)"]
   end
   subgraph Home["~/.catalyst/projects/name/criterion"]
@@ -180,15 +180,15 @@ catalyst agent install claude-code
 catalyst agent status
 ```
 
-Expected output (observed on 0.140.0):
+Expected output (observed on 0.144.0; the second line on 0.140.0):
 
 ```text
-<HOME>/.claude/settings.json: set hooks.Stop, hooks.SessionStart, hooks.PostToolUse
+<HOME>/.claude/settings.json: set hooks.Stop, hooks.SessionStart, hooks.PostToolUse, hooks.PostToolUseFailure
 claude mcp: catalyst added (user scope, ~/.claude.json)
 ```
 
 and, from `agent status`, a `claude-code  installed` row with `hooks.Stop`, `hooks.SessionStart`,
-`hooks.PostToolUse` and `mcp (user scope)` all present.
+`hooks.PostToolUse`, `hooks.PostToolUseFailure` and `mcp (user scope)` all present.
 
 ### 7.1 What it writes, exactly
 
@@ -202,7 +202,7 @@ and, from `agent status`, a `claude-code  installed` row with `hooks.Stop`, `hoo
 }
 ```
 
-**`~/.claude/settings.json`** — three hooks, added beside any you already have:
+**`~/.claude/settings.json`** — the hooks, added beside any you already have:
 
 ```json
 {
@@ -215,7 +215,13 @@ and, from `agent status`, a `claude-code  installed` row with `hooks.Stop`, `hoo
     ],
     "PostToolUse": [
       { "matcher": "Edit|Write|MultiEdit|NotebookEdit",
-        "hooks": [{ "type": "command", "command": "/Users/you/.catalyst/bin/catalyst hook edit" }] }
+        "hooks": [{ "type": "command", "command": "/Users/you/.catalyst/bin/catalyst hook edit" }] },
+      { "matcher": "Bash|PowerShell",
+        "hooks": [{ "type": "command", "command": "/Users/you/.catalyst/bin/catalyst hook edit", "async": true }] }
+    ],
+    "PostToolUseFailure": [
+      { "matcher": "Bash|PowerShell",
+        "hooks": [{ "type": "command", "command": "/Users/you/.catalyst/bin/catalyst hook edit", "async": true }] }
     ]
   }
 }
@@ -236,7 +242,7 @@ Rules the installer follows:
 ### 7.2 The plugin alternative
 
 `agents/claude-code/plugin` (shipped in the kernel release under `agents/`) is the same wiring as a Claude Code
-plugin: the MCP server and the three hooks, running `${CATALYST_HOME:-$HOME/.catalyst}/bin/catalyst`. Use it **instead
+plugin: the MCP server and the same hooks, running `${CATALYST_HOME:-$HOME/.catalyst}/bin/catalyst`. Use it **instead
 of** `catalyst agent install claude-code`, not as well — both together register each hook twice. If you switch to
 the plugin, run `catalyst agent uninstall claude-code` first.
 
@@ -370,7 +376,11 @@ Details worth knowing:
   ignore).
 - **After each file edit**, `catalyst hook edit` records the file for this session. It prints nothing and always exits
   `0`. With it, `hook stop` leaves a new unjournaled file that another session wrote to that session (since 0.138.0).
-  Wired catalyst before 0.138.0? Run `catalyst agent install claude-code` again to add it.
+- **After each shell command** (since 0.144.0) the same hook records the files the command names and changes. It runs in
+  the background, so no command waits for it; one that exits non-zero is Claude Code's `PostToolUseFailure`. A file no
+  session is recorded for blocks only a session that was alone; otherwise the hook reports it as nobody's
+  ([30 §4.5](../30-cli-catalyst.md#45-catalyst-hook-stop)).
+- **Wired catalyst before 0.144.0?** Run `catalyst agent install claude-code` again to get these hooks.
 - **Outside a project** the hooks exit `0` silently, so other repositories are untouched.
 - **Owner's emergency switch**: `governance = "suspended"` in `catalyst.toml` makes `hook stop` report and exit `0`
   without checking. It is an owner's decision, not a workaround.
@@ -437,10 +447,10 @@ catalyst agent uninstall claude-code   # removes catalyst's hooks and the user-s
 catalyst agent status
 ```
 
-Observed on 0.140.0:
+Observed on 0.144.0 (the second line on 0.140.0):
 
 ```text
-<HOME>/.claude/settings.json: removed hooks.Stop, hooks.SessionStart, hooks.PostToolUse
+<HOME>/.claude/settings.json: removed hooks.Stop, hooks.SessionStart, hooks.PostToolUse, hooks.PostToolUseFailure
 claude mcp: catalyst removed (user scope)
 ```
 
@@ -457,7 +467,8 @@ are untouched; to remove catalyst from a project see [20 §17](../20-deploy-kern
 | `<file> cannot be rewritten (not plain JSON); add this yourself:` | Comments or trailing commas in a settings file | Merge the printed snippet by hand |
 | `/catalyst:` lists nothing | Session not started in a governed project, or the server failed | `claude mcp list`; start Claude Code from the project; `catalyst where` there |
 | The server shows *failed* in `claude mcp list` | Launcher missing or no runtime | `catalyst runtime status`; `catalyst runtime install` |
-| Every stop is blocked by old failures | No baseline: session-start hook missing, or no session id | `catalyst agent status` (SessionStart must be present); the message names the cause |
+| Every stop is blocked by old failures | No baseline: the session started in another project, the session-start hook is missing, or there is no session id | Start Claude Code in the project itself; `catalyst agent status` (SessionStart must be present); the message names the cause |
+| Stop hook reports files "no session is recorded as writing" | Another session was at work here, and a command wrote them without naming them, or an agent without the hook did | Journal them only if you wrote them |
 | Stop hook blocks on a real new failure | Working as designed | Fix it, or ask Claude to run `catalyst check` and explain |
 | `no verified identity: not logged in to <issuer>` | Token expired, provider down, no system account | Start Keycloak; `catalyst identity login` |
 | A command prints a plan and exits `3` | Assent gate (since 0.132.0 `catalyst init` too) | Read it; say yes only if you agree; Claude re-runs with `--yes` |
