@@ -1124,7 +1124,7 @@ Only catalyst's entries change (they are recognised by the launcher path, in JSO
 **`catalyst hook stop`** (end of turn):
 
 - It runs the same pass as `check`.
-- **ADR-002**: a failure present in the session's baseline is reported but does not block; only new failures block (exit 2). With no session id or baseline, every failure blocks.
+- **ADR-002**: a failure present in the session's baseline is reported but does not block; only new failures block (exit 2). With no session id, every failure blocks; with no baseline (a session that started in another project) older failures block too, but after 0.144.0 not another session's files.
 - A new unjournaled file is charged to the session recorded as writing it (0.138.0, 0.144.0): see [30 §4.5](30-cli-catalyst.md#45-catalyst-hook-stop).
 - If the hook has already blocked this stop, it reports without blocking again, so a session cannot loop.
 - It fails closed: an internal error gives exit 2. Outside a deployment it exits 0. With `governance = "suspended"` it exits 0.

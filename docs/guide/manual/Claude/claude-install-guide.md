@@ -467,7 +467,7 @@ are untouched; to remove catalyst from a project see [20 §17](../20-deploy-kern
 | `<file> cannot be rewritten (not plain JSON); add this yourself:` | Comments or trailing commas in a settings file | Merge the printed snippet by hand |
 | `/catalyst:` lists nothing | Session not started in a governed project, or the server failed | `claude mcp list`; start Claude Code from the project; `catalyst where` there |
 | The server shows *failed* in `claude mcp list` | Launcher missing or no runtime | `catalyst runtime status`; `catalyst runtime install` |
-| Every stop is blocked by old failures | No baseline: session-start hook missing, or no session id | `catalyst agent status` (SessionStart must be present); the message names the cause |
+| Every stop is blocked by old failures | No baseline: the session started in another project, the session-start hook is missing, or there is no session id | Start Claude Code in the project itself; `catalyst agent status` (SessionStart must be present); the message names the cause |
 | Stop hook reports files "no session is recorded as writing" | Another session was at work here, and a command wrote them without naming them, or an agent without the hook did | Journal them only if you wrote them |
 | Stop hook blocks on a real new failure | Working as designed | Fix it, or ask Claude to run `catalyst check` and explain |
 | `no verified identity: not logged in to <issuer>` | Token expired, provider down, no system account | Start Keycloak; `catalyst identity login` |

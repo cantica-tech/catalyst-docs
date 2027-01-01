@@ -1243,7 +1243,10 @@ Decision sequence:
    warnings too with `--strict`) → exit `0`.
 4. Input has `stop_hook_active: true` (a stop hook already blocked this stop) →
    report on stderr, do **not** block again (no infinite loop), exit `0`.
-5. No session id or no baseline → block with every failure, saying why.
+5. No session id → block with every failure, saying why. No baseline either: up to
+   0.144.0 the same; after 0.144.0 (BUG-000118) older failures count as this session's,
+   but step 7 still applies. A session has no baseline in a project it did not start in,
+   or when its agent has no session-start hook.
 6. Otherwise block only on failures **not** in the session's baseline; if all
    failures pre-date the session, report them and exit `0`.
 7. A new unjournaled file blocks only the session it is charged to (below). When
@@ -1262,7 +1265,8 @@ names it decides.
 | no one, and another session was at work here | reports it: "no session is recorded as writing" it. Journal it only if you wrote it |
 
 A session was at work beside this one when a hook of its ran at most an hour before
-this one started, or later. A file the edit tools of both wrote blocks both. From 0.138.0 to
+this one started, or later; with no baseline, when one ran in the last hour (after
+0.144.0). A file the edit tools of both wrote blocks both. From 0.138.0 to
 0.143.0 only Claude Code's edit tools were recorded, and a file in no record blocked every
 session (BUG-000098).
 
@@ -1280,9 +1284,9 @@ flowchart TD
     E -- yes --> OK2["exit 0"]
     E -- no --> F{"stop_hook_active?"}
     F -- yes --> OK3["Report, do not block again, exit 0"]
-    F -- no --> G{"Session id and baseline present?"}
+    F -- no --> G{"Session id present?"}
     G -- no --> BLK2["Block on every failure, saying why"]
-    G -- yes --> H{"Failures not in the baseline?"}
+    G -- yes --> H{"Failures not in the baseline? (no baseline: all of them)"}
     H -- yes --> W{"All about files charged to another session, or to no one?"}
     W -- no --> BLK3["Block on this session's new failures only"]
     W -- yes --> OK5["Report them, exit 0"]
@@ -1304,6 +1308,8 @@ after-tool hook, wired for Claude Code and, since 0.144.0, Copilot:
   changed as it ran. A file a command writes without naming it, such as a generator's
   output, is not found.
 - A Copilot sub-agent's files count as its parent session's.
+- After 0.144.0 a file of another governed project is recorded in that project
+  (BUG-000118). A session whose agent sits in a folder no project governs records nothing.
 - It prints nothing and always exits `0`. After a shell command it runs in the
   background, so the command does not wait for it (Copilot in PowerShell aside).
 

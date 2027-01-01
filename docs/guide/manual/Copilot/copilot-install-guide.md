@@ -326,7 +326,8 @@ sequenceDiagram
 ```
 
 - Only failures the session **introduced** block; older ones are reported and counted (ADR-002). Without a session
-  id or a baseline every failure blocks, and the reason says why.
+  id every failure blocks. Without a baseline, as in a project the session did not start in, older failures block too,
+  but after 0.144.0 not the files another session wrote. The reason says why.
 - After each edit and shell command, `postToolUse` records the files written (since 0.144.0). It runs in the background,
   except in PowerShell. A new unjournaled file another session wrote is left to that session; one no session is recorded
   for blocks only a session that was alone ([30 §4.5](../30-cli-catalyst.md#45-catalyst-hook-stop)). Wired before 0.144.0?
@@ -404,7 +405,7 @@ Backups (`*.before-catalyst`) stay. Note that VS Code's agent loses the hooks to
 | `/mcp` does not list `catalyst`, or it failed | Launcher missing, or the config was edited by hand | `catalyst agent status`; `catalyst runtime status`; re-run `agent install copilot` |
 | Copilot answers about the wrong project | Started outside it, or roots name another folder | Start `copilot` in the project; ask it to pass `cwd` to the tool |
 | `/check-rules` is treated as an unknown command | Copilot CLI's own slash commands come first | Say *"run the catalyst command check-rules"*; Copilot calls `command` |
-| Every stop is blocked, including old failures | No baseline: no session id or no `sessionStart` hook | `catalyst agent status`; the block reason names the cause |
+| Every stop is blocked, including old failures | No baseline: the session started in another project, no session id, or no `sessionStart` hook | Start `copilot` in the project itself; `catalyst agent status`; the block reason names the cause |
 | Hooks do not run at all | Copilot version without user-level hooks, or the file was moved | Check `~/.copilot/hooks/catalyst.json` exists; update Copilot CLI |
 | `agent run` exits `1`: CLI not on `PATH` | `copilot` not found | Install it (§6) or fix `PATH` |
 | `agent run` not `ok`, tools denied | Your Copilot permissions | §13 |
